@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useRef, useState, useEffect } from "react";
 import {
   Image,
@@ -42,6 +43,7 @@ function shadowDifficulty(d: Difficulty): ShadowDifficulty {
 }
 
 export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
+  const learning = useLearning();
   const roundsToWin = settingsFor(difficulty).spotitRounds;
   const diff = shadowDifficulty(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
@@ -89,6 +91,7 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
     if (won || roundClosedRef.current) return;
     if (icon === round.answer) {
       roundClosedRef.current = true;
+      learning.finish();
       sfx.good();
       setCelebrate((c) => c + 1);
       const next = score + 1;
@@ -109,6 +112,7 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
         }, 1000);
       }
     } else {
+      learning.miss();
       sfx.wrong();
       setWrong(icon);
       if (wrongTimeoutRef.current) clearTimeout(wrongTimeoutRef.current);
@@ -135,7 +139,10 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
   }, [difficulty, isChanging]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { width, height } = useWindowDimensions();
-  const shadowSize = Math.min(width - 100, height - 84 - 210, 280);
+  const shadowSize = Math.max(
+    64,
+    Math.min(width - 100, height - 84 - 210, 280),
+  );
   const optionSize = Math.min(
     (Math.min(width, 640) - 32 - (diff.choices - 1) * 14) / diff.choices,
     108,

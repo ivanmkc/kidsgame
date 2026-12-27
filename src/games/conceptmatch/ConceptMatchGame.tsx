@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SHAPE_ICONS, SPOTIT_ICONS, RHYME_SPRITES } from "../../assets/images";
@@ -6,7 +7,7 @@ import { FlipCard, MemoryBoard } from "../../components/MemoryBoard";
 import { WinOverlay } from "../../components/WinOverlay";
 import { useMemoryLogic } from "../../components/useMemoryLogic";
 import { t, UIKey } from "../../i18n";
-import { Lang } from "../../lang";
+import { Lang, useLangEpoch } from "../../lang";
 import { makeRng } from "../../rng";
 import { say, sfx, useSay } from "../../sound";
 import { colors, fonts } from "../../theme";
@@ -37,9 +38,12 @@ export function ConceptMatchGame({
   pairs,
   difficulty = "medium",
 }: ConceptMatchGameProps) {
+  const learning = useLearning();
   const activePairs = pairs ?? pairsForDifficulty(difficulty, deck);
   const cardKey = (deck && DECK_TO_CARD_KEY[deck]) ?? "memory";
   const groupSimilar = difficulty !== "easy";
+
+  useLangEpoch(lang);
 
   const [captions, setCaptions] = useState(false);
   const [roundKey, setRoundKey] = useState(0);
@@ -58,6 +62,7 @@ export function ConceptMatchGame({
     useMemoryLogic({
       board,
       isMatch,
+      onRecall: correct => learning.finish("", correct),
       onMatch: () => {
         sfx.good();
       },

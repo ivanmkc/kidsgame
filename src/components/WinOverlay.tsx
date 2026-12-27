@@ -1,6 +1,10 @@
+import { exercises } from "../curriculum/bridges";
+import { Practice } from "./Practice";
+import { useLearning } from "../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
+  Pressable,
   StyleSheet,
   Text,
   View,
@@ -8,7 +12,7 @@ import {
 } from "react-native";
 import { Lang } from "../lang";
 import { t, UIKey } from "../i18n";
-import { sfx } from "../sound";
+import { saySequence, sfx } from "../sound";
 import { colors, darken, fonts, shadows } from "../theme";
 import { ChunkyButton } from "./ChunkyButton";
 import { Confetti } from "./Confetti";
@@ -41,11 +45,15 @@ export function WinOverlay({
   const { width, height } = useWindowDimensions();
   const landscape = width > height;
 
+  const learning = useLearning();
+  const practice = learning.practice();
   const { isGameHidden } = useLockdown();
 
   const [route, navigate] = useRoute();
   const { screen } = routeParts(route);
-  const nextKey = CURRICULUM_PATH[screen as CardKey];
+  const [practicing, setPracticing] = useState(false);
+  const nextKey = screen === "echobeat" && learning.needsPulse() ? "steadybeat"
+    : CURRICULUM_PATH[screen as CardKey];
   const candidateCard = nextKey
     ? ALL_MENU_CARDS.find((c) => c.key === nextKey)
     : undefined;
@@ -97,6 +105,15 @@ export function WinOverlay({
 
   if (!visible) return null;
 
+  const rounds = exercises(screen, lang);
+  const phonics = lang === "en" && learning.suggestedLevel("bingo") === "hard";
+  const nextTitle = nextCard?.key === "bingo" && phonics
+    ? "Phonics Bingo" : nextCard ? t(lang, `card.${nextCard.key}.title` as UIKey) : "";
+  const replayTitle = practice ? t(lang, "overlay.practice") : nextLabel ?? t(lang, "overlay.next");
+  if (practicing && nextCard && rounds.length) {
+    return <Practice rounds={rounds} next={nextTitle} proceed={() => navigate(nextCard.route)} />;
+  }
+
   const starSize = landscape ? 28 : 34;
   const bigStarSize = landscape ? 36 : 44;
   const msgSize = landscape ? 18 : 22;
@@ -146,12 +163,17 @@ export function WinOverlay({
               ))}
             </View>
             <View style={styles.textCol}>
-              <Text
-                style={[styles.message, { fontSize: msgSize }]}
-                numberOfLines={3}
+              <Pressable
+                disabled={!armed}
+                accessibilityRole="button"
+                accessibilityLabel={t(lang, "spell.hearAgain")}
+                onPress={() => saySequence([message, replayTitle, nextTitle, t(lang, "overlay.allGames")])}
+                testID="repeat-win-options"
               >
-                {message}
-              </Text>
+                <Text style={[styles.message, { fontSize: msgSize }]} numberOfLines={3}>
+                  {message}<Text> 🔊</Text>
+                </Text>
+              </Pressable>
               {sub ? (
                 <Text style={styles.sub} numberOfLines={1}>
                   {sub}
@@ -162,10 +184,15 @@ export function WinOverlay({
           {stats ? <View style={styles.statsWrap}>{stats}</View> : null}
           <View style={styles.btnRow}>
             <ChunkyButton
-              label={nextLabel ?? t(lang, "overlay.next")}
+              label={practice ? "↻ " + replayTitle : replayTitle}
               color={colors.green}
               darkColor={darken(colors.green)}
-              onPress={() => armed && onNext()}
+              onPress={() => {
+                if (!armed) return;
+                learning.reset();
+                if (practice || (learning.changed() && !routeParts(route).param)) learning.replay();
+                else onNext();
+              }}
               testID="play-again"
               minWidth={btnWidth}
               fontSize={btnFont}
@@ -174,10 +201,14 @@ export function WinOverlay({
             />
             {nextCard ? (
               <ChunkyButton
-                label={`🚀 ${t(lang, `card.${nextCard.key}.title` as UIKey)}`}
+                label={`${practice ? "→" : "🚀"} ${nextTitle}`}
                 color={nextCard.color}
                 darkColor={darken(nextCard.color)}
-                onPress={() => armed && navigate(nextCard.route)}
+                onPress={() => {
+                  if (!armed) return;
+                  if (learning.active && rounds.length) setPracticing(true);
+                  else navigate(nextCard.route);
+                }}
                 testID="next-game"
                 minWidth={btnWidth}
                 fontSize={btnFont}

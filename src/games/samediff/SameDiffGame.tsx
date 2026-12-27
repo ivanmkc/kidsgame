@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -37,6 +38,7 @@ interface Props {
 }
 
 export function SameDiffGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const { isValid } = useLangEpoch(lang);
   const { width, height } = useWindowDimensions();
   const { isLandscape } = sameDiffLayout(width, height);
@@ -48,6 +50,7 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
   const [round, setRound] = useState<SameDiffRound>(() =>
     makeSameDiffRound(rngRef.current, difficulty),
   );
+  const [displayRound, setDisplayRound] = useState<SameDiffRound>(round);
   const historyRef = useRef<number[]>([round.phraseIdx]);
   const [score, setScore] = useState(0);
   const [phase, setPhase] = useState<
@@ -62,13 +65,13 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
   const [sparkKeys, setSparkKeys] = useState({ same: 0, different: 0 });
   const gapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const replayTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const winTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const roundEpochRef = useRef(0);
   const lockedRef = useRef(false);
   const [roundIndex, setRoundIndex] = useState(0);
   const firstTryRef = useRef(true);
-  const won = roundIndex >= total;
+  const [won, setWon] = useState(false);
   useWinLine(won, t(lang, "win.samediff"));
 
   useEffect(() => {
@@ -77,7 +80,7 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
       if (startTimer.current) clearTimeout(startTimer.current);
       if (gapTimer.current) clearTimeout(gapTimer.current);
       if (wrongTimer.current) clearTimeout(wrongTimer.current);
-      if (replayTimer.current) clearTimeout(replayTimer.current);
+      if (winTimer.current) clearTimeout(winTimer.current);
       stopSequence();
       stopNarration();
     };
@@ -90,11 +93,12 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
     if (startTimer.current) clearTimeout(startTimer.current);
     if (gapTimer.current) clearTimeout(gapTimer.current);
     if (wrongTimer.current) clearTimeout(wrongTimer.current);
-    if (replayTimer.current) clearTimeout(replayTimer.current);
+    if (winTimer.current) clearTimeout(winTimer.current);
     setActiveNote(null);
     wrongPickRef.current = null;
     setWrongPick(null);
     setCorrectPick(null);
+    setDisplayRound(r);
     setPhase("listenA");
 
     const startMelody = () => {
@@ -138,8 +142,14 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
   }, [isValid]);
 
   useEffect(() => {
-    if (won) return;
     if (phase === "pick") {
+      lockedRef.current = false;
+    }
+  }, [phase]);
+
+  useEffect(() => {
+    if (won) return;
+    if (phase === "pick" && !lockedRef.current) {
       saySequence([
         t(lang, "shell.samediff.sub"),
         t(lang, "music.same"),
@@ -147,12 +157,6 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
       ]);
     }
   }, [phase, won, lang]);
-
-  useEffect(() => {
-    if (phase === "pick") {
-      lockedRef.current = false;
-    }
-  }, [phase]);
 
   useEffect(() => {
     if (!won) {
@@ -172,7 +176,7 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
       hasMountedRef.current = true;
       return;
     }
-    if (!won) {
+    if (!won && roundIndex < total) {
       playRound(round);
     }
   }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -186,6 +190,7 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
       if (wrongTimer.current) clearTimeout(wrongTimer.current);
       wrongPickRef.current = null;
       setPhase("transition");
+      learning.finish();
       sfx.good();
       setCorrectPick(picked);
       setSparkKeys((keys) => ({ ...keys, [picked]: keys[picked] + 1 }));
@@ -201,8 +206,16 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
         ]);
         historyRef.current.push(nextRound.phraseIdx);
         setRound(nextRound);
+      } else {
+        if (winTimer.current) clearTimeout(winTimer.current);
+        winTimer.current = setTimeout(() => {
+          winTimer.current = null;
+          lockedRef.current = false;
+          setWon(true);
+        }, 1000);
       }
     } else {
+      learning.miss();
       sfx.wrong();
       firstTryRef.current = false;
       wrongPickRef.current = picked;
@@ -236,9 +249,13 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
     stopNarration();
     stopSequence();
     if (wrongTimer.current) clearTimeout(wrongTimer.current);
-    if (replayTimer.current) clearTimeout(replayTimer.current);
     if (gapTimer.current) clearTimeout(gapTimer.current);
     if (startTimer.current) clearTimeout(startTimer.current);
+    if (winTimer.current) {
+      clearTimeout(winTimer.current);
+      winTimer.current = null;
+    }
+    setWon(false);
     lockedRef.current = false;
     firstTryRef.current = true;
     setPhase("listenA");
@@ -253,6 +270,7 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
     const firstRound = makeSameDiffRound(rngRef.current, difficulty);
     historyRef.current = [firstRound.phraseIdx];
     setRound(firstRound);
+    setDisplayRound(firstRound);
   };
 
   const earPulse = useRef(new Animated.Value(1)).current;
@@ -306,8 +324,8 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
     inputRange: [0, 1],
     outputRange: [1, 1.04],
   });
-  const ratiosA = phrasePitchRatios(round, round.phraseA);
-  const ratiosB = phrasePitchRatios(round, round.phraseB);
+  const ratiosA = phrasePitchRatios(displayRound, displayRound.phraseA);
+  const ratiosB = phrasePitchRatios(displayRound, displayRound.phraseB);
 
   return (
     <GameShell
@@ -349,15 +367,11 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
             <View style={styles.melodyRow} testID="melody-row-0">
               <View
                 testID="melody-dot-0"
-                style={[
-                  styles.melodyDot,
-                  styles.melodyDotFilled,
-                ]}
+                style={[styles.melodyDot, styles.melodyDotFilled]}
               />
               <View testID="melody-notes-0" style={styles.phraseNotesTrack}>
                 {ratiosA.map((ratio, i) => {
-                  const isNoteActive =
-                    phase === "listenA" && activeNote === i;
+                  const isNoteActive = phase === "listenA" && activeNote === i;
                   const stemHeight = Math.max(2, Math.round(6 + ratio * 56));
                   return (
                     <View
@@ -399,7 +413,10 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
                   ? ratiosB.map((ratio, i) => {
                       const isNoteActive =
                         phase === "listenB" && activeNote === i;
-                      const stemHeight = Math.max(2, Math.round(6 + ratio * 56));
+                      const stemHeight = Math.max(
+                        2,
+                        Math.round(6 + ratio * 56),
+                      );
                       return (
                         <View
                           key={i}

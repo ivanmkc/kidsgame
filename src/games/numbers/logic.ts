@@ -63,14 +63,14 @@ export function reskinNumberRound(round: NumberRound, useHan: boolean): NumberRo
 }
 
 export function makeNumberRound(
-  rng: Rng, settings: NumberSettings, lang: Lang, avoidN?: number,
+  rng: Rng, settings: NumberSettings, lang: Lang, avoidN?: number, review?: string,
 ): NumberRound {
   const { min, max, tiles: tileCount, useHan } = settings;
   const pool: number[] = [];
   for (let n = min; n <= max; n++) pool.push(n);
 
   const candidates = pool.filter((n) => n !== avoidN);
-  const targetN = candidates[Math.floor(rng() * candidates.length)];
+  const targetN = pool.find(n => String(n) === review) ?? candidates[Math.floor(rng() * candidates.length)];
   const others = pool.filter((n) => n !== targetN);
   const distractors = shuffle(rng, others).slice(0, Math.min(tileCount - 1, others.length));
 

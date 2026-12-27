@@ -38,7 +38,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPRITES = ROOT / "assets" / "game" / "spotit"
-CATEGORIES_TS = ROOT / "src" / "games" / "iconCategories.ts"
+CATEGORIES_TS = ROOT / "src" / "curriculum" / "iconCategories.ts"
 SHADOW_TS = ROOT / "src" / "games" / "shadow" / "logic.ts"
 
 # Mirrors src/games/shadow/logic.ts: rotation is (rng()-0.5)*2*70 rounded,
@@ -56,10 +56,10 @@ MIN_CATEGORY_FOR_HARD = 5
 
 def parse_block(src: str, name: str) -> dict[str, list[str]]:
     """Pull `name: ['a', 'b'],` entries out of a TS record literal."""
-    body = src.split(f"{name}", 1)[1]
+    body = src.split(name, 1)[1].split("};", 1)[0]
     out: dict[str, list[str]] = {}
     for key, items in re.findall(r"(\w+): \[([^\]]*)\]", body):
-        out[key] = re.findall(r"'([^']+)'", items)
+        out[key] = re.findall(r"""['"]([^'"]+)['"]""", items)
     return out
 
 

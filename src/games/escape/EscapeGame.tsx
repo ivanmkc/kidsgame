@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, {
   useCallback,
   useEffect,
@@ -102,13 +103,14 @@ export function EscapeGame({
   onBackToPicker,
   lang,
 }: Props) {
+  const learning = useLearning();
   useLangEpoch(lang);
   const rooms = manifest.escape ?? [];
   const room = rooms.find((r) => r.id === sceneId);
   const visible = rooms.filter((r) => inFilter(r.level, filter));
   const hasMatching = visible.length > 0;
   const surprisePool = hasMatching ? visible : rooms;
-  const effDifficulty = filter !== "all" ? filter : room?.level || difficulty;
+  const effDifficulty = learning.active ? difficulty : filter !== "all" ? filter : room?.level || difficulty;
   const hintMs = escapeHintMs(effDifficulty);
   const [state, setState] = useState<EscapeState>(() => startState());
   const [hintSpot, setHintSpot] = useState<string | null>(null);
@@ -177,6 +179,7 @@ export function EscapeGame({
       const hint = nextHint(room, state);
       if (!hint) return;
       if (hint.selectItem) setState((s) => selectItem(s, hint.selectItem!));
+      learning.hint();
       setHintSpot(hint.hotspotId);
     }, 1000);
     return () => clearInterval(iv);
@@ -275,6 +278,7 @@ export function EscapeGame({
     };
     switch (effect.kind) {
       case "revealed":
+        learning.finish();
         sfx.good();
         playAnim();
         setFeedbackBursts((prev) =>
@@ -286,6 +290,7 @@ export function EscapeGame({
         }
         break;
       case "collected": {
+        learning.finish();
         sfx.good();
         setFeedbackBursts((prev) =>
           prev.filter((x) => x.hotspotId !== hotspotId),
@@ -320,6 +325,7 @@ export function EscapeGame({
         break;
       }
       case "unlocked":
+        learning.finish();
         sfx.good();
         playAnim();
         setFeedbackBursts((prev) =>
@@ -331,6 +337,7 @@ export function EscapeGame({
         }
         break;
       case "win":
+        learning.finish();
         playAnim();
         setFeedbackBursts((prev) =>
           prev.filter((x) => x.hotspotId !== hotspotId),
@@ -341,6 +348,7 @@ export function EscapeGame({
         );
         break;
       case "locked":
+        learning.miss();
         sfx.boing(0.4);
         showFeedback("❌");
         {

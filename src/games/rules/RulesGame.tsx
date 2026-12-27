@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -41,6 +42,7 @@ interface Props {
 // ANIMALS!") and a tile grid; clear every match to advance. On hard, some
 // rounds only say "Do Rule #N again!" — you have to REMEMBER what it was.
 export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
+  const learning = useLearning();
   const {
     rulesRounds: roundsToWin,
     rulesTiles: tileCount,
@@ -64,7 +66,7 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
       manifest.spotit.icons,
       rulesRef.current,
       ruleIdx,
-      tileCount,
+      isRecall && difficulty === "medium" ? 6 : tileCount,
       isRecall,
     );
   };
@@ -89,7 +91,8 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
   };
   const remind = () => {
     sfx.tap();
-    say(round.rule.label);
+    say(t(lang, round.rule.labelKey));
+    if (round.isRecall) learning.hint();
     setReminded(true);
     if (remindTimer.current) clearTimeout(remindTimer.current);
     remindTimer.current = setTimeout(() => setReminded(false), 2600);
@@ -119,10 +122,10 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
   }, [lang]);
 
   useEffect(() => {
-    if (won) return;
+    if (won || lockedRef.current) return;
     const line = round.isRecall
       ? rulesRecallLine(round.ruleNumber, lang)
-      : round.rule.label;
+      : t(lang, round.rule.labelKey);
     setReminded(false);
     if (!introDone.current) {
       introDone.current = true;
@@ -140,6 +143,7 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
       tappedRef.current = next;
       setTapped((prev) => (prev.includes(i) ? prev : [...prev, i]));
       if (next.length === round.matchCount) {
+        learning.finish();
         lockedRef.current = true;
         clearWrongTimer();
         const nextIdx = roundIdx + 1;
@@ -157,8 +161,9 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
       }
     } else {
       if (wrongIdx !== null) return;
+      learning.miss();
       sfx.wrong();
-      say(tileLabel(round.tiles[i].icon, "en"));
+      say(tileLabel(round.tiles[i].icon, lang));
       wrongIdxRef.current = i;
       setWrongIdx(i);
       if (wrongTimer.current) clearTimeout(wrongTimer.current);
@@ -186,7 +191,7 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
   const { tile, gap, cols, isLandscape } = rulesLayout(
     width,
     height,
-    tileCount,
+    round.tiles.length,
   );
 
   return (
@@ -235,7 +240,7 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
           >
             {round.isRecall && !reminded
               ? t(lang, "rules.doAgain", { n: round.ruleNumber })
-              : round.rule.label}
+              : t(lang, round.rule.labelKey)}
           </Text>
           {round.isRecall ? (
             <View style={styles.remindWrapper} testID="rules-remind-wrapper">

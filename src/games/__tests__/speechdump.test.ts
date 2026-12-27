@@ -3,6 +3,10 @@
 import { writeFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { LANGS, numberWord, HAN_NUMERALS } from "../../lang";
+import { exercises } from "../../curriculum/bridges";
+import { t, UIKey } from "../../i18n";
+import { ANIMALS } from "../conceptmatch/logic";
+import { speechLines as rules } from "../rules/logic";
 import { speechLines as letters } from "../letters/logic";
 import { speechLines as numbers } from "../numbers/logic";
 import { speechLines as sounds } from "../sounds/logic";
@@ -33,6 +37,13 @@ describe("speech line dump", () => {
       ...new Set([
         ...numberLines,
         ...HAN_NUMERALS,
+        ...rules(),
+        ...LANGS.flatMap(({ id }) => [
+          t(id, "shell.balance.sub"), t(id, "balance.praise"),
+          ...ANIMALS.map(animal => t(id, `sound.${animal}` as UIKey)),
+          ...["numbers", "compare", "count", "letters", "bingo"].flatMap(screen =>
+            exercises(screen, id).flatMap(exercise => exercise.voice)),
+        ]),
         ...letters(),
         ...numbers(),
         ...sounds(),

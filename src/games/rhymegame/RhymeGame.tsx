@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Image,
@@ -44,6 +45,7 @@ interface Props {
 // thin pool (<3 families) falls back to EN silently. Tolerates a half-
 // populated RHYME_ICONS atlas (uses only families with ≥2 icons).
 export function RhymeGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const iconsList = manifest.spotit.icons;
   // Memoise so React sees a stable identity across renders — otherwise
   // useEffect below would re-fire every render and re-narrate the prompt.
@@ -62,17 +64,18 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
     familyCount,
   );
   const playable = canPlay(entries);
-  const showComingSoonBanner = familyCount < 3;
+  const showComingSoonBanner = gameLang !== lang;
 
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const lockedRef = useRef(false);
   const wrongTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const historyRef = useRef<string[]>([]);
   const prevLangRef = useRef(gameLang);
+  const prevDiffRef = useRef(difficulty);
   const [roundIdx, setRoundIdx] = useState(0);
   const [round, setRound] = useState<RhymeRound | null>(() => {
     if (!playable) return null;
-    const r = makeRhymeRound(rngRef.current, entries, tileCount, gameLang, []);
+    const r = makeRhymeRound(rngRef.current, entries, tileCount, gameLang, [], learning.due());
     historyRef.current = [r.target.rhymeKey];
     return r;
   });
@@ -90,8 +93,9 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
     };
   }, []);
   useEffect(() => {
-    if (prevLangRef.current === gameLang) return;
+    if (prevLangRef.current === gameLang && prevDiffRef.current === difficulty) return;
     prevLangRef.current = gameLang;
+    prevDiffRef.current = difficulty;
     if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
     setWrongIdx(null);
     setCorrectIdx(null);
@@ -110,7 +114,7 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
     } else {
       setRound(null);
     }
-  }, [gameLang]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gameLang, difficulty]); // eslint-disable-line react-hooks/exhaustive-deps
   const elapsed = useElapsed(showTimer && !won && playable, timerKey);
   const { width, height } = useWindowDimensions();
 
@@ -125,6 +129,7 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
       setWrongIdx(null);
       setCorrectIdx(i);
       lockedRef.current = true;
+      learning.finish(round.target.rhymeKey);
       sfx.good();
       const nextIdx = roundIdx + 1;
       sayThen(round.confirmLines, () => {
@@ -139,6 +144,7 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
             tileCount,
             gameLang,
             historyRef.current,
+            learning.due(),
           );
           historyRef.current.push(r.target.rhymeKey);
           setRound(r);
@@ -146,6 +152,7 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
       });
     } else {
       if (wrongIdx !== null) return;
+      learning.miss();
       sfx.wrong();
       setWrongIdx(i);
       if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
@@ -231,11 +238,19 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
             ) : null}
             {round ? (
               <>
-                <View
-                  style={[
+                <Pressable
+                  disabled={won}
+                  onPress={() => {
+                    if (won || lockedRef.current) return;
+                    saySequence(round.promptLines);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(lang, "spell.hearAgain")}
+                  style={({ pressed }) => [
                     styles.prompt,
                     shadows.soft,
                     shortH && styles.promptShort,
+                    pressed && styles.pressed,
                   ]}
                   testID={`rhyme-prompt-${round.target.icon}`}
                 >
@@ -256,7 +271,10 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
                   {round.caption ? (
                     <Text style={styles.caption}>{round.caption}</Text>
                   ) : null}
-                </View>
+                  <Text style={styles.speakerHint}>
+                    {t(lang, "spell.hearAgain")}
+                  </Text>
+                </Pressable>
                 <View
                   style={[
                     styles.grid,
@@ -341,6 +359,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: colors.inkSoft,
     marginTop: 2,
+  },
+  speakerHint: {
+    fontFamily: fonts.bodyReg,
+    fontSize: 12,
+    color: colors.inkSoft,
   },
   banner: {
     backgroundColor: colors.blush,

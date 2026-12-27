@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -15,7 +16,7 @@ import { Lang, numberWord, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
-import { saySequence, sfx } from "../../sound";
+import { isMuted, saySequence, sfx, stopNarration } from "../../sound";
 import {
   NumberRound,
   makeNumberRound,
@@ -36,6 +37,7 @@ const SUCCESS_DELAY_MS = 400;
 // swaps arabic tiles for han numerals so recognition transfers across
 // scripts.
 export function NumbersGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const [script, setScript] = useState<"arabic" | "han" | "auto">("auto");
   const numSettings = settingsForNumbers(difficulty, lang, script);
   const { rounds: roundsToWin } = numSettings;
@@ -46,8 +48,9 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
   const wrongIdxRef = useRef<number | null>(null);
   const [roundIdx, setRoundIdx] = useState(0);
   const [round, setRound] = useState<NumberRound>(() =>
-    makeNumberRound(rngRef.current, numSettings, lang),
+    makeNumberRound(rngRef.current, numSettings, lang, undefined, learning.due()),
   );
+  const [misses, setMisses] = useState(0);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
   const [correctIdx, setCorrectIdx] = useState<number | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
@@ -85,7 +88,7 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
     }
     lockedRef.current = false;
     setIsFinishing(false);
-    setRound(makeNumberRound(rngRef.current, numSettings, lang));
+    setRound(makeNumberRound(rngRef.current, numSettings, lang, undefined, learning.due()));
     setCorrectIdx(null);
   }, [epoch, difficulty]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -93,6 +96,7 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
     return () => {
       if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
       if (lockTimerRef.current) clearTimeout(lockTimerRef.current);
+      stopNarration();
     };
   }, []);
 
@@ -143,12 +147,21 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
     saySequence(round.promptLines);
   };
 
+  // Show one model, then let the child identify the spoken numeral.
+  // Keep a visual route through the game for muted or unavailable speech.
+  const model = roundIdx === 0 && difficulty === "easy" && !learning.due();
+  const visualHelp = !round.useHan && (isMuted() || typeof window === "undefined");
+  const showNumber = round.useHan || visualHelp || model || misses >= 2 || correctIdx !== null;
   const onTile = (i: number) => {
     if (won || isFinishing || lockedRef.current || wrongIdxRef.current === i)
       return;
     if (round.tiles[i].isAnswer) {
       lockedRef.current = true;
       clearWrongTimer();
+      if (!model) {
+        if (visualHelp) learning.hint();
+        learning.finish(String(round.targetN));
+      }
       sfx.good();
       setCorrectIdx(i);
       const next = roundIdx + 1;
@@ -161,15 +174,18 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
         if (!isValid()) return;
         lockedRef.current = false;
         lockTimerRef.current = null;
+        setMisses(0);
         setCorrectIdx(null);
         setIsFinishing(false);
         if (next < roundsToWin) {
           setRound(
-            makeNumberRound(rngRef.current, numSettings, lang, round.targetN),
+            makeNumberRound(rngRef.current, numSettings, lang, round.targetN, learning.due()),
           );
         }
       }, SUCCESS_DELAY_MS);
     } else {
+      if (!model) learning.miss();
+      setMisses(n => n + 1);
       sfx.wrong();
       wrongIdxRef.current = i;
       setWrongIdx(i);
@@ -185,6 +201,7 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
   };
 
   const reset = () => {
+    setMisses(0);
     clearWrongTimer();
     if (lockTimerRef.current) {
       clearTimeout(lockTimerRef.current);
@@ -194,7 +211,7 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
     setTimerKey((k) => k + 1);
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
     setRoundIdx(0);
-    setRound(makeNumberRound(rngRef.current, numSettings, lang));
+    setRound(makeNumberRound(rngRef.current, numSettings, lang, undefined, learning.due()));
     setCorrectIdx(null);
     setIsFinishing(false);
   };
@@ -301,7 +318,7 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
             🔊
           </Animated.Text>
           <View style={styles.promptTextContainer}>
-            <Text style={styles.promptText}>{round.displayText}</Text>
+            <Text style={styles.promptText}>{showNumber ? round.displayText : "?"}</Text>
             {caption ? <Text style={styles.caption}>{caption}</Text> : null}
           </View>
         </Pressable>

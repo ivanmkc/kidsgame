@@ -174,7 +174,7 @@ function buildLines(lang: Lang, target: RhymeEntry, correct: RhymeEntry): {
 }
 
 export function makeRhymeRound(
-  rng: Rng, entries: RhymeEntry[], tileCount: number, lang: Lang, usedFamilies: string[] = [],
+  rng: Rng, entries: RhymeEntry[], tileCount: number, lang: Lang, usedFamilies: string[] = [], review?: string,
 ): RhymeRound {
   const families = playableFamilies(entries);
   const familyKeys = Object.keys(families);
@@ -194,7 +194,7 @@ export function makeRhymeRound(
   }
 
   // Pick a family, then a target from it.
-  const targetFamily = availableKeys[Math.floor(rng() * availableKeys.length)];
+  const targetFamily = familyKeys.find(k => k === review) ?? availableKeys[Math.floor(rng() * availableKeys.length)];
   const familyMembers = families[targetFamily];
   const target = familyMembers[Math.floor(rng() * familyMembers.length)];
 

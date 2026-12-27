@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -39,6 +40,7 @@ interface Props {
 const LISTEN_DELAY_MS = 1000;
 
 export function FastSlowGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const { epoch, isValid } = useLangEpoch(lang);
   useLayoutEffect(() => {
     primeMusic();
@@ -157,6 +159,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
   useEffect(() => {
     if (epoch === 0 || won) return;
     clearWrongTimer();
+    if (phase === "pick") lockedRef.current = false;
     if (phase === "listen") {
       if (listenTimerRef.current) {
         clearTimeout(listenTimerRef.current);
@@ -212,6 +215,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
     if (isCorrect(round, picked)) {
       lockedRef.current = true;
       clearWrongTimer();
+      learning.finish();
       sfx.good();
       setSparkKey((k) => k + 1);
       const next = nextScoreValue(score);
@@ -232,6 +236,8 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
         }, 1000);
       }
     } else {
+      lockedRef.current = true;
+      learning.miss();
       sfx.wrong();
       wrongPickRef.current = picked;
       setWrongPick(picked);
@@ -244,7 +250,6 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
       wrongTimerRef.current = setTimeout(() => {
         wrongTimerRef.current = null;
         if (roundEpochRef.current !== currentEpoch) return;
-        lockedRef.current = true;
         wrongPickRef.current = null;
         setWrongPick(null);
         setInstructionalTempo(trueSpeed);

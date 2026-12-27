@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -37,6 +38,7 @@ const SUCCESS_DELAY_MS = 600;
 // Letter Hunt: spoken letter (or kana / phonics sound) → tap the matching
 // tile. Pre-readers play entirely by ear; the tile is a huge Baloo glyph.
 export function LettersGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   useLangEpoch(lang);
   const {
     rounds: roundsToWin,
@@ -55,7 +57,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
 
   const [roundIdx, setRoundIdx] = useState(0);
   const [round, setRound] = useState<LetterRound>(() =>
-    makeLetterRound(rngRef.current, tier, tileCount, undefined, lang),
+    makeLetterRound(rngRef.current, tier, tileCount, undefined, lang, learning.due()),
   );
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
   const [correctIdx, setCorrectIdx] = useState<number | null>(null);
@@ -98,7 +100,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
       successTimerRef.current = null;
     }
     lockedRef.current = false;
-    setRound(makeLetterRound(rngRef.current, tier, tileCount, undefined, lang));
+    setRound(makeLetterRound(rngRef.current, tier, tileCount, undefined, lang, learning.due()));
     setCaptions(false);
     setMisses(0);
     setCorrectIdx(null);
@@ -166,6 +168,8 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
     if (round.tiles[i].isAnswer) {
       lockedRef.current = true;
       clearWrongTimer();
+      if (shouldShowGlyph(misses, captions)) learning.hint();
+      learning.finish(round.targetKey.toUpperCase());
       sfx.good();
       setCorrectIdx(i);
       if (errorTimerRef.current) {
@@ -191,11 +195,13 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
               tileCount,
               round.targetKey,
               lang,
+              learning.due(),
             ),
           );
         }
       }, SUCCESS_DELAY_MS);
     } else {
+      learning.miss();
       sfx.wrong();
       wrongIdxRef.current = i;
       setWrongIdx(i);
@@ -225,7 +231,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
     setRoundIdx(0);
     setMisses(0);
-    setRound(makeLetterRound(rngRef.current, tier, tileCount, undefined, lang));
+    setRound(makeLetterRound(rngRef.current, tier, tileCount, undefined, lang, learning.due()));
     setCorrectIdx(null);
     setIsFinishing(false);
   };
@@ -309,9 +315,10 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
               </Text>
             </Pressable>
             <Pressable
-              onPress={() => setCaptions((c) => !c)}
+              onPress={() => setCaptions(c => !c)}
               testID="captions-toggle"
               accessibilityRole="button"
+              accessibilityLabel={`${t(lang, "listenchoose.captions")}: ${t(lang, captions ? "listenchoose.on" : "listenchoose.off")}`}
               style={({ pressed }) => [
                 styles.captionsToggle,
                 shortH && styles.captionsToggleShort,
@@ -336,9 +343,6 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                 styles.prompt,
                 shadows.soft,
                 shortH && styles.promptShort,
-                shouldShowGlyph(misses, captions)
-                  ? null
-                  : styles.promptAudioOnly,
               ]}
               testID={`letters-prompt-${round.targetKey}`}
             >
@@ -386,6 +390,23 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                   ) : null}
                 </View>
               )}
+              <Pressable
+                onPress={() => setCaptions((c) => !c)}
+                disabled={won || isFinishing}
+                testID="captions-toggle"
+                accessibilityRole="button"
+                accessibilityLabel={`${t(lang, "listenchoose.captions")}: ${t(lang, captions ? "listenchoose.on" : "listenchoose.off")}`}
+                hitSlop={12}
+                style={({ pressed }) => [
+                  styles.captionsToggleMini,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.captionsToggleMiniText}>
+                  💬 {t(lang, "listenchoose.captions")}:{" "}
+                  {t(lang, captions ? "listenchoose.on" : "listenchoose.off")}
+                </Text>
+              </Pressable>
             </View>
             <View
               style={[
@@ -488,22 +509,30 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.inkSoft,
   },
+  captionsToggleMini: {
+    backgroundColor: colors.paper,
+    borderRadius: 12,
+    borderWidth: 1.5,
+    borderColor: colors.blush,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+  },
+  captionsToggleMiniText: {
+    fontFamily: fonts.body,
+    fontSize: 12,
+    color: colors.inkSoft,
+  },
   prompt: {
     backgroundColor: "#F7EDDA",
     borderRadius: 18,
     borderWidth: 3,
     borderColor: colors.gold,
     paddingVertical: 10,
-    paddingHorizontal: 22,
+    paddingHorizontal: 16,
     alignItems: "center",
     flexDirection: "row",
-    gap: 16,
+    gap: 14,
     maxWidth: 520,
-  },
-  promptAudioOnly: {
-    borderRadius: 44,
-    paddingVertical: 4,
-    paddingHorizontal: 4,
   },
   speakerButton: {
     width: 80,

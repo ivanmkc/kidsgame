@@ -17,6 +17,7 @@ export type CardKey =
   | 'count'
   | 'numbers'
   | 'compare'
+  | 'balance'
   | 'sums'
   | 'spotit'
   | 'diff'
@@ -73,6 +74,7 @@ export const NUMBER_CARDS: CardDef[] = [
   { route: 'count', color: '#E8A24F', key: 'count', preview: 'icons0' },
   { route: 'numbers', color: '#3E9BB8', key: 'numbers', preview: 'icons8' },
   { route: 'compare', color: '#D66FA8', key: 'compare', preview: 'icons13' },
+  { route: 'balance', color: '#4FB06D', key: 'balance', preview: 'icons8' },
   { route: 'sums', color: '#7A6FD6', key: 'sums', preview: 'icons20' },
   { route: 'cm-numdots', color: '#4FB06D', key: 'cm-numdots', preview: 'icons8' },
   { route: 'cm-numhan', color: '#E85D75', key: 'cm-numhan', preview: 'icons8' },
@@ -98,9 +100,7 @@ export const GAME_CARDS: CardDef[] = [
   { route: 'cm-shapes', color: colors.teal, key: 'cm-shapes', preview: 'icons8' },
   { route: 'cm-animals', color: '#E8874F', key: 'cm-animals', preview: 'icons8' },
   { route: 'cm-mixed', color: colors.purple, key: 'cm-mixed', preview: 'icons8' },
-  // musicbox hidden pending redesign — v1 missed the Sago Mini interaction
-  // model (route stays live for dev via #/musicbox deep link).
-  // { route: 'musicbox', color: '#E8A24F', key: 'musicbox', preview: 'musicbox' },
+  { route: 'musicbox', color: '#E8A24F', key: 'musicbox', preview: 'musicbox' },
   ...(ESCAPE_SHIPPED
     ? [{ route: 'escape', color: '#4FB06D', key: 'escape', preview: 'escape', beta: true } as CardDef]
     : []),

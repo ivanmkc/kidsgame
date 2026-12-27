@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -36,6 +37,7 @@ interface Props {
 }
 
 export function BellsGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const total = roundsToWin(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const demoTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -112,12 +114,14 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
       glowTimer.current = null;
     }, 250);
     const prev = tappedRef.current;
-    const next = [...prev, idx];
-    tappedRef.current = next;
-    setTapped(next);
     const result = judgeTap(round, prev, idx);
+    if (result !== "wrong") {
+      tappedRef.current = [...prev, idx];
+      setTapped(tappedRef.current);
+    }
     if (result === "wrong") {
       flashingRef.current = true;
+      learning.miss();
       sfx.wrong();
       setWrongFlash(true);
       demoTimers.current.push(
@@ -130,6 +134,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
         }, 800),
       );
     } else if (result === "complete") {
+      learning.finish();
       sfx.good();
       setSparkKey((k) => k + 1);
       const nextScore = score + 1;
@@ -277,12 +282,12 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                 style={[
                   styles.statusCard,
                   shadows.soft,
-                  phase === "play" && styles.yourTurnCard,
+                  phase === "play" && !wrongFlash && styles.yourTurnCard,
                   wrongFlash && styles.wrongCard,
                   shortH && styles.statusCardShort,
                 ]}
               >
-                {phase === "listen" ? (
+                {phase === "listen" || wrongFlash ? (
                   <Animated.Text
                     style={[
                       styles.statusEmoji,
@@ -305,7 +310,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                 <Text
                   style={[styles.statusText, shortH && styles.statusTextShort]}
                 >
-                  {phase === "listen"
+                  {phase === "listen" || wrongFlash
                     ? t(lang, "music.listen")
                     : t(lang, "music.yourTurn")}
                 </Text>
@@ -364,7 +369,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
               key={i}
               style={[
                 { marginBottom: i * (bellSize * 0.2) },
-                phase === "play"
+                phase === "play" && !wrongFlash
                   ? { transform: [{ scale: bellScale }] }
                   : undefined,
               ]}
@@ -383,7 +388,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                     borderColor: glowIdx === i ? colors.paper : bell.color,
                     opacity: phase === "listen" && glowIdx !== i ? 0.5 : 1,
                   },
-                  phase === "play" && shadows.glowGold,
+                  phase === "play" && !wrongFlash && shadows.glowGold,
                   glowIdx === i && styles.bellGlow,
                   pressed && styles.pressed,
                 ]}

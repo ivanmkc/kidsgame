@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -12,6 +13,7 @@ import { GameShell, ScoreChip } from "../../components/GameShell";
 import { TimerRing, useElapsed } from "../../components/TimerRing";
 import { FilterCycleChip, ScenePicker } from "../../components/ScenePicker";
 import { allSceneOptions } from "../sceneOptions";
+import { useWinLine } from "../winlines";
 import { WinOverlay } from "../../components/WinOverlay";
 import {
   Difficulty,
@@ -25,7 +27,7 @@ import { t } from "../../i18n";
 import { manifest } from "../../manifest";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
-import { say, sfx, useSay } from "../../sound";
+import { sfx, useSay } from "../../sound";
 import { SparkleBurst } from "../../components/Sparkles";
 import { isSolved, makePuzzle, swap } from "./logic";
 
@@ -50,15 +52,14 @@ export function PuzzleGame({
   onBackToPicker,
   lang = "en",
 }: Props) {
+  const learning = useLearning();
   const options = allSceneOptions(filter, lang);
   const allOptions = allSceneOptions("all", lang).map((o) => ({
     ...o,
     dimmed: !options.some((v) => v.id === o.id),
   }));
   const picked = allOptions.find((o) => o.id === sceneId) ?? null;
-  // With the 🎨 All filter, play each scene at ITS OWN badge difficulty —
-  // flattening to medium hid the easy-mode hint/no-timer design entirely.
-  const effDifficulty =
+  const effDifficulty = learning.active ? difficulty :
     filter === "all" && picked?.level ? picked.level : difficulty;
   const settings = settingsFor(effDifficulty);
   const cols = settings.puzzleCols;
@@ -75,6 +76,7 @@ export function PuzzleGame({
   const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showPeek = () => {
     sfx.tap();
+    learning.hint();
     setPeek(true);
     if (peekTimer.current) clearTimeout(peekTimer.current);
     peekTimer.current = setTimeout(() => setPeek(false), 2500);
@@ -103,9 +105,7 @@ export function PuzzleGame({
   const showTimer = settings.timer;
   const elapsed = useElapsed(showTimer && !won && !!picked, sceneId);
 
-  useEffect(() => {
-    if (won) say(t(lang, "win.puzzle"));
-  }, [won]);
+  useWinLine(won, t(lang, "win.puzzle"));
   const { width, height } = useWindowDimensions();
 
   if (!picked) {
@@ -169,8 +169,10 @@ export function PuzzleGame({
       const posCorrect = next[pos] === pos;
       const currentCorrect = next[current] === current;
       if (posCorrect || currentCorrect) {
+        learning.finish();
         sfx.good();
       } else {
+        learning.miss();
         sfx.flip();
       }
       setSparkles((prev) => {

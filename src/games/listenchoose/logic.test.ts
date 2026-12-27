@@ -350,6 +350,10 @@ describe("updateGameState", () => {
     expect(state.level).toBe(1);
     state = updateGameState(state, state.currentRound.target.icon, rng);
     expect(state.streak).toBe(4);
+    expect(state.independent).toBe(3);
+    expect(state.level).toBe(1);
+    state = updateGameState(state, state.currentRound.target.icon, rng);
+    expect(state.independent).toBe(4);
     expect(state.level).toBe(2);
   });
 

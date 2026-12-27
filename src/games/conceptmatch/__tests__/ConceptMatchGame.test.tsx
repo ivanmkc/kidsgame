@@ -11,6 +11,7 @@ import {
 import * as sound from "../../../sound";
 import { t, UIKey } from "../../../i18n";
 import { ConceptMatchGame } from "../ConceptMatchGame";
+import { LangContext } from "../../../components/GameShell";
 import * as logic from "../logic";
 
 vi.mock("../../../sound", async (importOriginal) => {
@@ -18,6 +19,7 @@ vi.mock("../../../sound", async (importOriginal) => {
   return {
     ...actual,
     say: vi.fn(),
+    stopNarration: vi.fn(),
     sfx: {
       ...actual.sfx,
       good: vi.fn(),
@@ -783,7 +785,7 @@ describe("ConceptMatchGame", () => {
     expect(screen.getByText("Find all 4 pairs")).toBeDefined();
   });
 
-  it("caps card and pair counts for animals-sounds (2 for easy, 4 for medium, 5 for hard)", () => {
+  it("caps card and pair counts for animals-sounds (2 for easy, 6 for medium, 8 for hard)", () => {
     const { rerender } = render(
       <ConceptMatchGame deck="animals-sounds" difficulty="easy" lang="en" />,
     );
@@ -804,9 +806,9 @@ describe("ConceptMatchGame", () => {
       .filter((el) =>
         el.getAttribute("data-testid")?.startsWith("concept-card-"),
       );
-    expect(cards).toHaveLength(8);
-    expect(screen.getByTestId("concept-score").textContent).toContain("0/4");
-    expect(screen.getByText("Find all 4 pairs")).toBeDefined();
+    expect(cards).toHaveLength(12);
+    expect(screen.getByTestId("concept-score").textContent).toContain("0/6");
+    expect(screen.getByText("Find all 6 pairs")).toBeDefined();
 
     rerender(
       <ConceptMatchGame deck="animals-sounds" difficulty="hard" lang="en" />,
@@ -816,9 +818,9 @@ describe("ConceptMatchGame", () => {
       .filter((el) =>
         el.getAttribute("data-testid")?.startsWith("concept-card-"),
       );
-    expect(cards).toHaveLength(10);
-    expect(screen.getByTestId("concept-score").textContent).toContain("0/5");
-    expect(screen.getByText("Find all 5 pairs")).toBeDefined();
+    expect(cards).toHaveLength(16);
+    expect(screen.getByTestId("concept-score").textContent).toContain("0/8");
+    expect(screen.getByText("Find all 8 pairs")).toBeDefined();
   });
 
   it("renders a 4x4 grid (16 cards, 8 pairs) for mixed deck on hard difficulty", () => {
@@ -1052,5 +1054,40 @@ describe("ConceptMatchGame", () => {
 
     // Should call buildBoard again because of the unsupported concept
     expect(vi.mocked(logic.buildBoard)).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops narration when lang is switched mid-round, preserving state (G5)", async () => {
+    function Wrapper() {
+      const [lang, setLang] = React.useState<"en" | "ja">("en");
+      return (
+        <LangContext.Provider value={{ lang, onCycle: () => setLang("ja") }}>
+          <ConceptMatchGame onHome={() => {}} difficulty="easy" lang={lang} deck="letters" />
+        </LangContext.Provider>
+      );
+    }
+    render(<Wrapper />);
+
+    const cards = screen.getAllByRole("button").filter((el) =>
+      el.getAttribute("data-testid")?.startsWith("concept-card-"),
+    );
+    const firstCard = cards[0];
+
+    await act(async () => {
+      fireEvent.click(firstCard);
+    });
+
+    expect(sound.say).toHaveBeenCalled();
+    vi.mocked(sound.stopNarration).mockClear();
+    const scoreBefore = screen.getByTestId("concept-score").textContent;
+    expect(firstCard.getAttribute("aria-label")).not.toBe("face-down card");
+
+    const switchBtn = screen.getByTestId("lang-cycle");
+    await act(async () => {
+      fireEvent.click(switchBtn);
+    });
+
+    expect(sound.stopNarration).toHaveBeenCalled();
+    expect(screen.getByTestId("concept-score").textContent).toBe(scoreBefore);
+    expect(firstCard.getAttribute("aria-label")).not.toBe("face-down card");
   });
 });

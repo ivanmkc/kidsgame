@@ -21,8 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from google import genai  # noqa: E402
-from google.genai import types  # noqa: E402
+
 
 ROOT = Path(__file__).parent.parent
 VOICE_DIR = ROOT / "public" / "voice"
@@ -33,6 +32,7 @@ _client = None
 
 
 def client() -> genai.Client:
+    from google import genai
     global _client
     if _client is None:
         _client = genai.Client(vertexai=True, project="adk-coding-agents", location="us-central1")
@@ -82,16 +82,14 @@ STORY_STYLES = {
 
 
 def category_lines() -> dict[str, list[str]]:
-    """Rule Time tap labels + Odd One Out "which is not" questions, keyed by
-    language. The `not` field became a per-language Record; the old
-    `not: '...'` regex silently stopped matching, which is why Odd One Out's
-    questions had no clips and fell back to browser TTS in every language."""
-    src = (ROOT / "src" / "games" / "iconCategories.ts").read_text()
-    out: dict[str, list[str]] = {"en": [], "ja": [], "cmn": [], "yue": []}
-    out["en"] += re.findall(r"tap: '([^']+)'", src)
-    for block in re.findall(r"not: \{(.*?)\}", src, re.S):
-        for lang, txt in re.findall(r"(en|ja|cmn|yue): '([^']*)'", block):
-            out[lang].append(txt)
+    """Read the localized Rule Time and Odd One Out prompts from their UI tables."""
+    out = {}
+    for lang in ("en", "ja", "cmn", "yue"):
+        path = "i18n.ts" if lang == "en" else f"i18n/{lang}.ts"
+        src = (ROOT / "src" / path).read_text()
+        out[lang] = re.findall(r"'(?:oddone\.not|rules\.tap)\.\w+':\s*'([^']+)'", src)
+        if len(out[lang]) != 8:
+            raise ValueError(f"Expected eight category prompts in {path}")
     return out
 
 
@@ -211,6 +209,7 @@ TTS_OVERRIDES = {
 
 
 def synth(job: tuple[str, str]) -> bool:
+    from google.genai import types
     text, style = job
     out = VOICE_DIR / fname_for(text)
     if out.exists():
@@ -340,6 +339,7 @@ def _lang_check(lang: str, mp3: Path) -> bool:
     Single-syllable lines (isolated number words) carry too little signal
     for dialect ID and the judge rejects valid clips — skip those; the
     style prompt is trusted there (probe-verified)."""
+    from google.genai import types
     try:
         audio = mp3.read_bytes()
         resp = client().models.generate_content(
@@ -353,6 +353,7 @@ def _lang_check(lang: str, mp3: Path) -> bool:
 
 
 def synth_lang(job: tuple[str, str]) -> tuple[str, str] | None:
+    from google.genai import types
     lang, text = job
     key = f"{lang}|{text}"
     out = VOICE_DIR / (hashlib.sha1(key.encode()).hexdigest()[:16] + ".mp3")

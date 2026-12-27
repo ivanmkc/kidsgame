@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
@@ -48,6 +49,7 @@ function iconFor(icon: string): number | undefined {
 }
 
 export function SpellGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const { isValid } = useLangEpoch(lang);
   // All hooks unconditionally at the top — no early returns.
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
@@ -57,6 +59,7 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
 
   const [gameKey, setGameKey] = useState(0); // bump on Play Again
   const gameWordsRef = useRef(pickGameWords(rngRef.current, pool, difficulty));
+  const [showLetter, setShowLetter] = useState(false);
   const [wordIdx, setWordIdx] = useState(0);
   const [round, setRound] = useState<SpellRound>(() =>
     makeRound(rngRef.current, gameWordsRef.current[0], decoys, alphabet),
@@ -87,6 +90,7 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
     setWrongId(null);
     setCelebrate(0);
     gameWordsRef.current = pickGameWords(rngRef.current, pool, difficulty);
+    setShowLetter(false);
     setWordIdx(0);
     placedIdsRef.current = [];
     setPlacedIds([]);
@@ -94,17 +98,17 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
       makeRound(rngRef.current, gameWordsRef.current[0], decoys, alphabet),
     );
     setGameKey((k) => k + 1);
-  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lang, difficulty]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const wordCount = gameWordsRef.current.length;
   const won = wordCount > 0 && wordIdx >= wordCount;
   useWinLine(won, t(lang, "win.spell", { n: wordCount }));
 
-  // Fresh round → speak the intro + slowly-spelled word (chained).
+  // Model once. Later rounds offer the spelling on request.
   useEffect(() => {
     if (won) return;
     const { ask, spell } = linesForWord(round.word);
-    saySequence([ask, spell]);
+    saySequence(wordIdx === 0 ? [ask, spell] : [ask]);
   }, [round, won]);
 
   useEffect(
@@ -130,17 +134,22 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
       wrongIdRef.current = null;
       setWrongId(null);
 
+      setShowLetter(false);
       sfx.good();
       const nextPlaced = [...placed, tile.id];
       placedIdsRef.current = nextPlaced;
       setPlacedIds(nextPlaced);
       if (nextPlaced.length === round.chars.length) {
+        if (wordIdx > 0) learning.finish(round.word.icon);
         setCelebrate((c) => c + 1);
         const { done } = linesForWord(round.word);
         sayThen([charLine(expected, round.word.lang), done], () => {
           if (!isValid()) return;
           const nextI = wordIdx + 1;
           if (nextI < wordCount) {
+            const review = learning.due();
+            const target = pool.find(word => word.icon === review);
+            if (target) gameWordsRef.current[nextI] = target;
             setRound(
               makeRound(
                 rngRef.current,
@@ -158,6 +167,8 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
         say(charLine(expected, round.word.lang));
       }
     } else {
+      if (wordIdx > 0) learning.miss();
+      setShowLetter(true);
       sfx.wrong();
       wrongIdRef.current = tile.id;
       setWrongId(tile.id);
@@ -182,6 +193,7 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
     setWrongId(null);
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
     gameWordsRef.current = pickGameWords(rngRef.current, pool, difficulty);
+    setShowLetter(false);
     setWordIdx(0);
     placedIdsRef.current = [];
     setPlacedIds([]);
@@ -242,6 +254,7 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
           disabled={won || placedIds.length === round.chars.length}
           onPress={() => {
             sfx.tap();
+            if (wordIdx > 0) learning.hint();
             saySequence([
               linesForWord(round.word).ask,
               linesForWord(round.word).spell,
@@ -278,6 +291,9 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
             const filledChar = placedChars[i];
             const done = !!filledChar;
             const active = !won && i === placedChars.length;
+            const guided = wordIdx === 0 || (active && showLetter) ||
+              (difficulty === "easy" && i < round.chars.length - 1) ||
+              (difficulty === "medium" && i === 0);
             return (
               <View
                 key={i}
@@ -293,7 +309,7 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
                 {done ? (
                   <Text style={styles.slotText}>{filledChar}</Text>
                 ) : (
-                  <Text style={styles.slotGhost}>{round.chars[i]}</Text>
+                  <Text style={styles.slotGhost}>{guided ? round.chars[i] : ""}</Text>
                 )}
                 {done ? (
                   <SparkleBurst

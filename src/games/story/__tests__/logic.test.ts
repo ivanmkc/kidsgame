@@ -279,3 +279,17 @@ describe('StoryGame logic: computeStoryImageDimensions', () => {
     expect(dims.imgH).toBe(0);
   });
 });
+
+describe("in-scene story choices", () => {
+  it.each(["night", "sky", "deep"])("keeps every branching page tappable in %s", id => {
+    const book = manifest.stories!.find(story => story.id === id)!;
+    const pages = Object.values(book.nodes).filter(node => node.choices?.length);
+    expect(pages).toHaveLength(11);
+    for (const page of pages) {
+      for (const choice of page.choices!) {
+        expect(choice.hot?.w).toBeGreaterThan(0);
+        expect(choice.hot?.h).toBeGreaterThan(0);
+      }
+    }
+  });
+});

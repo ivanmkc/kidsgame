@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -19,7 +20,7 @@ import { manifest } from "../../manifest";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
 import { say, sfx, stopNarration } from "../../sound";
-import { CATEGORY_TEXT } from "../iconCategories";
+import { CATEGORY_TEXT } from "../../curriculum/iconCategories";
 import { itemLabel, makeOddOneRound } from "./logic";
 import { useWinLine } from "../winlines";
 
@@ -39,6 +40,7 @@ function oddSettings(d: Difficulty): { n: number } {
 const CELEBRATION_MS = 600;
 
 export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
+  const learning = useLearning();
   useLangEpoch(lang);
   const roundsToWin = settingsFor(difficulty).spotitRounds;
   const { n } = oddSettings(difficulty);
@@ -86,6 +88,7 @@ export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
     if (won || roundClosedRef.current) return;
     if (idx === round.oddIndex) {
       roundClosedRef.current = true;
+      learning.finish();
       sfx.good();
       say(itemLabel(round.odd, lang));
       const next = score + 1;
@@ -105,6 +108,7 @@ export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
         }
       }, CELEBRATION_MS);
     } else {
+      learning.miss();
       sfx.wrong();
       setWrongIdx(idx);
       if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
@@ -169,9 +173,9 @@ export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
     >
       <View style={styles.board}>
         <Pressable
-          disabled={won}
+          disabled={won || roundClosedRef.current}
           onPress={() => {
-            if (won) return;
+            if (won || roundClosedRef.current) return;
             sfx.tap();
             say(prompt);
           }}

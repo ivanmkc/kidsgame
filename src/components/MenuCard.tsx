@@ -1,3 +1,5 @@
+import { difficultyDetail } from "../curriculum/details";
+import { useLearning } from "../curriculum/learning";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { CardDef } from "../menuCards";
@@ -18,6 +20,8 @@ export function MenuCard(props: {
   const onNavigate = props.onNavigate;
   const preview = props.preview;
 
+  const level = useLearning().suggestedLevel(g.key);
+  const detail = difficultyDetail(g.key, level, lang);
   const title = t(lang, `card.${g.key}.title` as const);
   const blurb = t(lang, `card.${g.key}.blurb` as const);
   const onPress = () => onNavigate(g.route);
@@ -26,6 +30,7 @@ export function MenuCard(props: {
   return (
     <GameCard
       lang={lang}
+      detail={detail ? `${t(lang, `filter.${level}`)} · ${detail}` : ""}
       color={g.color}
       title={title}
       blurb={blurb}
@@ -48,6 +53,7 @@ function GameCard({
   testID,
   width,
   beta,
+  detail,
 }: {
   lang: Lang;
   color: string;
@@ -57,6 +63,7 @@ function GameCard({
   onPress: () => void;
   testID: string;
   width: number;
+  detail: string;
   beta?: boolean;
 }) {
   const accessibilityLabel = beta
@@ -69,6 +76,7 @@ function GameCard({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={detail || undefined}
       style={({ pressed }) => [
         styles.gameCard,
         shadows.sticker,
@@ -85,6 +93,7 @@ function GameCard({
       >
         {preview}
       </View>
+      {detail ? <Text style={styles.detail} testID={`${testID}-detail`}>{detail}</Text> : null}
       {beta ? (
         <View style={styles.betaBadge} testID={`${testID}-beta`}>
           <Text style={styles.betaBadgeText}>{t(lang, "badge.beta")}</Text>
@@ -110,6 +119,12 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   previewWrap: { height: 104, backgroundColor: colors.blush },
+  detail: {
+    position: "absolute", top: 8, left: 8,
+    backgroundColor: colors.paper, color: colors.ink,
+    fontFamily: fonts.display, fontSize: 13,
+    borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4,
+  },
   betaBadge: {
     position: "absolute",
     top: 10,

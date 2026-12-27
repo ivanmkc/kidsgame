@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -37,6 +38,7 @@ interface Props {
 }
 
 export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const { width, height } = useWindowDimensions();
   const { drumSize, drumEmojiSize, gap, shortH } = echoBeatLayout(
     width,
@@ -52,6 +54,7 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
   const [flash, setFlash] = useState<number | null>(null);
   const [tapCount, setTapCount] = useState(0);
   const [result, setResult] = useState<"good" | "bad" | null>(null);
+  const [cue, setCue] = useState<"count" | "timing" | null>(null);
   const [sparkKey, setSparkKey] = useState(0);
   const tapTimesRef = useRef<number[]>([]);
   const tapCountRef = useRef(0);
@@ -175,6 +178,8 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
       const res = checkEcho(round, times, difficulty);
       if (res.countCorrect && res.timingCorrect) {
         stopTempoPulse();
+        setCue(null);
+        learning.finish();
         sfx.good();
         setSparkKey((k) => k + 1);
         setResult("good");
@@ -194,6 +199,9 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
         }
       } else {
         stopTempoPulse();
+        setCue(res.countCorrect ? "timing" : "count");
+        if (res.countCorrect) learning.timingError();
+        learning.miss();
         sfx.wrong();
         setResult("bad");
         resultTimer.current = setTimeout(() => {
@@ -201,11 +209,13 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
           tapCountRef.current = 0;
           setTapCount(0);
           setResult(null);
-          playDemo(round);
+          playDemo(res.countCorrect && round.gaps.length > 1
+            ? { ...round, bpm: (round.bpm ?? 120) * 0.8, gaps: round.gaps.map(gap => gap / 0.8) }
+            : round);
         }, 1000);
       }
     },
-    [difficulty, playDemo, round, score, stopTempoPulse, total],
+    [difficulty, learning, playDemo, round, score, stopTempoPulse, total],
   );
 
   const onTap = () => {
@@ -243,6 +253,7 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
     stopTempoPulse();
     setFlash(null);
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
+    setCue(null);
     setScore(0);
     setWon(false);
     tapTimesRef.current = [];
@@ -398,7 +409,7 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
               <Text
                 style={[styles.statusText, shortH && styles.statusTextShort]}
               >
-                {t(lang, "music.yourTurn" as never)}
+                {cue === "count" ? "●".repeat(expectedHits) : cue === "timing" ? "🐢 " + t(lang, "music.yourTurn") : t(lang, "music.yourTurn")}
               </Text>
             )}
             <Animated.View

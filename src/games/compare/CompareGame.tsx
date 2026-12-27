@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -41,6 +42,7 @@ interface Props {
  * comparative feedback is spoken aloud.
  */
 export function CompareGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const { isValid } = useLangEpoch(lang);
   const { rounds: roundsToWin } = compareSettings(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
@@ -54,7 +56,7 @@ export function CompareGame({ onHome, difficulty, lang }: Props) {
   const lockedRef = useRef(false);
   const [timerKey, setTimerKey] = useState(0);
   const showTimer = settingsFor(difficulty).timer;
-  const won = score >= roundsToWin;
+  const [won, setWon] = useState(false);
   useWinLine(won, t(lang, "win.compare"));
   const elapsed = useElapsed(showTimer && !won, timerKey);
   const isMountedRef = useRef(true);
@@ -107,6 +109,7 @@ export function CompareGame({ onHome, difficulty, lang }: Props) {
       clearWrongState();
       lockedRef.current = true;
       setLocked(true);
+      learning.finish();
       sfx.good();
       const nextScore = score + 1;
       setScore(nextScore);
@@ -119,9 +122,12 @@ export function CompareGame({ onHome, difficulty, lang }: Props) {
           setWrongSide(null);
           lockedRef.current = false;
           setLocked(false);
+        } else {
+          setWon(true);
         }
       });
     } else {
+      learning.miss();
       sfx.wrong();
       cancelWrongTimers();
       wrongSideRef.current = side;
@@ -146,6 +152,7 @@ export function CompareGame({ onHome, difficulty, lang }: Props) {
     clearWrongState();
     lockedRef.current = false;
     setLocked(false);
+    setWon(false);
     setTimerKey((k) => k + 1);
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
     setRound(makeCompareRound(rngRef.current, difficulty));
