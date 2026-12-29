@@ -396,6 +396,7 @@ export const WORDS: WordEntry[] = [
     letter: 'C',
     sound: 'kuh',
     rhymeKey: 'ar',
+    cmnRhyme: 'e', yueRhyme: 'e',
     ja: 'くるま',
     jaR: 'kuruma',
     cmn: '汽车',
@@ -411,6 +412,7 @@ export const WORDS: WordEntry[] = [
     altSounds: ['aa'],
     /* airplane */ cmnRhyme: 'i',
     yueRhyme: 'ei',
+    rhymeKey: 'ane',
     ja: 'ひこうき',
     jaR: 'hikouki',
     cmn: '飞机',
@@ -491,6 +493,32 @@ export const WORDS: WordEntry[] = [
     yue: '禮物',
     yueR: 'lai-mat',
   },
+  {
+    icon: 'grapes', en: 'grapes', letter: 'G', sound: 'guh',
+    cmnRhyme: 'ao',
+    ja: 'ぶどう', jaR: 'budō', cmn: '葡萄', cmnR: 'pútao', yue: '提子', yueR: 'tai-zi',
+  },
+  {
+    icon: 'carrot', en: 'carrot', letter: 'C', sound: 'kuh',
+    jaRhyme: 'n',
+    ja: 'にんじん', jaR: 'ninjin', cmn: '胡萝卜', cmnR: 'húluóbo', yue: '紅蘿蔔', yueR: 'hung-lo-baak',
+  },
+  {
+    icon: 'bread', en: 'bread', letter: 'B', sound: 'buh', altSounds: ['lll'], // loaf
+    jaRhyme: 'n', cmnRhyme: 'ao',
+    ja: 'パン', jaR: 'pan', cmn: '面包', cmnR: 'miànbāo', yue: '麵包', yueR: 'min-baau',
+  },
+  {
+    icon: 'train', en: 'train', letter: 'T', sound: 'tuh',
+    rhymeKey: 'ane', cmnRhyme: 'e', yueRhyme: 'e',
+    ja: 'きしゃ', jaR: 'kisha', cmn: '火车', cmnR: 'huǒchē', yue: '火車', yueR: 'fo-ce',
+  },
+  {
+    icon: 'teddy', en: 'teddy', letter: 'T', sound: 'tuh', altSounds: ['buh'], // bear
+    nameTwins: ['bear'],
+    cmnRhyme: 'ong', yueRhyme: 'ung',
+    ja: 'くまのぬいぐるみ', jaR: 'kuma no nuigurumi', cmn: '玩具熊', cmnR: 'wánjùxióng', yue: '啤啤熊', yueR: 'be-be-hung',
+  },
 ];
 
 // Extra rhyme-pair icons (assets/game/rhyme/, RHYME_SPRITES map) — generated
@@ -499,6 +527,7 @@ export const WORDS: WordEntry[] = [
 // clock, box, whale/snail, jar, coat/boat/goat) are declared here so the
 // data ships ahead of the icons; pool builders filter to icons on disk.
 export const RHYME_WORDS: {
+  nameTwins?: string[];
   icon: string;
   en: string;
   letter: string;
@@ -509,7 +538,7 @@ export const RHYME_WORDS: {
   { icon: 'bun', en: 'bun', letter: 'B', sound: 'buh', rhymeKey: 'un' },
   { icon: 'cake', en: 'cake', letter: 'C', sound: 'kuh', rhymeKey: 'ake' },
   { icon: 'snake', en: 'snake', letter: 'S', sound: 'sss', rhymeKey: 'ake' },
-  { icon: 'bear', en: 'bear', letter: 'B', sound: 'buh', rhymeKey: 'ear' },
+  { icon: 'bear', nameTwins: ['teddy'], en: 'bear', letter: 'B', sound: 'buh', rhymeKey: 'ear' },
   { icon: 'pear', en: 'pear', letter: 'P', sound: 'puh', rhymeKey: 'ear' },
   { icon: 'moon', en: 'moon', letter: 'M', sound: 'mmm', rhymeKey: 'oon' },
   { icon: 'spoon', en: 'spoon', letter: 'S', sound: 'sss', rhymeKey: 'oon' },

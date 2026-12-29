@@ -338,6 +338,14 @@ describe("sound module", () => {
       },
     );
 
+    it("speaks English phonics without changing the menu language", () => {
+      sound.setSpeechLang("ja");
+      sound.saySequence(["unmapped phonics"], undefined, "en");
+      expect(speakMock.mock.calls[0][0].lang).toBe("en-US");
+      sound.say("unmapped label");
+      expect(speakMock.mock.calls[1][0].lang).toBe("ja-JP");
+    });
+
     it("sets u.lang across saySequence fallback", () => {
       sound.setSpeechLang("ja");
       sound.saySequence(["unmapped first", "unmapped second"]);

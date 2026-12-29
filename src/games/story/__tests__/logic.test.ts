@@ -293,3 +293,35 @@ describe("in-scene story choices", () => {
     }
   });
 });
+
+describe("story choice geometry", () => {
+  it.each(["night", "sky", "deep"])("keeps both targets distinct and on the artwork in %s", id => {
+    const book = manifest.stories!.find(story => story.id === id)!;
+    for (const node of Object.values(book.nodes)) {
+      if (!node.choices?.length) continue;
+      const boxes = node.choices.map(c => c.hot!);
+      expect(boxes).toHaveLength(2);
+      for (const { x, y, w, h } of boxes) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(x + w).toBeLessThanOrEqual(1280);
+        expect(y + h).toBeLessThanOrEqual(720);
+      }
+      const [a, b] = boxes;
+      expect(a.x + a.w <= b.x || b.x + b.w <= a.x ||
+        a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true);
+    }
+  });
+
+  it.each([
+    ["night", "a", "Climb the net baskets", 130, 512],
+    ["night", "bb", "Slip under the curtain", 216, 329],
+    ["night", "m2", "Skid across tiles", 900, 617],
+    ["sky", "m1", "Wave to the snowmen", 1060, 393],
+  ] as const)("covers %s / %s at the illustrated object", (id, key, label, px, py) => {
+    const node = manifest.stories!.find(s => s.id === id)!.nodes[key];
+    const hits = node.choices!.filter(({ hot }) => hot && px >= hot.x && py >= hot.y &&
+      px < hot.x + hot.w && py < hot.y + hot.h);
+    expect(hits.map(c => c.label)).toEqual([label]);
+  });
+});

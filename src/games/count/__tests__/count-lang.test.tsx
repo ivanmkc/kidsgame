@@ -97,6 +97,42 @@ describe('CountGame language switch safety', () => {
     expect(screen.getByTestId('count-prompt').textContent).toContain(t('ja', 'shell.count.prompt'));
   });
 
+  it('finishes accepted moves once when the final count or praise is interrupted', () => {
+    vi.useFakeTimers();
+    const callbacks: Array<() => void> = [];
+    vi.mocked(sayThen).mockImplementationOnce((_, done) => { callbacks.push(done); });
+    render(<LangHarness />);
+    for (const tile of screen.getAllByTestId(/^count-critter-\d+$/)) fireEvent.click(tile);
+    expect(screen.queryByTestId('count-prompt')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('lang-cycle'));
+    expect(screen.getByTestId('count-prompt').textContent).toContain(t('ja', 'shell.count.prompt'));
+    vi.mocked(sayThen).mockImplementationOnce((_, done) => { callbacks.push(done); });
+    fireEvent.click(screen.getByTestId(/^count-choice-\d+-answer$/));
+    fireEvent.click(screen.getByTestId('lang-cycle'));
+    expect(screen.getByTestId('count-score').textContent).toContain('1/5');
+    const nextStage = screen.getByTestId(/^count-stage-/);
+    expect(callbacks).toHaveLength(2);
+    act(() => callbacks.forEach(done => done()));
+    expect(screen.getByTestId(/^count-stage-/)).toBe(nextStage);
+    expect(screen.queryByTestId('count-prompt')).toBeNull();
+    expect(screen.getByTestId('count-score').textContent).toContain('1/5');
+  });
+
+  it('drops a pending spoken retry callback when switching languages', () => {
+    vi.useFakeTimers();
+    render(<LangHarness />);
+    for (const tile of screen.getAllByTestId(/^count-critter-\d+$/)) fireEvent.click(tile);
+    let retry!: () => void;
+    vi.mocked(sayThen).mockImplementationOnce((_, done) => { retry = done; });
+    fireEvent.click(screen.getAllByTestId(/^count-choice-\d+$/)[0]);
+    act(() => { vi.advanceTimersByTime(500); });
+    fireEvent.click(screen.getByTestId('lang-cycle'));
+    vi.mocked(say).mockClear();
+    act(() => retry());
+    expect(say).not.toHaveBeenCalled();
+  });
+
   it('clears pending wrong answer timeouts and prevents stale speech when language switches after wrong pick', () => {
     vi.useFakeTimers();
     render(<LangHarness initialLang="en" />);

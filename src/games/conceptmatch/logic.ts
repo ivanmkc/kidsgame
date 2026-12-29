@@ -563,7 +563,9 @@ export function buildBoard(
           if (glyphTwin) {
             usedConcepts.add(glyphTwin);
           }
-          const wordEntry = WORDS.find((w) => w.icon === card.conceptId);
+          const wordEntry =
+            WORDS.find((w) => w.icon === card.conceptId) ??
+            MAPPED_RHYME_WORDS.find((w) => w.icon === card.conceptId);
           for (const nameTwin of wordEntry?.nameTwins ?? []) {
             usedConcepts.add(nameTwin);
           }

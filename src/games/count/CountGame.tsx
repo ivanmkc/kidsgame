@@ -29,7 +29,7 @@ import {
   makeCountRound,
   STAGE_PADDING,
 } from "./logic";
-import { spriteLT } from "../quizround/logic";
+import { spriteLT } from "../../layout";
 import { useWinLine } from "../winlines";
 
 interface Props {
@@ -45,7 +45,8 @@ interface Props {
  */
 export function CountGame({ onHome, difficulty, lang }: Props) {
   const learning = useLearning();
-  useLangEpoch(lang);
+  const { epoch, isValid } = useLangEpoch(lang);
+  const pendingAdvance = useRef<(() => void) | null>(null);
   const { rounds: roundsToWin } = countSettings(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const [round, setRound] = useState<CountRound>(() =>
@@ -72,12 +73,27 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
 
   useEffect(() => stopNarration, []);
 
+  // Finish accepted moves once even when a language change interrupts praise.
+  // Retry speech has no game state to advance and can be dropped entirely.
+  const speakAndAdvance = (lines: string[], advance: () => void) => {
+    pendingAdvance.current = advance;
+    sayThen(lines, () => {
+      if (!isValid() || pendingAdvance.current !== advance) return;
+      pendingAdvance.current = null;
+      advance();
+    });
+  };
+
   // Keyed on the round OBJECT so a repeat number still re-narrates.
   useEffect(() => {
     setWrongPick(null);
     lockedRef.current = false;
     setLocked(false);
-    if (!won) {
+    if (epoch > 0 && pendingAdvance.current) {
+      const advance = pendingAdvance.current;
+      pendingAdvance.current = null;
+      advance();
+    } else if (!won) {
       if (phase === "quiz") {
         say(t(lang, "shell.count.prompt"));
       } else if (phase === "count") {
@@ -90,7 +106,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
       lockedRef.current = false;
       setLocked(false);
     };
-  }, [round, phase, lang, won]);
+  }, [round, phase, lang, won, epoch]);
 
   const tapCritter = (i: number) => {
     if (won || phase !== "count") return;
@@ -105,7 +121,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
       // Chain the phase switch on speech completion so the "How many?"
       // prompt (fired by the phase-change useEffect) doesn't cut the last
       // count word mid-syllable.
-      sayThen([line], () => setPhase("quiz"));
+      speakAndAdvance([line], () => setPhase("quiz"));
     } else {
       say(line);
     }
@@ -130,7 +146,11 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
       {
         sfx,
         say,
-        sayThen,
+        sayThen: v === round.answer ? speakAndAdvance : (lines, repeat) => {
+          sayThen(lines, () => {
+            if (isValid() && !lockedRef.current) repeat();
+          });
+        },
         setTimeout: (fn, ms) => {
           const id = globalThis.setTimeout(fn, ms);
           wrongTimeoutsRef.current.push(id);

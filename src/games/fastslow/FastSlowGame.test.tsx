@@ -1067,6 +1067,39 @@ describe("FastSlowGame UI interaction", () => {
     vi.useRealTimers();
   });
 
+  it("fills melody dots through each pulse and resets them for replay and the next board", () => {
+    vi.useFakeTimers();
+    vi.mocked(playSequence).mockImplementation(() => () => {});
+    try {
+      render(<FastSlowGame onHome={() => {}} difficulty="easy" lang="en" />);
+      act(() => { vi.advanceTimersByTime(1000); });
+      const [notes, bpm, onNote, onDone] = vi.mocked(playSequence).mock.calls.at(-1)!;
+      const dots = () => screen.getAllByTestId(/^melody-dot-/);
+      const empty = dots()[0].className;
+      expect(dots()).toHaveLength(notes.length);
+      expect(dots().every(dot => dot.className === empty)).toBe(true);
+      act(() => { onNote?.(0); });
+      act(() => { vi.advanceTimersByTime(200); });
+      expect(dots()[0].className).not.toBe(empty);
+      expect(dots()[1].className).toBe(empty);
+      act(() => { onNote?.(notes.length - 1); });
+      expect(dots().every(dot => dot.className !== empty)).toBe(true);
+      act(() => { onDone?.(); });
+      expect(screen.queryByTestId("melody-dot-0")).toBeNull();
+      fireEvent.click(screen.getByTestId("fastslow-replay"));
+      expect(dots().every(dot => dot.className === empty)).toBe(true);
+      act(() => { vi.advanceTimersByTime(1000); });
+      const replay = vi.mocked(playSequence).mock.calls.at(-1)!;
+      act(() => { replay[2]?.(notes.length - 1); });
+      act(() => { replay[3]?.(); });
+      fireEvent.click(screen.getByTestId(bpm >= 140 ? "fastslow-fast" : "fastslow-slow"));
+      act(() => { vi.advanceTimersByTime(1000); });
+      expect(dots().every(dot => dot.className === empty)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("cleans up active note pulse timer when unmounted during playback", () => {
     vi.useFakeTimers();
     let onNoteCb: ((index: number) => void) | undefined;

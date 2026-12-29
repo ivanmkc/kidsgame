@@ -1,4 +1,4 @@
-// Visual categories for the 31 sticker icons — used to pick distractors
+// Visual categories for the sticker icons — used to pick distractors
 // that are genuinely confusable (an animal among animals, not among cars).
 export const ICON_CATEGORIES: Record<string, string[]> = {
   animals: [
@@ -6,8 +6,8 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
     'rabbit', 'koala', 'unicorn', 'octopus', 'crab', 'fish', 'butterfly', 'ladybug',
   ],
   nature: ['blossom', 'sunflower', 'rainbow', 'star'],
-  food: ['apple', 'banana', 'strawberry', 'pizza', 'icecream'],
-  things: ['balloon', 'car', 'plane', 'rocket', 'soccer', 'gift'],
+  food: ['apple', 'banana', 'strawberry', 'pizza', 'icecream', 'grapes', 'carrot', 'bread'],
+  things: ['balloon', 'car', 'plane', 'rocket', 'soccer', 'gift', 'train', 'teddy'],
 };
 
 import { UIKey } from '../i18n';
@@ -45,6 +45,11 @@ export const CATEGORY_CONFLICTS: Record<string, string[]> = {
   nature: ['animals'],
   food: ['animals'],
 };
+
+// A toy bear can reasonably be identified as an animal by a young child.
+export function ambiguousFiller(category: string, icon: string): boolean {
+  return category === 'animals' && icon === 'teddy';
+}
 
 export function categoryOf(icon: string): string {
   for (const [cat, members] of Object.entries(ICON_CATEGORIES)) {

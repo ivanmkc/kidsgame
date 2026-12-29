@@ -69,7 +69,7 @@ export function makeNumberRound(
   const pool: number[] = [];
   for (let n = min; n <= max; n++) pool.push(n);
 
-  const candidates = pool.filter((n) => n !== avoidN);
+  const candidates = pool.length === 1 ? pool : pool.filter((n) => n !== avoidN);
   const targetN = pool.find(n => String(n) === review) ?? candidates[Math.floor(rng() * candidates.length)];
   const others = pool.filter((n) => n !== targetN);
   const distractors = shuffle(rng, others).slice(0, Math.min(tileCount - 1, others.length));

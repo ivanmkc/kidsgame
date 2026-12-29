@@ -1,7 +1,11 @@
 import { Lang, LANGS } from "../../lang";
 import { t } from "../../i18n";
 import { Rng, shuffle } from "../../rng";
-import { CATEGORY_CONFLICTS, CATEGORY_TEXT } from "../../curriculum/iconCategories";
+import {
+  ambiguousFiller,
+  CATEGORY_CONFLICTS,
+  CATEGORY_TEXT,
+} from "../../curriculum/iconCategories";
 import { CURRICULUM, WORDS, wordFor } from "../../curriculum/content";
 
 export interface OddOneRound {
@@ -45,7 +49,13 @@ export function makeOddOneRound(
     .filter(([name, members]) => name !== baseCategory && members.length > 0);
   // Defensive: a future conflict table could rule out every other category.
   // A conflicted intruder beats no round at all.
-  const unconflicted = eligible.filter(([name]) => !conflicts.has(name));
+  const unconflicted = eligible
+    .filter(([name]) => !conflicts.has(name))
+    .map(([name, members]) => [
+      name,
+      members.filter((icon) => !ambiguousFiller(baseCategory, icon)),
+    ] as const)
+    .filter(([, members]) => members.length > 0);
   const otherCats = unconflicted.length ? unconflicted : eligible;
   const [oddCategory, oddMembers] =
     otherCats[Math.floor(rng() * otherCats.length)];

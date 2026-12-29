@@ -883,7 +883,7 @@ describe("HiddenGame scene target hitboxes and omitted target guidance", () => {
     cleanup();
   });
 
-  it("registers hitboxes for all targets present in scene artwork including those omitted from checklist", () => {
+  it("registers hitboxes for checklist targets only", () => {
     const jungleScene = manifest.hidden.find((h) => h.id === "jungle")!;
     expect(jungleScene.targets.length).toBe(6);
 
@@ -910,15 +910,17 @@ describe("HiddenGame scene target hitboxes and omitted target guidance", () => {
     );
     expect(omittedTargets.length).toBe(3);
 
-    // Hitboxes exist for all 6 targets in the artwork, including the omitted one
-    for (const target of jungleScene.targets) {
+    for (const target of omittedTargets) {
+      expect(screen.queryByTestId(`hidden-target-${target.id}`)).toBeNull();
+    }
+    for (const target of checklistItems) {
       const button = screen.getByTestId(`hidden-target-${target.id}`);
       expect(button).toBeDefined();
       expect(button.getAttribute("role")).toBe("button");
     }
   });
 
-  it("acknowledges omitted targets with sfx.tap and instructional guidance without advancing finds", () => {
+  it("shakes the scene and repeats the instruction without crediting a decoy", () => {
     const speakSpy = vi.fn();
     vi.stubGlobal("speechSynthesis", {
       speak: speakSpy,
@@ -966,24 +968,20 @@ describe("HiddenGame scene target hitboxes and omitted target guidance", () => {
     tapSpy.mockClear();
     saySpy.mockClear();
 
-    // Tap the omitted target
-    const omittedBtn = screen.getByTestId(`hidden-target-${omittedTarget.id}`);
-    fireEvent.click(omittedBtn);
+    expect(screen.queryByTestId(`hidden-target-${omittedTarget.id}`)).toBeNull();
+    const shake = vi.spyOn(Animated, "sequence");
+    fireEvent.click(screen.getByTestId("hidden-backdrop"));
+    expect(shake).toHaveBeenCalledTimes(1);
 
     // It plays tap and speaks guidance
     expect(tapSpy).toHaveBeenCalled();
     expect(goodSpy).not.toHaveBeenCalled();
     expect(saySpy).toHaveBeenCalledWith(t("ja", "hidden.prompt"));
 
-    // Omitted target flashes a visual hint ring for players with sound off
     expect(screen.getByTestId("hidden-score").textContent).toContain("0/3");
-    expect(omittedBtn.children.length).toBeGreaterThan(0);
-
-    // The visual flash clears after 1500ms
-    act(() => {
-      vi.advanceTimersByTime(1500);
-    });
-    expect(omittedBtn.children.length).toBe(0);
+    for (const btn of screen.getAllByTestId(/^hidden-target-/)) {
+      expect(btn.children.length).toBe(0);
+    }
 
     // Now tap an active checklist target
     const drawnBtn = screen.getByTestId(`hidden-target-${drawnTarget.id}`);
@@ -1053,9 +1051,10 @@ describe("HiddenGame scene target hitboxes and omitted target guidance", () => {
     tapSpy.mockClear();
     saySpy.mockClear();
 
-    // Tap omitted target
-    const omittedBtn = screen.getByTestId(`hidden-target-${omittedTarget.id}`);
-    fireEvent.click(omittedBtn);
+    expect(screen.queryByTestId(`hidden-target-${omittedTarget.id}`)).toBeNull();
+    const shake = vi.spyOn(Animated, "sequence");
+    fireEvent.click(screen.getByTestId("hidden-backdrop"));
+    expect(shake).toHaveBeenCalledTimes(1);
 
     expect(tapSpy).toHaveBeenCalled();
     expect(goodSpy).not.toHaveBeenCalled();
@@ -1076,7 +1075,7 @@ describe("HiddenGame scene target hitboxes and omitted target guidance", () => {
     ).toBe("うさぎの ばん！");
   });
 
-  it("clears hint ring immediately if a valid checklist target is tapped before omitted flash timer expires", () => {
+  it("keeps the correct ring when a child finds an item during the backdrop shake", () => {
     const toyboxScene = manifest.hidden.find((h) => h.id === "toybox")!;
     expect(toyboxScene.targets.length).toBe(7);
 
@@ -1103,27 +1102,14 @@ describe("HiddenGame scene target hitboxes and omitted target guidance", () => {
       (t) => screen.queryByTestId(`checklist-${t.id}`) !== null,
     )!;
 
-    const omittedBtn = screen.getByTestId(`hidden-target-${omittedTarget.id}`);
+    expect(screen.queryByTestId(`hidden-target-${omittedTarget.id}`)).toBeNull();
     const drawnBtn = screen.getByTestId(`hidden-target-${drawnTarget.id}`);
-
-    // Tap omitted target -> visual HintRing flashes
-    fireEvent.click(omittedBtn);
-    expect(omittedBtn.children.length).toBeGreaterThan(0);
-
-    // Before 1500ms timer elapses, tap a real checklist target
-    act(() => {
-      vi.advanceTimersByTime(200);
-    });
+    fireEvent.click(screen.getByTestId("hidden-backdrop"));
+    expect(drawnBtn.children.length).toBe(0);
     fireEvent.click(drawnBtn);
-
-    // Omitted target hint ring must be cleared immediately, not stuck permanently
-    expect(omittedBtn.children.length).toBe(0);
-
-    // Advance time past the original 1500ms
-    act(() => {
-      vi.advanceTimersByTime(2000);
-    });
-    expect(omittedBtn.children.length).toBe(0);
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(drawnBtn.children.length).toBeGreaterThan(0);
+    expect(screen.getByTestId("hidden-score").textContent).toContain("1/6");
   });
 });
 

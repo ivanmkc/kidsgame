@@ -8,6 +8,8 @@ import { colors } from './theme';
 // the language chip flips the whole menu without a remount. `key` is
 // strongly typed so `card.${key}.title` composes to a valid UIKey.
 export type CardKey =
+  | 'phonicsdoors'
+  | 'missingletter'
   | 'letters'
   | 'sounds'
   | 'rhyme'
@@ -57,7 +59,15 @@ export interface CardDef {
   beta?: boolean;
 }
 
+// tools/ship.sh holds these beta routes until listening and device sign-off.
+export const READING_ENABLED = process.env.EXPO_PUBLIC_HOLD_READING !== '1';
+const readingCards: CardDef[] = [
+  { route: 'phonicsdoors', color: '#248f83', key: 'phonicsdoors', preview: 'doors', beta: true },
+  { route: 'missingletter', color: '#8460c8', key: 'missingletter', preview: 'monster', beta: true },
+];
+
 export const WORD_CARDS: CardDef[] = [
+  ...(READING_ENABLED ? readingCards : []),
   { route: 'letters', color: '#E85D75', key: 'letters', preview: 'icons0' },
   { route: 'sounds', color: '#5DA9E8', key: 'sounds', preview: 'icons8' },
   { route: 'rhyme', color: '#9C6FD6', key: 'rhyme', preview: 'icons13' },

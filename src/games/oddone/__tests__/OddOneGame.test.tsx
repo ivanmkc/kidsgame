@@ -3,6 +3,7 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { OddOneGame } from "../OddOneGame";
+import * as difficultyModule from "../../../difficulty";
 import * as logic from "../logic";
 import { say, sfx, stopNarration } from "../../../sound";
 import { CATEGORY_TEXT } from "../../../curriculum/iconCategories";
@@ -1062,5 +1063,30 @@ describe("OddOneGame", () => {
     });
 
     expect(stopNarration).toHaveBeenCalledTimes(1);
+  });
+
+  it("resets and unlocks input on Play Again after winning", () => {
+    vi.useFakeTimers();
+    try {
+      const settings = difficultyModule.settingsFor("easy");
+      vi.spyOn(difficultyModule, "settingsFor").mockReturnValue({
+        ...settings,
+        spotitRounds: 1,
+        timer: false,
+      });
+      const { getByTestId } = render(
+        <OddOneGame onHome={() => {}} difficulty="easy" lang="en" />,
+      );
+      fireEvent.click(getByTestId(/-odd$/));
+      expect(sfx.good).toHaveBeenCalledTimes(1);
+      act(() => { vi.advanceTimersByTime(600); }); // Finish the round.
+      act(() => { vi.advanceTimersByTime(700); }); // Arm Play Again.
+      fireEvent.click(getByTestId("play-again"));
+      expect(getByTestId("oddone-score").textContent).toContain("0/1");
+      fireEvent.click(getByTestId(/-odd$/));
+      expect(sfx.good).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

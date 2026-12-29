@@ -22,7 +22,7 @@ excluded from the board by the round builder, so they are reported but do
 not fail the gate. Any OTHER pair over the threshold is a new collision —
 usually because the art pipeline regenerated a sprite.
 
-    python3 tools/shadow_confusability.py [--threshold 0.92] [--json out.json]
+    python3 tools/shadow_confusability.py [--threshold 0.85] [--json out.json]
 
 Exits non-zero if an unencoded pair clears the threshold.
 """
@@ -115,7 +115,7 @@ def iou(a: np.ndarray, b: np.ndarray) -> float:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--threshold", type=float, default=0.92)
+    ap.add_argument("--threshold", type=float, default=0.85)
     ap.add_argument("--json", type=pathlib.Path)
     ap.add_argument("--top", type=int, default=15)
     args = ap.parse_args()

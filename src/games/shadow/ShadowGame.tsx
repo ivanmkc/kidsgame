@@ -13,7 +13,7 @@ import { GameShell, ScoreChip } from "../../components/GameShell";
 import { TimerRing, useElapsed } from "../../components/TimerRing";
 import { SparkleBurst } from "../../components/Sparkles";
 import { WinOverlay } from "../../components/WinOverlay";
-import { Difficulty, settingsFor } from "../../difficulty";
+import { Difficulty, settingsFor, shadowDifficulty } from "../../difficulty";
 import { Lang } from "../../lang";
 import { t } from "../../i18n";
 import { manifest } from "../../manifest";
@@ -21,7 +21,6 @@ import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
 import { sfx, say, saySequence, stopNarration, useSay } from "../../sound";
 import {
-  ShadowDifficulty,
   makeShadowRound,
   shadowOptionLabel,
   shadowPrompt,
@@ -31,15 +30,6 @@ interface Props {
   onHome: () => void;
   difficulty: Difficulty;
   lang?: Lang;
-}
-
-function shadowDifficulty(d: Difficulty): ShadowDifficulty {
-  // medium+ turns on mental rotation and confusable same-category options
-  if (d === "hard")
-    return { choices: 5, categoryDistractors: true, transform: true };
-  if (d === "medium")
-    return { choices: 4, categoryDistractors: true, transform: true };
-  return { choices: 3, categoryDistractors: false, transform: false };
 }
 
 export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {

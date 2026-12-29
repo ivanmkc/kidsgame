@@ -7,7 +7,7 @@ import {
   gridFor,
   scatterPositions,
 } from "../count/logic";
-import { spriteLT } from "../quizround/logic";
+import { spriteLT } from "../../layout";
 import { CURRICULUM, WORDS, wordFor } from '../../curriculum/content';
 
 export interface Side {

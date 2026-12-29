@@ -1,7 +1,7 @@
 import { difficultyDetail } from "../curriculum/details";
 import { useLearning } from "../curriculum/learning";
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import React, { useEffect, useRef } from "react";
+import { Animated, AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 import { CardDef } from "../menuCards";
 import { Lang } from "../lang";
 import { t } from "../i18n";
@@ -66,6 +66,25 @@ function GameCard({
   detail: string;
   beta?: boolean;
 }) {
+  const pulse = useRef(new Animated.Value(1)).current;
+  const previous = useRef(detail);
+  useEffect(() => {
+    if (!detail || detail === previous.current) return;
+    previous.current = detail;
+    let active = true;
+    AccessibilityInfo.isReduceMotionEnabled().then(reduce => {
+      if (!active || reduce) return;
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1.07, duration: 110, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 1, duration: 160, useNativeDriver: true }),
+      ]).start();
+    }).catch(() => {});
+    return () => {
+      active = false;
+      pulse.stopAnimation();
+      pulse.setValue(1);
+    };
+  }, [detail, pulse]);
   const accessibilityLabel = beta
     ? `${title} ${t(lang, "badge.beta")} — ${blurb}`
     : `${title} — ${blurb}`;
@@ -93,7 +112,12 @@ function GameCard({
       >
         {preview}
       </View>
-      {detail ? <Text style={styles.detail} testID={`${testID}-detail`}>{detail}</Text> : null}
+      {detail ? (
+        <Animated.Text
+          style={[styles.detail, { transform: [{ scale: pulse }], maxWidth: beta ? "62%" : "92%" }]}
+          testID={`${testID}-detail`}
+        >{detail}</Animated.Text>
+      ) : null}
       {beta ? (
         <View style={styles.betaBadge} testID={`${testID}-beta`}>
           <Text style={styles.betaBadgeText}>{t(lang, "badge.beta")}</Text>

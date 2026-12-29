@@ -1,3 +1,4 @@
+import { makeRng } from '../../../rng';
 import { describe, expect, it } from 'vitest';
 import { manifest } from '../../../manifest';
 import {
@@ -162,15 +163,14 @@ describe('makeRhymeRound', () => {
 });
 
 describe('Mandarin rhyme families', () => {
-  it('separates -ie and -yu from -u, and excludes singleton car', () => {
+  it('separates -ie and -yu from -u, and pairs car only with train', () => {
     const cmnEntries = availableEntries('cmn', manifest.spotit.icons);
     const families = playableFamilies(cmnEntries);
 
     expect(families['ie'].map((e) => e.icon).sort()).toEqual(['butterfly', 'crab']);
     expect(families['yu'].map((e) => e.icon).sort()).toEqual(['fish', 'octopus']);
     expect(families['u'].map((e) => e.icon).sort()).toEqual(['gift', 'pig']);
-    expect(families['e']).toBeUndefined();
-    expect(cmnEntries.some((e) => e.icon === 'car')).toBe(false);
+    expect(families['e'].map(e => e.icon).sort()).toEqual(['car', 'train']);
   });
 
   it('correctly rhymes -ie pair (crab / butterfly) and -yu pair (fish / octopus)', () => {
@@ -215,5 +215,39 @@ describe('speechLines', () => {
     const jaPlayable = playableFamilies(jaEntries);
     const someJaEntry = Object.values(jaPlayable)[0][0];
     expect(lines).toContain(someJaEntry.word);
+  });
+});
+
+// Reference by spoken word, independent of the icon keys in the curriculum.
+// Each game group is allowed to be more precise than the traditional 辙.
+describe('Mandarin listening contrasts (#31)', () => {
+  const groups: Record<string, string[]> = {
+    zi: ['狮子', '猴子', '兔子'], i: ['狐狸', '飞机'], yu: ['鱼', '章鱼'],
+    u: ['猪', '礼物'], ie: ['螃蟹', '蝴蝶'], a: ['青蛙', '考拉', '花', '披萨'],
+    ao: ['猫', '熊猫', '香蕉', '葡萄', '面包'], ei: ['草莓', '向日葵'],
+    ou: ['狗', '独角兽'], iu: ['气球', '足球'], ong: ['瓢虫', '彩虹', '玩具熊'], e: ['汽车', '火车'],
+  };
+  it('checks all partner sets and keeps 苹果 outside the 车 pair', () => {
+    const families = playableFamilies(availableEntries('cmn', manifest.spotit.icons));
+    expect(Object.keys(families).sort()).toEqual(Object.keys(groups).sort());
+    for (const [key, expected] of Object.entries(groups)) {
+      expect(families[key].map(entry => entry.word).sort()).toEqual([...expected].sort());
+    }
+  });
+
+  it('avoids plausible alternate rhymes on five-choice boards', () => {
+    const entries = availableEntries('cmn', manifest.spotit.icons);
+    const rng = makeRng(31);
+    for (const keys of [['i', 'yu', 'zi'], ['ou', 'iu']]) {
+      const plausible = new Set(keys.flatMap(key => groups[key]));
+      for (const key of keys) {
+        for (let i = 0; i < 30; i++) {
+          const round = makeRhymeRound(rng, entries, 5, 'cmn', [], key);
+          expect(round.target.rhymeKey).toBe(key);
+          expect(round.tiles).toHaveLength(5);
+          expect(round.tiles.filter(t => plausible.has(t.word))).toEqual([round.tiles[round.answerIdx]]);
+        }
+      }
+    }
   });
 });

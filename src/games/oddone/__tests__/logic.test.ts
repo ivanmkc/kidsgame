@@ -11,6 +11,10 @@ describe('makeOddOneRound', () => {
     for (let i = 0; i < 100; i++) {
       const round = makeOddOneRound(rng, icons, 9);
       seen.add(round.baseCategory);
+      if (round.baseCategory === 'animals') expect(round.odd).not.toBe('teddy');
+      if (round.baseCategory !== 'nature') {
+        expect(new Set(round.items).size).toBe(9);
+      }
       expect(round.items).toHaveLength(9);
       expect(round.items.filter(icon => !CURRICULUM.categories[round.baseCategory].includes(icon))).toEqual([round.odd]);
     }

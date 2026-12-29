@@ -87,6 +87,8 @@ npx tsc --noEmit
 npx vitest run src/games/__tests__/logic.test.ts 2>&1 | grep -E "Test Files|Tests "
 BUILD_ID=$(git rev-parse --short HEAD)-$(python3 -c "import time; print(int(time.time()))")
 printf "// GENERATED at ship time\nexport const KGB_BUILD = '%s';\n" "$BUILD_ID" > src/assets/build.ts
+# The reading beta needs human phoneme and iPad Safari checks before release.
+export EXPO_PUBLIC_HOLD_READING=1
 npx expo export --platform web 2>&1 | tail -1
 # Expo copies public/ wholesale; a held-back game's media stays out too.
 [ "$SHIP_ESCAPE" = 1 ] || rm -rf dist/escape-sprites

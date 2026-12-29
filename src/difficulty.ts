@@ -120,3 +120,19 @@ export function nextFilter(f: DifficultyFilter): DifficultyFilter {
   const order = FILTERS.map((x) => x.id);
   return order[(order.indexOf(f) + 1) % order.length];
 }
+
+export function oddSettings(d: Difficulty): { n: number } {
+  // "which one does not belong?" — always categorical; harder = more items
+  if (d === "hard") return { n: 9 };
+  if (d === "medium") return { n: 6 };
+  return { n: 4 };
+}
+
+export function shadowDifficulty(d: Difficulty) {
+  // medium+ turns on mental rotation and confusable same-category options
+  if (d === "hard")
+    return { choices: 5, categoryDistractors: true, transform: true };
+  if (d === "medium")
+    return { choices: 4, categoryDistractors: true, transform: true };
+  return { choices: 3, categoryDistractors: false, transform: false };
+}

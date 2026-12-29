@@ -58,7 +58,8 @@ export function useBook(route: string, screen: string, lang: string, filter: Dif
     return () => { live = false; };
   }, []);
   const id = [book?.player, lang, screen].join("/");
-  const key = [book?.player, screen === "listenchoose" ? "" : lang, filter, route, revision].join("/");
+  const keepRound = ["listenchoose", "phonicsdoors", "missingletter"].includes(screen);
+  const key = [book?.player, keepRound ? "" : lang, filter, route, revision].join("/");
   const learning = useMemo(() => {
     if (!book) return { ...idle, replay: () => {} };
     const progress = book.skills[id] ?? fresh();

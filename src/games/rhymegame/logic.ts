@@ -173,6 +173,12 @@ function buildLines(lang: Lang, target: RhymeEntry, correct: RhymeEntry): {
   return { promptLines, displayPrompt, caption: target.roman || undefined, confirmLines };
 }
 
+// Exact-final answers coexist with broader traditional rhyme groups (十三辙).
+// Never mark a plausible partner within one of those groups as a wrong answer.
+const broadFinal: Record<string, string> = {
+  i: '一七', zi: '一七', yu: '一七', ou: '由求', iu: '由求',
+};
+
 export function makeRhymeRound(
   rng: Rng, entries: RhymeEntry[], tileCount: number, lang: Lang, usedFamilies: string[] = [], review?: string,
 ): RhymeRound {
@@ -206,7 +212,10 @@ export function makeRhymeRound(
   // per family for variety, then backfill from the same pools if we ran
   // out of family variety.
   const needed = tileCount - 1; // total tiles − 1 correct = distractors (target lives in the prompt card)
-  const otherFamilyKeys = shuffle(rng, familyKeys.filter((k) => k !== targetFamily));
+  const otherFamilyKeys = shuffle(rng, familyKeys.filter(k =>
+    k !== targetFamily && (lang !== 'cmn' || !broadFinal[targetFamily] ||
+      broadFinal[k] !== broadFinal[targetFamily])
+  ));
   const distractors: RhymeEntry[] = [];
   const takenIcons = new Set<string>([target.icon, correct.icon]);
   for (const t of target.nameTwins ?? []) takenIcons.add(t);

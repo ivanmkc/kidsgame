@@ -340,14 +340,20 @@ describe("CountGame quiz phase", () => {
     // Switch language mid-lock
     rerender(<CountGame onHome={() => {}} difficulty="easy" lang="ja" />);
 
-    // Prompt replay and inputs are unlocked
-    saySpy.mockClear();
-    fireEvent.click(promptBtn);
-    expect(saySpy).toHaveBeenCalledWith(t("ja", "shell.count.prompt"));
+    // The completed challenge must not reopen for a second score.
+    expect(screen.getByTestId("count-score").textContent).toContain("1/5");
+    expect(screen.queryByTestId("count-prompt")).toBeNull();
+    for (const tile of screen.getAllByTestId(/^count-critter-\d+$/)) {
+      fireEvent.click(tile);
+    }
 
-    // Choices are also interactive again
-    fireEvent.click(wrongChoice!);
+    // Replay and choices are unlocked on the new board.
+    saySpy.mockClear();
+    fireEvent.click(screen.getByTestId("count-prompt"));
+    expect(saySpy).toHaveBeenCalledWith(t("ja", "shell.count.prompt"));
+    fireEvent.click(screen.getAllByTestId(/^count-choice-\d+$/)[0]);
     expect(wrongSfx).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("count-score").textContent).toContain("1/5");
   });
 
   it.each(["en", "ja", "cmn", "yue"] as const)(

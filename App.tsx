@@ -21,6 +21,11 @@ import { UI_IMAGES } from './src/assets/images';
 import { track } from './src/analytics';
 import { Lang, LANGS, loadLang, nextLang, saveLang } from './src/lang';
 import { t } from './src/i18n';
+import { PhonicsDoorsGame } from './src/games/phonicsdoors/PhonicsDoorsGame';
+import { MissingLetterGame } from './src/games/missingletter/MissingLetterGame';
+import { ReadingLengthPicker } from './src/games/reading/ReadingLengthPicker';
+import { loadReadingLetterCount, saveReadingLetterCount } from './src/games/reading/settings';
+import type { LetterCount } from './src/games/reading/types';
 import { LettersGame } from './src/games/letters/LettersGame';
 import { NumbersGame } from './src/games/numbers/NumbersGame';
 import { SoundsGame } from './src/games/sounds/SoundsGame';
@@ -69,6 +74,7 @@ import { AdultGate } from './src/components/AdultGate';
 import { LockdownSettings } from './src/components/LockdownSettings';
 import {
   ESCAPE_SHIPPED,
+  READING_ENABLED,
   GAME_CARDS,
   MUSIC_CARDS,
   NUMBER_CARDS,
@@ -122,6 +128,7 @@ export default function App() {
     Nunito_600SemiBold,
     Nunito_700Bold,
   });
+  const [readingCount, setReadingCount] = useState(loadReadingLetterCount);
   const [filter, setFilter] = useState<DifficultyFilter>(() => loadFilter());
   const [lang, setLang] = useState<Lang>(() => loadLang());
   useEffect(() => { setSpeechLang(lang); }, [lang]);
@@ -143,7 +150,7 @@ export default function App() {
   // effect races the child's mount-effect say() and silences round 1.
   useEffect(() => { track('view'); }, [route]);
   const parts = routeParts(route);
-  const KNOWN = ['menu', 'spotit', 'diff', 'hidden', 'memory', 'shadow', 'oddone', 'rules', 'puzzle', 'sticker', 'story', 'letters', 'numbers', 'sounds', 'rhyme', 'spell', 'listenchoose', 'count', 'compare', 'balance', 'sums', 'bingo', 'musicbox', 'escape', 'carmode', 'highlow', 'bells', 'echobeat', 'steadybeat', 'fastslow', 'samediff', 'cm-numdots', 'cm-numhan', 'cm-shapes', 'cm-animals', 'cm-picword', 'cm-picspeak', 'cm-colors', 'cm-letters', 'cm-mixed'];
+  const KNOWN = [...(READING_ENABLED ? ['phonicsdoors', 'missingletter'] : []), 'menu', 'spotit', 'diff', 'hidden', 'memory', 'shadow', 'oddone', 'rules', 'puzzle', 'sticker', 'story', 'letters', 'numbers', 'sounds', 'rhyme', 'spell', 'listenchoose', 'count', 'compare', 'balance', 'sums', 'bingo', 'musicbox', 'escape', 'carmode', 'highlow', 'bells', 'echobeat', 'steadybeat', 'fastslow', 'samediff', 'cm-numdots', 'cm-numhan', 'cm-shapes', 'cm-animals', 'cm-picword', 'cm-picspeak', 'cm-colors', 'cm-letters', 'cm-mixed'];
   // A stale/mistyped hash must never strand a kid on a blank page — nor
   // must a link to a game this deploy holds back.
   const knownScreen = KNOWN.includes(parts.screen) && (parts.screen !== 'escape' || ESCAPE_SHIPPED) ? parts.screen : 'menu';
@@ -170,6 +177,8 @@ export default function App() {
       <StatusBar style="dark" />
       <LangContext.Provider value={{ lang, onCycle: cycleLangLocked }}>
       <Learning.Provider key={screen === 'menu' ? 'menu' : key} value={learning}>
+      {screen === 'phonicsdoors' && <PhonicsDoorsGame key={`doors-${readingCount}`} onHome={goHome} lang={lang} letterCount={readingCount} />}
+      {screen === 'missingletter' && <MissingLetterGame key={`missing-${readingCount}`} onHome={goHome} lang={lang} letterCount={readingCount} />}
       {screen === 'letters' && <LettersGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'numbers' && <NumbersGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'sounds' && <SoundsGame onHome={goHome} difficulty={difficulty} lang={lang} />}
@@ -181,7 +190,8 @@ export default function App() {
       {screen === 'balance' && <BalanceGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'sums' && <SumsGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'menu' && (
-        <Menu suggestion={suggestion} player={player} switchPlayer={() => { setSuggestion(undefined); switchPlayer(); }} filter={filter} onPickFilter={pickFilter} onNavigate={navigate} twoPlayer={twoPlayer} onToggleTwoPlayer={setTwoPlayer} lang={lang} onCycleLang={cycleLangLocked} lockdown={lockdown} />
+        <Menu readingCount={readingCount} onReadingCount={n => { setReadingCount(n); saveReadingLetterCount(n); }}
+          suggestion={suggestion} player={player} switchPlayer={() => { setSuggestion(undefined); switchPlayer(); }} filter={filter} onPickFilter={pickFilter} onNavigate={navigate} twoPlayer={twoPlayer} onToggleTwoPlayer={setTwoPlayer} lang={lang} onCycleLang={cycleLangLocked} lockdown={lockdown} />
       )}
       {screen === 'spotit' && <SpotItGame onHome={goHome} difficulty={difficulty} twoPlayerEnabled={twoPlayer} lang={lang} />}
       {screen === 'diff' && (
@@ -289,10 +299,13 @@ export default function App() {
 }
 
 function Menu({
+  readingCount, onReadingCount,
   suggestion, player, switchPlayer,
   filter, onPickFilter, onNavigate, twoPlayer, onToggleTwoPlayer, lang, onCycleLang, lockdown,
 }: {
   lang: Lang;
+  readingCount: LetterCount;
+  onReadingCount: (n: LetterCount) => void;
   suggestion?: string;
   player: number;
   switchPlayer: () => void;
@@ -393,6 +406,8 @@ function Menu({
         )}
         {visWords.length > 0 && (<>
         <Reveal delay={200}><Text style={styles.sectionHead}>{t(lang, 'menu.word')}</Text></Reveal>
+        {visWords.some(g => g.key === 'phonicsdoors' || g.key === 'missingletter') &&
+          <ReadingLengthPicker value={readingCount} onChange={onReadingCount} lang={lang} />}
         <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
           {visWords.map((g, i) => (
             <Reveal key={g.route} delay={160 + i * 80}>

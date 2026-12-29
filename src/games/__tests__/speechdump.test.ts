@@ -7,6 +7,7 @@ import { exercises } from "../../curriculum/bridges";
 import { t, UIKey } from "../../i18n";
 import { ANIMALS } from "../conceptmatch/logic";
 import { speechLines as rules } from "../rules/logic";
+import { speechLines as reading } from "../reading/logic";
 import { speechLines as letters } from "../letters/logic";
 import { speechLines as numbers } from "../numbers/logic";
 import { speechLines as sounds } from "../sounds/logic";
@@ -44,6 +45,7 @@ describe("speech line dump", () => {
           ...["numbers", "compare", "count", "letters", "bingo"].flatMap(screen =>
             exercises(screen, id).flatMap(exercise => exercise.voice)),
         ]),
+        ...reading(),
         ...letters(),
         ...numbers(),
         ...sounds(),
@@ -68,6 +70,7 @@ describe("speech line dump", () => {
     ].sort();
     expect(all.length).toBeGreaterThan(100);
     if (process.env.KGB_DUMP === "1") {
+      writeFileSync("tools/reading_speech_lines.json", JSON.stringify(reading(), null, 1));
       writeFileSync("tools/speech_lines.json", JSON.stringify(all, null, 1));
     }
   });

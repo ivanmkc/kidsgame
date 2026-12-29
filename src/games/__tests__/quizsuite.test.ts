@@ -140,6 +140,38 @@ describe('numbers: quiz round', () => {
   const langs: Lang[] = ['en', 'ja', 'cmn', 'yue'];
   const diffs = ['easy', 'medium', 'hard'] as const;
 
+  it('avoids an immediate repeat unless a review requests that number', () => {
+    const settings = settingsForNumbers('easy', 'en');
+    for (const seed of SEEDS.slice(0, 100)) {
+      expect(makeNumberRound(makeRng(seed), settings, 'en', 2).targetN).not.toBe(2);
+      expect(makeNumberRound(makeRng(seed), settings, 'en', 2, '2').targetN).toBe(2);
+    }
+  });
+
+  it('keeps the only available answer even if it was just played', () => {
+    const settings = { ...settingsForNumbers('easy', 'en'), min: 2, max: 2 };
+    const round = makeNumberRound(makeRng(42), settings, 'en', 2);
+    expect(round.tiles).toHaveLength(1);
+    expect(round.targetN).toBe(2);
+    expect(round.answerIdx).toBe(0);
+  });
+
+  it('samples all targets and answer positions across seeds', () => {
+    const settings = { ...settingsForNumbers('easy', 'en'), min: 0, max: 3, tiles: 4 };
+    const positions = [0, 0, 0, 0];
+    const targets = [0, 0, 0, 0];
+    for (let seed = 1; seed <= 200; seed++) {
+      const round = makeNumberRound(makeRng(seed), settings, 'en');
+      expect(round.tiles[round.answerIdx].key).toBe(round.targetKey);
+      positions[round.answerIdx]++;
+      targets[round.targetN]++;
+    }
+    for (const count of [...positions, ...targets]) {
+      expect(count).toBeGreaterThan(20);
+      expect(count).toBeLessThan(80);
+    }
+  });
+
   it.each(langs.flatMap((l) => diffs.map((d) => [l, d] as const)))(
     '%s/%s: tiles distinct, in range, answerIdx correct across seeds',
     (lang, d) => {

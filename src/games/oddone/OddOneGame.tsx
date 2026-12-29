@@ -13,7 +13,7 @@ import { GameShell, ScoreChip } from "../../components/GameShell";
 import { SparkleBurst } from "../../components/Sparkles";
 import { TimerRing, useElapsed } from "../../components/TimerRing";
 import { WinOverlay } from "../../components/WinOverlay";
-import { Difficulty, settingsFor } from "../../difficulty";
+import { Difficulty, settingsFor, oddSettings } from "../../difficulty";
 import { Lang, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { manifest } from "../../manifest";
@@ -28,13 +28,6 @@ interface Props {
   onHome: () => void;
   difficulty: Difficulty;
   lang?: Lang;
-}
-
-function oddSettings(d: Difficulty): { n: number } {
-  // "which one does not belong?" — always categorical; harder = more items
-  if (d === "hard") return { n: 9 };
-  if (d === "medium") return { n: 6 };
-  return { n: 4 };
 }
 
 const CELEBRATION_MS = 600;

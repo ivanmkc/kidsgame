@@ -13,6 +13,16 @@ import { YUE } from './i18n/yue';
 // English strings must be byte-identical to what they were before this
 // module existed — English mode is the untouched baseline.
 export type UIKey =
+  | 'card.phonicsdoors.title'
+  | 'card.phonicsdoors.blurb'
+  | 'card.missingletter.title'
+  | 'card.missingletter.blurb'
+  | 'reading.length'
+  | 'reading.scope'
+  | 'reading.english'
+  | 'reading.unmute'
+  | 'reading.again'
+  | 'reading.win'
   // ── Menu chrome ────────────────────────────────────────────────
   | 'learning.summary' | 'menu.player' | 'overlay.practice'
   | 'menu.heading' | 'menu.word' | 'menu.number' | 'menu.grownups'
@@ -385,6 +395,16 @@ export const EN: Table = {
   'card.sticker.blurb': 'Decorate scenes with silly stickers!',
   'card.story.title': 'Story Path',
   'card.story.blurb': 'Pick what happens next in the tale!',
+  'card.phonicsdoors.title': 'Knock Knock Phonics',
+  'card.phonicsdoors.blurb': 'Listen and tap the matching door.',
+  'card.missingletter.title': 'Monster’s Missing Letter',
+  'card.missingletter.blurb': 'Listen and fill the blank.',
+  'reading.length': 'Reading letters',
+  'reading.scope': 'Choose a length for English phonics games.',
+  'reading.english': 'English phonics',
+  'reading.unmute': 'Turn sound on',
+  'reading.again': 'Hear again',
+  'reading.win': 'You found six friends!',
   'card.letters.title': 'Letter Hunt',
   'card.letters.blurb': 'Find the letter — quick, before it hides!',
   'card.sounds.title': 'First Sounds',

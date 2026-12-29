@@ -12,6 +12,20 @@ import {
   tileLabel,
 } from "../logic";
 
+it("keeps the teddy bear out of animal distractors", () => {
+  const round = makeRulesRound(
+    makeRng(7),
+    ["dog", "cat", "teddy", "train"],
+    [{ category: "animals", labelKey: "rules.tap.animals" }],
+    0,
+    3,
+    false,
+  );
+  expect(round.tiles.filter((tile) => !tile.isMatch)).toEqual([
+    { icon: "train", isMatch: false },
+  ]);
+});
+
 describe("pickRuleIndex", () => {
   it("easy difficulty never recalls and advances rule indices consecutively", () => {
     const rng = makeRng(12345);
