@@ -27,3 +27,9 @@ See the [per-PR review](pr-wrap-up.md) for follow-up changes and closure recomme
 | [#32](https://github.com/ivanmkc/kidsgame/issues/32) | Replaced ambiguous silhouettes. All 1,260 comparisons fall below 0.85 with no exceptions. |
 | [#33](https://github.com/ivanmkc/kidsgame/issues/33) | Added five illustrated words and translations. Food and things can now fill eight distinct positions alongside the existing animal group. Nature retains repeats. |
 | [#34](https://github.com/ivanmkc/kidsgame/issues/34) | Both games are playable in preview. See [assets](reading-assets.md) and [playtest](reading-playtest.md) for the animated rewards, phonics checks and production hold. |
+
+## Speech coverage and release checks
+
+The original release inventory in `tools/speech_lines.json` remains identical to master. The same release check now also requires exact language mappings and files for `tools/learning_speech.json`. That file covers the new reading prompts, localized categories, Rule Time, bells and five new vocabulary entries. Story and escape checks remain mandatory.
+
+The full discovery dump, `tools/speech_candidates.json`, also contains dynamic comparison sentences, spelled words, praise, and other text that can still use browser speech. The audit found 898 distinct candidates without a recording in any language. Browser speech can be unavailable on some devices. Use `python tools/verify_story_audio.py --list-pending` for the backlog. The generator reads that queue. After listening checks, add approved lines with their actual language to the required inventory using the speech dump harness. Run the dump and verify again before shipping.

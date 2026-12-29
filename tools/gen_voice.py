@@ -168,7 +168,7 @@ def collect_lines() -> list[tuple[str, str]]:
     lines.setdefault('Sharp eyes! You spotted them all!', STYLES["instruction"])
     lines.setdefault('Amazing memory! You matched them all!', STYLES["instruction"])
     lines.setdefault('Shadow wizard! You matched them all!', STYLES["instruction"])
-    sl = ROOT / "tools" / "speech_lines.json"
+    sl = ROOT / "tools" / "speech_candidates.json"
     if sl.exists():
         for t in json.loads(sl.read_text()):
             if spoken_form(t).isascii() and spoken_form(t):
@@ -279,7 +279,7 @@ def synth(job: tuple[str, str]) -> bool:
 
 # ---------------------------------------------------------------------------
 # Multi-language lines (ja / cmn / yue) — collected from the game suites via
-# tools/speech_lines.json (dumped from each game's speechLines()). Kana lines
+# tools/speech_candidates.json (dumped from each game's speechLines()). Kana lines
 # are Japanese; hanzi lines are synthesized for BOTH Mandarin and Cantonese
 # (the suites use lang-tagged lookup, an unused twin clip is harmless).
 import re as _re
@@ -301,7 +301,7 @@ STORY_LEADS = {
 
 def collect_lang_lines() -> list[tuple[str, str]]:
     """[(lang, text)] for every non-ASCII line the suites can speak."""
-    f = ROOT / "tools" / "speech_lines.json"
+    f = ROOT / "tools" / "speech_candidates.json"
     if not f.exists():
         return []
     texts = set(json.loads(f.read_text()))
@@ -354,6 +354,12 @@ def collect_lang_lines() -> list[tuple[str, str]]:
             continue
         for t in texts_:
             jobs.add((lang, spoken_form(t)))
+    # Use the source locale for tagged prompts, especially shared hanzi.
+    required = json.loads((ROOT / "tools/learning_speech.json").read_text())
+    for lang, prompts in required.items():
+        texts.difference_update(prompts)
+        if lang != "en":
+            jobs.update((lang, spoken_form(t)) for t in prompts)
     for t in texts:
         t = spoken_form(t)
         if not t or t.isascii():

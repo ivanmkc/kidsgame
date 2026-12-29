@@ -51,7 +51,7 @@ Wait until #951 merges with the cited behavior and tests green. Then retire thes
 | [#788](https://github.com/ivanmkc/kidsgame/pull/788) | Feedback toggles use `aria-pressed` and test their pressed states. |
 | [#785](https://github.com/ivanmkc/kidsgame/pull/785) | Escape interaction coverage now exercises a mid-round language switch and stale callback behavior. |
 | [#784](https://github.com/ivanmkc/kidsgame/pull/784) | The Letter Hunt in-game caption toggle has a localized accessibility label and an interaction test. |
-| [#781](https://github.com/ivanmkc/kidsgame/pull/781) | The refreshed `tools/speech_lines.json` derives from the current speech dump. Use the current inventory instead of overwriting it with the historic snapshot. |
+| [#781](https://github.com/ivanmkc/kidsgame/pull/781) | The refreshed `tools/speech_candidates.json` derives from the current speech dump. The release gate checks the original inventory plus the new localized prompts. |
 | [#777](https://github.com/ivanmkc/kidsgame/pull/777) | The SFX path uses primed audio elements. Keep the pool and its sound tests. Include iOS Safari playback in device QA. |
 | [#776](https://github.com/ivanmkc/kidsgame/pull/776) | Empty web hashes and the native fallback both route to the menu. |
 | [#774](https://github.com/ivanmkc/kidsgame/pull/774) | The same in-game caption switch is covered by #784. Preserve a single control and the localization tests. |
