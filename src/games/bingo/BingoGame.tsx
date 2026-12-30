@@ -20,7 +20,7 @@ import { Lang, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { manifest } from "../../manifest";
 import { makeRng } from "../../rng";
-import { saySequence, sayThen, sfx, stopNarration } from "../../sound";
+import { isMuted, saySequence, sayThen, sfx, stopNarration } from "../../sound";
 import { colors, fonts, shadows } from "../../theme";
 import { useWinLine } from "../winlines";
 import {
@@ -94,6 +94,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
 
   const board = boardRef.current;
   const call = board.calls[callIdx];
+  const quiet = isMuted();
   const targetCell = call ? board.cells[call.answerIdx] : undefined;
   const displayPrompt =
     call && targetCell
@@ -119,6 +120,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
     if (marked[cellIdx]) return;
     if (cellIdx === call.answerIdx) {
       lockedRef.current = true;
+      if (quiet) learning.hint();
       learning.finish();
       sfx.good();
       const next = [...marked];
@@ -182,7 +184,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
   return (
     <GameShell
       title={t(lang, "shell.bingo.title")}
-      subtitle={t(
+      subtitle={quiet ? t(lang, "quiet.picture") : t(
         lang,
         settings.mode === "phonics"
           ? "shell.bingo.subPhonics"
@@ -201,14 +203,14 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
       >
         {call && (
           <Pressable
-            disabled={won || marked[call.answerIdx]}
+            disabled={quiet || won || marked[call.answerIdx]}
             onPress={() => {
               if (won || lockedRef.current || marked[call.answerIdx]) return;
               sfx.tap();
               saySequence(call.promptLines);
             }}
             accessibilityLabel={displayPrompt}
-            accessibilityRole="button"
+            accessibilityRole={quiet ? "text" : "button"}
             style={({ pressed }) => [
               styles.prompt,
               isLandscape && styles.promptLandscape,
@@ -225,7 +227,11 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
             >
               {displayPrompt}
             </Text>
-            {shortH ? (
+            {quiet && targetCell ? (
+              <Image testID="bingo-model" source={SPOTIT_ICONS[targetCell.icon]}
+                accessibilityLabel={targetCell.label} resizeMode="contain"
+                style={{ width: shortH ? 40 : 56, height: shortH ? 40 : 56 }} />
+            ) : shortH ? (
               <Text style={styles.speakerIcon}>🔊</Text>
             ) : (
               <Text style={styles.hearHint}>{t(lang, "spell.hearAgain")}</Text>

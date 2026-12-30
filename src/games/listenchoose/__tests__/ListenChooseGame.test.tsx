@@ -175,6 +175,17 @@ describe("ListenChooseGame", () => {
     expect(gameEntry?.label).toBe("Listen and Choose");
   });
 
+  it("keeps a visual target after the quiet player hides captions", () => {
+    vi.spyOn(sound, "isMuted").mockReturnValue(true);
+    render(<ListenChooseGame onHome={vi.fn()} lang="en" />);
+    fireEvent.click(screen.getByTestId("play-button"));
+    expect(screen.getByTestId("listenchoose-caption")).toBeTruthy();
+    fireEvent.click(screen.getByTestId("captions-toggle"));
+    expect(screen.queryByTestId("listenchoose-caption")).toBeNull();
+    expect(screen.getByTestId("listenchoose-model")).toBeTruthy();
+    expect(screen.queryByTestId("speaker-button")).toBeNull();
+  });
+
   it("renders start screen initially and starts round 1 on Play", () => {
     const onHome = vi.fn();
     render(<ListenChooseGame onHome={onHome} lang="en" />);

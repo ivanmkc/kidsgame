@@ -314,7 +314,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                 <Text>▶ </Text>{t(lang, "listenchoose.play")}
               </Text>
             </Pressable>
-            <Pressable
+            {!isMuted() && <Pressable
               onPress={() => setCaptions(c => !c)}
               testID="captions-toggle"
               accessibilityRole="button"
@@ -334,7 +334,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                 💬 {t(lang, "listenchoose.captions")}:{" "}
                 {t(lang, captions ? "listenchoose.on" : "listenchoose.off")}
               </Text>
-            </Pressable>
+            </Pressable>}
           </View>
         ) : (
           <>
@@ -346,7 +346,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
               ]}
               testID={`letters-prompt-${round.targetKey}`}
             >
-              <Pressable
+              {!isMuted() && <Pressable
                 onPress={() => {
                   if (!won && !isFinishing) say(round.promptLine);
                 }}
@@ -373,7 +373,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                 >
                   🔊
                 </Animated.Text>
-              </Pressable>
+              </Pressable>}
               {shouldShowGlyph(misses, captions) && (
                 <View style={styles.promptGlyphContainer}>
                   <Text
@@ -390,7 +390,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                   ) : null}
                 </View>
               )}
-              <Pressable
+              {!isMuted() && <Pressable
                 onPress={() => setCaptions((c) => !c)}
                 disabled={won || isFinishing}
                 testID="captions-toggle"
@@ -406,7 +406,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                   💬 {t(lang, "listenchoose.captions")}:{" "}
                   {t(lang, captions ? "listenchoose.on" : "listenchoose.off")}
                 </Text>
-              </Pressable>
+              </Pressable>}
             </View>
             <View
               style={[

@@ -102,6 +102,15 @@ function generateRhymeTs(root) {
     lines.push(`  ${key}: require('../../../assets/game/rhyme/${f}'),`);
   }
   lines.push("};", "");
+  // Action and comparison prompts belong to Listen and Choose only.
+  const dir = path.join(root, "assets/game/listenchoose");
+  if (fs.existsSync(dir)) {
+    lines.push("export const LISTEN_SPRITES: Record<string, number> = {");
+    for (const name of fs.readdirSync(dir).filter(f => f.endsWith(".png")).sort()) {
+      lines.push(`  ${name.slice(0, -4)}: require('../../../assets/game/listenchoose/${name}'),`);
+    }
+    lines.push("};", "");
+  }
   return lines.join("\n");
 }
 

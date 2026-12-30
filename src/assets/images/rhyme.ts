@@ -26,3 +26,15 @@ export const RHYME_SPRITES: Record<string, number> = {
   tree: require('../../../assets/game/rhyme/tree.png'),
   whale: require('../../../assets/game/rhyme/whale.png'),
 };
+
+export const LISTEN_SPRITES: Record<string, number> = {
+  big: require('../../../assets/game/listenchoose/big.png'),
+  block: require('../../../assets/game/listenchoose/block.png'),
+  cap: require('../../../assets/game/listenchoose/cap.png'),
+  cup: require('../../../assets/game/listenchoose/cup.png'),
+  dig: require('../../../assets/game/listenchoose/dig.png'),
+  pan: require('../../../assets/game/listenchoose/pan.png'),
+  pen: require('../../../assets/game/listenchoose/pen.png'),
+  pin: require('../../../assets/game/listenchoose/pin.png'),
+  wig: require('../../../assets/game/listenchoose/wig.png'),
+};

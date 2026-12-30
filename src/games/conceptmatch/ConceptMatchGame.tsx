@@ -67,7 +67,7 @@ export function ConceptMatchGame({
       board,
       isMatch,
       onRecall: correct => {
-        if (captions && hasCaptionableCards(board)) learning.hint();
+        if ((captions || isMuted()) && hasCaptionableCards(board)) learning.hint();
         learning.finish("", correct);
       },
       onMatch: () => {
@@ -176,7 +176,7 @@ export function ConceptMatchGame({
       lang={lang}
       right={
         <View style={styles.headerRight}>
-          {audible && !won && (
+          {audible && !won && !isMuted() && (
             <Pressable testID="concept-replay" accessibilityRole="button"
               accessibilityLabel={t(lang, "spell.hearAgain")}
               onPress={() => say(audible.speech)}
@@ -314,7 +314,12 @@ function renderCardFace(
       const visualText = captions ? card.speech : null;
       return (
         <View testID={`card-audio-${card.key}`} style={styles.audioWrap}>
-          <Text style={{ fontSize: size * 0.32 }}>🔊</Text>
+          {isMuted() ? (
+            <Image testID={`audio-model-${card.key}`}
+              source={SPOTIT_ICONS[card.conceptId] ?? RHYME_SPRITES[card.conceptId]}
+              accessibilityLabel={card.speech} resizeMode="contain"
+              style={{ width: size * 0.52, height: size * 0.52 }} />
+          ) : <Text style={{ fontSize: size * 0.32 }}>🔊</Text>}
           {visualText ? (
             <Text
               testID={`card-audio-text-${card.key}`}

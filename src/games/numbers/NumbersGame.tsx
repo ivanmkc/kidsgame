@@ -245,7 +245,7 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
           ? t(lang, "shell.numbers.titleHan")
           : t(lang, "shell.numbers.title")
       }
-      subtitle={t(lang, "shell.numbers.sub")}
+      subtitle={t(lang, isMuted() ? "quiet.number" : "shell.numbers.sub")}
       onBack={onHome}
       lang={lang}
       right={
@@ -301,9 +301,9 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
       <View style={styles.board}>
         <Pressable
           onPress={onReplayPrompt}
-          disabled={won || isFinishing}
-          accessibilityRole="button"
-          accessibilityLabel={t(lang, "spell.hearAgain")}
+          disabled={isMuted() || won || isFinishing}
+          accessibilityRole={isMuted() ? "text" : "button"}
+          accessibilityLabel={isMuted() ? round.displayText : t(lang, "spell.hearAgain")}
           style={({ pressed }) => [
             styles.prompt,
             shadows.soft,
@@ -315,7 +315,7 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
             style={[styles.speakerIcon, { transform: [{ scale: pulse }] }]}
             testID="speaker-icon"
           >
-            🔊
+            {isMuted() ? "🔎" : "🔊"}
           </Animated.Text>
           <View style={styles.promptTextContainer}>
             <Text style={styles.promptText}>{showNumber ? round.displayText : "?"}</Text>

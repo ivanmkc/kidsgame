@@ -13,7 +13,11 @@ test("repeat totals change the partition, retain valid choices and preserve quan
     expect(second.answer).not.toBe(first.answer);
     expect(second.choices).toContain(second.answer);
     const sum = makeSumsRound(rng, "hard");
-    const retry = makeSumsRound(rng, "hard", String(sum.sum), sum);
+    const next = makeSumsRound(rng, "hard", String(sum.sum), sum);
+    // 1 + 1 has no alternative split. A different total must intervene
+    // before returning to the original review.
+    if (sum.sum === 2) expect(next.sum).toBeGreaterThan(2);
+    const retry = sum.sum === 2 ? makeSumsRound(rng, "hard", "2", next) : next;
     expect(retry.a + retry.b).toBe(sum.sum);
     if (sum.sum > 2) expect(retry.a).not.toBe(sum.a);
     if (sum.sum > 3) expect(retry.a).not.toBe(sum.b);

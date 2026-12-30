@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useLearning } from '../../curriculum/learning';
 import { makeRng } from '../../rng';
-import { saySequence, sfx, stopNarration } from '../../sound';
+import { isMuted, saySequence, sfx, stopNarration } from '../../sound';
 import { retryLine, winLine } from './content';
 import { makeReadingRound } from './logic';
 import { initialSession, readingReducer, ROUNDS } from './session';
@@ -15,7 +15,7 @@ export function useReadingSession(count: LetterCount, mode: ReadingMode) {
   const { id, target, prompt } = round;
   // Guard audio, learning and RNG before React commits a transition.
   const lock = useRef(false);
-  const assisted = useRef(false);
+  const assisted = useRef(isMuted());
   const currentId = useRef(id);
 
   useEffect(() => {
@@ -57,14 +57,14 @@ export function useReadingSession(count: LetterCount, mode: ReadingMode) {
   const rewardDone = useCallback(() => {
     if (phase !== 'reward' || currentId.current !== id) return;
     currentId.current++;
-    assisted.current = false;
+    assisted.current = isMuted();
     const next = solved < ROUNDS ? makeReadingRound(rng, count, id + 1, target) : undefined;
     dispatch({ type: 'rewardDone', roundId: id, next });
   }, [phase, id, solved, rng, count, target]);
 
   function restart() {
     stopNarration();
-    assisted.current = false;
+    assisted.current = isMuted();
     dispatch({ type: 'restart', round: makeReadingRound(rng, count, ++currentId.current, target) });
   }
   return { state, choose, replay, rewardDone, restart };

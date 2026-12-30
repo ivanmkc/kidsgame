@@ -19,6 +19,7 @@ export default defineConfig({
         if (id !== '\0stub-images') return null;
         return `const p = new Proxy({}, { get: () => ({ uri: 'stub.png' }) });
 export const SPOTIT_ICONS = p;
+export const LISTEN_SPRITES = p;
 export const SPOTIT_SHADOWS = p;
 export const SCENE_IMAGES = p;
 export const SCENE_THUMBS = p;

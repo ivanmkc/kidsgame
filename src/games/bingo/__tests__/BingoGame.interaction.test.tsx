@@ -24,6 +24,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+test("quiet play supplies a picture and keeps narration muted", () => {
+  vi.spyOn(sound, "isMuted").mockReturnValue(true);
+  render(<BingoGame onHome={vi.fn()} difficulty="easy" lang="en" />);
+  expect(screen.getByTestId("bingo-model")).toBeTruthy();
+  expect(screen.queryByText(/Tap to hear again/)).toBeNull();
+});
+
 test("tapping an incorrect tile after a correct one does not cancel the round advance", async () => {
   const onHome = vi.fn();
   render(<BingoGame onHome={onHome} difficulty="easy" lang="en" />);

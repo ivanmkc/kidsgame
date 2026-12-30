@@ -2,7 +2,7 @@
 
 ## TLDR
 
-Start a quiet picture session with Spot It, Shadow Match or Hidden Objects. Start a listening session with Listen and Choose. Letter Hunt needs symbol recognition even when the prompt is audible. The two muted word games now start with captions. Seeing and copying a word can be valuable practice, but gives weak evidence of listening comprehension.
+Start a quiet picture session with Spot It, Shadow Match or Hidden Objects. Start a listening session with Listen and Choose. Letter Hunt needs symbol recognition even when the prompt is audible. Muted picture tasks now include a picture model. Reading tasks show a letter or word to match. Seeing and copying a word can be valuable practice, but gives weak evidence of listening comprehension.
 
 These are controlled browser scenarios. They test access to a cue and the physical path to a response. They cannot tell us which instruction a toddler understands or whether an activity teaches a skill over time.
 
@@ -38,24 +38,24 @@ The matrix uses **V** for a directly available cue, **G** for guidance or an add
 | cm-letters | X | X | V | V | Group with Memory after Letter Hunt. Match letter cases without using position. |
 | cm-numdots | X | X | V | V | Group with Memory after counting. Pair a dot arrangement with a digit. |
 | cm-numhan | X | X | G | G | Keep in a script-specific section. Knowing 5 does not imply knowing 五. |
-| cm-animals | V | X | V | G | Group audio pairs. Try linking a voiced animal sound to its picture. A caption such as meow requires vocabulary. |
-| cm-picspeak | V | X | V | V | Group audio pairs. Match a spoken noun or its caption. In quiet mode this overlaps Picture and Word. |
+| cm-animals | V | V | V | V | Group audio pairs. In quiet play, match the small animal on the sound card to its larger picture. Check the animal sound separately with narration on. |
+| cm-picspeak | V | V | V | V | Group audio pairs. Match a spoken noun when sound is on. Without sound, this is supported memory practice using pictures and captions. |
 | cm-picword | G | X | G | V | Keep as the written vocabulary step. Test recall after a word card turns back over. |
 | cm-mixed | G | G | G | G | Offer after the individual decks. The randomly chosen relations can change the required literacy. |
-| listenchoose | V | X | V | V | Keep for spoken vocabulary. Compare the heard word with two pictures. Captions turn this into matching practice. |
+| listenchoose | V | V | V | V | Keep for spoken vocabulary. Match the word to a picture with sound on. In quiet play copy the picture model as choices increase from two to four. |
 | letters | X | X | V | V | Keep for letter recognition. Check replay and the glyph hint. Matching a displayed J does not demonstrate hearing J. |
-| phonicsdoors | X | X | V | X | Keep as sound practice. The muted control offers sound, but no silent equivalent can establish phoneme recognition. |
-| missingletter | X | X | G | X | Keep after doors. Check that every choice fits and that the player hears the target before filling the blank. |
+| phonicsdoors | X | X | V | V | Keep as sound practice. The quiet model permits letter matching. Use audio to assess phoneme recognition. |
+| missingletter | X | X | G | V | Keep after doors. Compare the model with the blank in quiet play. Try again using the spoken prompt alone. |
 | sounds | G | X | G | G | Keep for sound discrimination. Name each picture, isolate its beginning, then compare. |
 | spell | X | X | G | V | Keep as the most supported spelling step. Try reproducing the printed sequence before removing letter support. |
 | rhyme | G | X | G | G | Keep. Name the reference and alternatives aloud and compare their endings. |
 | story | G | G | G | V | Keep as shared reading. Check whether the small destination icons alone predict the next scene. |
-| bingo | V | X | V | V | Keep after Listen and Choose. Search a larger board for the named object. |
+| bingo | V | V | V | V | Keep after Listen and Choose. Search a larger board for the named object or the example picture. A completed line ends the set. |
 | oddone | G | G | G | V | Keep. Ask why the outlier is different. A plausible alternative category needs adult discussion. |
 | rules | G | G | G | V | Keep after Odd One Out. Check that the player notices the category change before repeating the old rule. |
 | count | G | G | V | V | Keep. Touch each animal once and then connect the quantity with the answer. |
 | numbers | X | X | V | V | Keep after Count. Identify the spoken or displayed digit among distractors. |
-| compare | V | X | V | V | Keep. The pictures give two amounts, but the instruction decides which side to pick. |
+| compare | V | G | V | V | Keep. In quiet play, model increasing or decreasing quantities with the dot groups. Check that the player follows the amount, not arrow direction. |
 | sums | X | X | G | V | Keep after Count. Recount both groups and select the total. |
 | balance | X | X | G | V | Keep after Sums. Work backwards from the displayed total to the missing part. |
 | highlow | V | G | V | G | Keep. Compare the two tones and rising or falling arrows. Following the dot contour alone is visual practice. |
@@ -69,7 +69,7 @@ The matrix uses **V** for a directly available cue, **G** for guidance or an add
 | escape | G | G | G | G | Keep as shared problem solving. Try a clue, return to the room and apply it to another object. |
 | carmode | G | X | G | G | Keep separate as a listening activity. Test the question, response window and reveal together. Muted captions help readers. |
 
-Group related modes in recommendations without removing saved routes. Picture and Audio and Picture and Word are closest in muted play. Retain their different listening goals when sound is on. No removal follows from a single constrained session.
+Group related modes in recommendations without removing saved routes. Quiet Picture and Audio and Animal Sounds both approach Memory Match. Place Memory first for a quiet player. Retain their different listening goals when sound is on. No removal follows from a single constrained session.
 
 ## Reproduction
 
@@ -83,20 +83,36 @@ do
   node e2e/personas.cjs /tmp/probes "$profile"
 done
 GOAL=1 node e2e/personas.cjs /tmp/tasks listener listenchoose
-GOAL=1 node e2e/personas.cjs /tmp/tasks pictures spotit highlow
+GOAL=1 node e2e/personas.cjs /tmp/tasks pictures spotit highlow bingo compare listenchoose shadow
 GOAL=1 node e2e/personas.cjs /tmp/tasks emerging letters
-GOAL=1 node e2e/personas.cjs /tmp/tasks reader letters listenchoose
+GOAL=1 node e2e/personas.cjs /tmp/tasks reader letters listenchoose numbers phonicsdoors missingletter
 ```
 
 The broad runs try positions using control groups. They do not infer a win or inspect the answer. The separate goal runs compare the rendered glyph or label, visible image rasters, the relative height of two notes against the arrows, or recorded output against known word clips and tile art. The latter is a closed vocabulary signal check. Low confidence should stop the run. It cannot judge pronunciation. The runner locates controls for the player, so even a completed game does not prove unassisted discovery. Test IDs identify control groups only. Ignore hidden text in the JSON, which can include both faces of a card. Use the screenshots for the visible state.
 
 ## Baseline and retests
 
-The opening runs started from 2a0a526. No game changes were deployed. The later exports tested these concrete situations.
+The original opening runs started from 2a0a526. The follow-up sweep includes the quiet play changes on top of 1caa090. No game changes were deployed. The later exports tested these concrete situations.
 
 - With game sound off, launch Letter Hunt and Listen and Choose. Check for the written target on the first turn. A captioned word win should praise finding the pictures. Turn sound on for a new session and confirm the listening task still begins without captions.
 - With game sound off, turn over a speaker card in Animal Sounds or Picture and Audio. The name or sound should be legible without hunting for a settings button. The quiet opening of Car Mode should display its prompt after the first tap.
 - At 320 × 568, check all three letter options without scrolling. On the old Missing Letter board, two tap centres fell at y = 652. On the compact board the centres were at y = 492 and both hit. The larger caption switch also exposed a problem with stacked pictures in Listen and Choose. After the compact layout change both picture centres were at y = 399.
 - The Fast or Slow opening lost its second button during the transition after an answer. Retest timed two-choice games with one tap per question. Avoid interpreting a second tap during the transition as an incorrect guess.
 - Inspect the captured waveform on a dedicated sink. Three earlier attempts at identifying spoken words stopped on ambiguous waveform matches. The most successful got nine words before stopping. The current test compares changing energy across the audible word in 60 frequency bands and allows up to three replays. A match must exceed 0.45 normalized correlation and lead the second candidate by more than 0.25. These are signal checks against known assets, not human ratings.
-- The first whole-word run stopped when a picture was unavailable on board ten. On the next run, board nine showed a coat, a snake and a blank card even after waiting for image decoding. Nine IDs in the picture levels lacked a sprite. The three levels now draw from 60 unique illustrated items. Cap, cup, pan, pen, pin, wig, dig, big and block remain in the shared word bank. Check both the image and the spoken name before returning them to these levels.
+- The first whole-word run stopped when a picture was unavailable on board ten. On the next run, board nine showed a coat, a snake and a blank card even after waiting for image decoding. Nine IDs in the picture levels lacked a sprite. The temporary 60-item pool has been expanded to all 69 items using dedicated illustrations of cap, cup, pan, pen, pin, wig, dig, big and block. Review the action and size pictures with children before relying on those associations.
+
+
+## Recheck exported media
+
+The following commands use the exported asset tree and a running HTTP server for the same build. The browser decodes each distinct vocabulary image and the English clip selected by the app. It checks for empty pictures, missing media and near-silence. The output includes dimensions, duration and sample peak. This does not measure intelligibility.
+
+```sh
+node_modules/.bin/tsc --ignoreConfig --module commonjs --target es2022 --outDir /tmp/kgb-lib --rootDir src --noCheck src/voiceLookup.ts src/curriculum/words.ts
+node e2e/verifyVocabulary.cjs /path/to/export/kidsgame /tmp/kgb-lib /tmp/vocabulary.json
+```
+
+## Follow-up results
+
+Across 41 games and four profiles, 159 opening checks completed on the first attempt. Five needed a repeat after a menu timeout or a board transition. All 164 completed after the repeats. All 13 profile and game combinations listed in the goal commands above reached a win and restarted after a deliberate error and recovery. The listener matched 12 prompts, including cap. The media check decoded all 69 English pairs.
+
+These results describe automated English web sessions. A successful opening records input and a response, even where the matrix identifies a prerequisite the player lacks. Keep the guidance ratings until a player demonstrates independent understanding. The study did not include children, a human listening panel, a screen reader or a physical touchscreen.

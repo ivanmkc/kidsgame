@@ -17,7 +17,7 @@ import { Lang, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { colors, darken, fonts, shadows } from "../../theme";
-import { say, sayThen, sfx } from "../../sound";
+import { isMuted, say, sayThen, sfx } from "../../sound";
 import { useWinLine } from "../winlines";
 import {
   CompareRound,
@@ -195,13 +195,13 @@ export function CompareGame({ onHome, difficulty, lang }: Props) {
     >
       <View style={styles.board}>
         <Pressable
-          disabled={won}
+          disabled={won || isMuted()}
           onPress={() => {
             if (won || lockedRef.current) return;
             sfx.tap();
             say(promptFor(round));
           }}
-          accessibilityRole="button"
+          accessibilityRole={isMuted() ? "text" : "button"}
           accessibilityLabel={promptText}
           style={({ pressed }) => [
             styles.promptCard,
@@ -218,7 +218,7 @@ export function CompareGame({ onHome, difficulty, lang }: Props) {
               round.ask === "fewer" && styles.hearHintFewer,
             ]}
           >
-            {t(lang, "spell.hearAgain")}
+            {isMuted() ? (round.ask === "more" ? "● ● → ● ● ● ●" : "● ● ● ● → ● ●") : t(lang, "spell.hearAgain")}
           </Text>
         </Pressable>
         <View style={[styles.plates, { width: totalW }]}>

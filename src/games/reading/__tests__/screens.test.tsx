@@ -64,8 +64,10 @@ it('only unmutes on a gesture and clears retry speech on exit', () => {
   vi.mocked(logic.makeReadingRound).mockReturnValue(round);
   const view = render(<MissingLetterGame lang="en" onHome={vi.fn()} letterCount={1} />);
   expect(sound.isMuted()).toBe(true);
+  expect(screen.getByTestId('reading-model').textContent).toBe(round.target);
   fireEvent.click(screen.getByText(/Turn sound on/));
   expect(sound.isMuted()).toBe(false);
+  expect(screen.queryByTestId('reading-model')).toBeNull();
   expect(screen.getByTestId('reading-word').textContent).toBe('_');
   fireEvent.click(screen.getByTestId(`letter-${(round.answerIndex + 1) % 3}`));
   view.unmount();

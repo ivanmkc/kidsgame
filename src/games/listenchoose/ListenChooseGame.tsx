@@ -11,7 +11,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { SPOTIT_ICONS, RHYME_SPRITES } from "../../assets/images";
+import { SPOTIT_ICONS, RHYME_SPRITES, LISTEN_SPRITES } from "../../assets/images";
 import { GameShell, ScoreChip } from "../../components/GameShell";
 import { SparkleBurst } from "../../components/Sparkles";
 import { WinOverlay } from "../../components/WinOverlay";
@@ -41,7 +41,7 @@ interface Props {
 }
 
 function wordImage(icon: string) {
-  return SPOTIT_ICONS[icon] ?? RHYME_SPRITES[icon];
+  return SPOTIT_ICONS[icon] ?? RHYME_SPRITES[icon] ?? LISTEN_SPRITES[icon];
 }
 
 export function ListenChooseGame({
@@ -83,9 +83,9 @@ export function ListenChooseGame({
     state.currentRound.choices.length,
   );
 
-  useSay(!started ? t(lang, captions ? "shell.listenchoose.match" : "card.listenchoose.blurb") : null);
+  useSay(!started ? t(lang, isMuted() ? "quiet.picture" : captions ? "shell.listenchoose.match" : "card.listenchoose.blurb") : null);
 
-  useWinLine(state.won, t(lang, captions ? "win.oddone" : "win.soundsWords"));
+  useWinLine(state.won, t(lang, captions || isMuted() ? "win.oddone" : "win.soundsWords"));
 
   useEffect(() => {
     return () => {
@@ -179,7 +179,7 @@ export function ListenChooseGame({
     if (isCorrect) {
       lockedRef.current = true;
       clearWrongTimer();
-      if (captions) learning.hint();
+      if (captions || isMuted()) learning.hint();
       learning.finish(state.currentRound.target.icon);
       sfx.good();
       setWobbleIcon(null);
@@ -246,7 +246,7 @@ export function ListenChooseGame({
   return (
     <GameShell
       title={t(lang, "shell.listenchoose.title")}
-      subtitle={t(lang, captions ? "shell.listenchoose.match" : "shell.listenchoose.sub")}
+      subtitle={t(lang, isMuted() ? "quiet.picture" : captions ? "shell.listenchoose.match" : "shell.listenchoose.sub")}
       onBack={handleHome}
       lang={lang}
       right={
@@ -272,7 +272,7 @@ export function ListenChooseGame({
               {t(lang, "shell.listenchoose.title")}
             </Text>
             <Text style={styles.startBlurb}>
-              {t(lang, captions ? "shell.listenchoose.match" : "card.listenchoose.blurb")}
+              {t(lang, isMuted() ? "quiet.picture" : captions ? "shell.listenchoose.match" : "card.listenchoose.blurb")}
             </Text>
             <Pressable
               onPress={onPlay}
@@ -322,7 +322,11 @@ export function ListenChooseGame({
                 layout.shortH && styles.speakerAreaShort,
               ]}
             >
-              <Pressable
+              {isMuted() ? (
+                <Image testID="listenchoose-model" source={wordImage(state.currentRound.target.icon)}
+                  accessibilityLabel={getWordText(state.currentRound.target, lang)}
+                  resizeMode="contain" style={{ width: layout.speakerSize, height: layout.speakerSize }} />
+              ) : <Pressable
                 onPress={onReplay}
                 testID="speaker-button"
                 accessibilityRole="button"
@@ -348,7 +352,7 @@ export function ListenChooseGame({
                 >
                   🔊
                 </Text>
-              </Pressable>
+              </Pressable>}
               {captions && (
                 <Text
                   style={[styles.caption, layout.shortH && styles.captionShort]}
@@ -405,7 +409,7 @@ export function ListenChooseGame({
       </ScrollView>
       <WinOverlay
         visible={state.won}
-        message={t(lang, captions ? "win.oddone" : "win.soundsWords")}
+        message={t(lang, captions || isMuted() ? "win.oddone" : "win.soundsWords")}
         nextLabel={t(lang, "overlay.playAgain")}
         onNext={() => {
           if (!isValid()) return;

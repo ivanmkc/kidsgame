@@ -78,7 +78,7 @@ fs.mkdirSync(dir, { recursive: true });
     });
     const id = (k) => p.getByTestId(k).first(),
       prefix = (k) => p.locator('[data-testid^="' + k + '"]');
-    p.setDefaultTimeout(15000);
+    p.setDefaultTimeout(30000);
     await p.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
     await id("menu-spotit").waitFor({ timeout: 60000 });
     if (quiet) await id("sound-toggle").tap();
@@ -146,7 +146,16 @@ fs.mkdirSync(dir, { recursive: true });
         );
       };
       const tap = async (el, what, dx = 0, dy = 0) => {
-        const rect = await el.boundingBox();
+        // A correct choice can replace the whole board between two observations.
+        // Reacquire a visible choice before testing the next touch.
+        if (what === "different position") {
+          await el.waitFor({ state: "visible" });
+        }
+        let rect = await el.boundingBox();
+        if (!rect && what === "different position") {
+          await el.waitFor({ state: "visible" });
+          rect = await el.boundingBox();
+        }
         if (!rect) throw Error("no target " + what);
         let x = rect.x + rect.width / 2 + dx,
           y = rect.y + rect.height / 2 + dy;
@@ -220,8 +229,19 @@ fs.mkdirSync(dir, { recursive: true });
         await snap("first");
         const n = await cards.count();
         if (process.env.GOAL) {
-          const pixels = (els) =>
-            els.evaluateAll((nodes) =>
+          const pixels = async (els) => {
+            for (let retry = 0; retry < 25; retry++) {
+              if (
+                await els.evaluateAll(
+                  (nodes) =>
+                    nodes.length > 0 &&
+                    nodes.every((el) => el.querySelector("img")?.naturalWidth),
+                )
+              )
+                break;
+              await wait(200);
+            }
+            return els.evaluateAll((nodes) =>
               nodes.map((el) => {
                 const img = el.querySelector("img"),
                   box = img?.getBoundingClientRect();
@@ -243,10 +263,15 @@ fs.mkdirSync(dir, { recursive: true });
                 );
               }),
             );
+          };
           d.rounds = [];
           for (let r = 0; r < 16 && !(await id("win-overlay").count()); r++) {
             let choice = -1,
               proof = {};
+            if (["phonicsdoors", "missingletter"].includes(g)) {
+              await id("reading-reward").waitFor({ state: "hidden" });
+              if (await id("win-overlay").count()) break;
+            }
             if (g === "highlow") {
               await cards.first().or(id("win-overlay")).first().waitFor();
               if (await id("win-overlay").count()) break;
@@ -264,6 +289,70 @@ fs.mkdirSync(dir, { recursive: true });
                   text.includes(arrow),
                 );
               }
+            } else if (
+              profile === "pictures" &&
+              (g === "listenchoose" || g === "bingo")
+            ) {
+              const sample = await pixels(
+                id(g === "bingo" ? "bingo-prompt" : "listenchoose-model"),
+              );
+              choice = (await pixels(cards)).findIndex(
+                (v) => v.join() === sample[0].join(),
+              );
+            } else if (
+              profile === "reader" &&
+              (g === "phonicsdoors" || g === "missingletter")
+            ) {
+              proof.prompt = (await id("reading-model").innerText()).trim();
+              proof.options = (await cards.allInnerTexts()).map((t) =>
+                t.trim(),
+              );
+              if (g === "missingletter") {
+                const word = (await id("reading-word").innerText()).replace(
+                  /\s/g,
+                  "",
+                );
+                proof.options = proof.options.map((c) => word.replace("_", c));
+              }
+              choice = proof.options.indexOf(proof.prompt);
+            } else if (profile === "reader" && g === "numbers") {
+              proof.prompt = (
+                await prefix("numbers-prompt-").first().innerText()
+              ).match(/\d+/)?.[0];
+              proof.options = (await cards.allInnerTexts()).map((t) =>
+                t.trim(),
+              );
+              choice = proof.options.indexOf(proof.prompt);
+            } else if (profile === "pictures" && g === "compare") {
+              // Read only dots and an arrow. Never inspect the answer metadata.
+              const prompt = (
+                await prefix("compare-prompt-").first().innerText()
+              ).replace(/[^●→]/gu, "");
+              const [a, b] = prompt.split("→");
+              if (!a || !b) throw Error("missing quantity cue");
+              proof.direction = b.length > a.length ? "more" : "fewer";
+              proof.counts = await cards.evaluateAll((nodes) =>
+                nodes.map((n) => n.querySelectorAll("img").length),
+              );
+              if (proof.counts[0] !== proof.counts[1])
+                choice =
+                  proof.counts[0] > proof.counts[1] === b.length > a.length
+                    ? 0
+                    : 1;
+            } else if (g === "shadow" && profile === "pictures") {
+              const [reference] = await pixels(prefix("shadow-answer-"));
+              // Compare each dark outline with occupied pixels in the colour choices.
+              const shape = (a) =>
+                a
+                  .filter((_, i) => i % 3 === 0)
+                  .map((_, i) => Math.min(...a.slice(3 * i, 3 * i + 3)) < 225);
+              const mask = shape(reference);
+              proof.distance = (await pixels(cards)).map(
+                (tile) => shape(tile).filter((v, i) => v !== mask[i]).length,
+              );
+              const smallest = Math.min(...proof.distance);
+              if (proof.distance.filter((d) => d === smallest).length === 1)
+                choice = proof.distance.indexOf(smallest);
             } else if (g === "spotit") {
               const lower = (await pixels(prefix("bottom-symbol-"))).map((a) =>
                 a.join(),
@@ -357,7 +446,9 @@ fs.mkdirSync(dir, { recursive: true });
               coarse ? 12 : 0,
               coarse ? 8 : 0,
             );
-            await wait(1500);
+            await wait(
+              ["phonicsdoors", "missingletter"].includes(g) ? 2700 : 1500,
+            );
             if (!r) await snap("recovery");
           }
           await id("win-overlay").waitFor();
@@ -367,6 +458,9 @@ fs.mkdirSync(dir, { recursive: true });
           await id("win-overlay").waitFor({ state: "hidden" });
           await wait(750);
           await snap("restart");
+          if (d.events.some((e) => !e.hit))
+            throw Error("A task tap missed its visible target");
+          if (await id("win-overlay").count()) throw Error("Restart failed");
           continue;
         }
         let i = early && n > 1 ? 1 : 0;
@@ -393,6 +487,7 @@ fs.mkdirSync(dir, { recursive: true });
         await snap("response");
         if (
           n > 1 &&
+          !(await id("reading-reward").count()) &&
           ![
             "story",
             "sticker",

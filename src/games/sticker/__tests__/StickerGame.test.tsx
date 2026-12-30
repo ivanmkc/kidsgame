@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../../../i18n';
 import { Lang } from '../../../lang';
 import * as sound from '../../../sound';
+import * as recordings from '../../../voiceLookup';
 const { sfx } = sound;
 import { LangContext } from '../../../components/GameShell';
 import { allSceneOptions } from '../../sceneOptions';
@@ -676,6 +677,8 @@ describe('StickerGame', () => {
   });
 
   it('speaks localized welcoming instruction when a scene is entered across languages', () => {
+    // Exercise browser speech fallback even when the welcome has a recording.
+    vi.spyOn(recordings, 'voiceClip').mockReturnValue(undefined);
     const spokenUtterances: string[] = [];
     class MockUtterance {
       text: string;
@@ -1544,6 +1547,8 @@ describe('StickerGame', () => {
   });
 
   it('updates toast text dynamically on mid-round language switch without holding stale language state', async () => {
+    // Exercise browser speech fallback even when the welcome has a recording.
+    vi.spyOn(recordings, 'voiceClip').mockReturnValue(undefined);
     const spokenUtterances: string[] = [];
     class MockUtterance {
       text: string;

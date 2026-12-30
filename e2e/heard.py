@@ -11,7 +11,7 @@ from scipy.signal import correlate
 # Match known game artwork in a fixed visual vocabulary, independent of the prompt.
 refs = {}
 for name in sum(json.loads(Path("src/curriculum/wordLevels.json").read_text()).values(), []):
-    for folder in ("spotit", "rhyme"):
+    for folder in ("spotit", "rhyme", "listenchoose"):
         path = Path("assets/game") / folder / (name + ".png")
         if path.exists():
             im = Image.open(path).convert("RGBA")

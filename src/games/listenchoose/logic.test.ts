@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { voiceClip } from "../../voiceLookup";
 import { LANGS } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
@@ -27,16 +28,29 @@ import {
 } from "./logic";
 
 describe("Level data", () => {
-  it("only deals pictures shipped in the two web sprite maps", () => {
+  it("only deals pictures shipped in the web sprite maps", () => {
     const maps = ["icons", "rhyme"]
       .map(name => readFileSync("src/assets/images/" + name + ".ts", "utf8"))
       .join("\n");
     for (const word of getLevelConfig(3, "en").words) {
-      const available = ["spotit", "rhyme"].some(folder => {
+      const available = ["spotit", "rhyme", "listenchoose"].some(folder => {
         const path = "assets/game/" + folder + "/" + word.icon + ".png";
         return existsSync(path) && maps.includes(word.icon + ": require('../../../" + path + "')");
       });
       expect(available, word.icon).toBe(true);
+    }
+  });
+
+  it("includes a spoken and illustrated choice for every restored word", () => {
+    const words = getLevelConfig(3, "en").words;
+    const restored = ["cap", "cup", "pan", "pen", "pin", "wig", "dig", "big", "block"];
+    for (const icon of restored) {
+      expect(words.some(word => word.icon === icon), icon).toBe(true);
+    }
+    for (const word of words) {
+      const clip = voiceClip(word.en, "en");
+      expect(clip, word.en).toBeTruthy();
+      expect(existsSync("public/voice/" + clip), word.en).toBe(true);
     }
   });
 
