@@ -1,0 +1,14 @@
+Supplemental speech for the learning update
+
+English: Kokoro v1.0, af_heart (kokoro-onnx). Isolated consonants were
+edited from word onsets and sustained sounds, with a separate spoken cue.
+Mandarin: Kokoro int8 multi-lang v1.1, voice 0 (sherpa-onnx).
+Cantonese: vits-cantonese-hf-xiaomaiiwn (sherpa-onnx).
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+
+Japanese: pyopenjtalk-plus with the Mei HTS voice from MMDAgent.
+Copyright 2009–2013 Nagoya Institute of Technology, MMDAgent Project Team.
+http://www.mmdagent.jp/
+Creative Commons Attribution 3.0 https://creativecommons.org/licenses/by/3.0/
+
+Speech was synthesized locally, normalized, padded and converted to 24 kHz MP3.
