@@ -253,6 +253,7 @@ export const YUE: Table = {
   'music.slow': '慢',
   'music.same': '一樣',
   'music.different': '唔同',
+  'music.showPitch': '睇下啲音點樣變',
   'music.replay': '再聽一次',
 
   'overlay.next': '下一關 ▶️',
@@ -290,7 +291,7 @@ export const YUE: Table = {
   'win.sums': '加法小超人！全部計啱！',
   'win.bingo': 'BINGO！你連成一行喇！',
   'win.musicbox': '好靚嘅音樂！你彈晒成首歌喇！',
-  'win.highlow': '好耳仔！每個音都聽到！',
+  'win.highlow': '好叻呀！',
   'win.bells': '鈴鐺大師！全部撳返晒！',
   'win.echobeat': '節拍之星！完美回聲！',
   'win.steadybeat': '節拍穩如鼓！好勁！',

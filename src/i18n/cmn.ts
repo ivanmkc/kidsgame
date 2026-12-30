@@ -253,6 +253,7 @@ export const CMN: Table = {
   'music.slow': '慢',
   'music.same': '一样',
   'music.different': '不同',
+  'music.showPitch': '显示音高的变化',
   'music.replay': '再听一次',
 
   'overlay.next': '下一关 ▶️',
@@ -290,7 +291,7 @@ export const CMN: Table = {
   'win.sums': '加法小超人！全都算对了！',
   'win.bingo': '宾果！你连成一排了！',
   'win.musicbox': '好美的音乐！你弹完了整首歌！',
-  'win.highlow': '好耳朵！每个音都听出来了！',
+  'win.highlow': '真棒！',
   'win.bells': '铃铛大师！全都弹对了！',
   'win.echobeat': '节拍之星！完美回声！',
   'win.steadybeat': '节拍稳如鼓！好厉害！',

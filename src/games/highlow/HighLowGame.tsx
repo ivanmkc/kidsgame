@@ -17,8 +17,8 @@ import { Lang, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
-import { saySequence, sayThen, sfx, stopNarration } from "../../sound";
-import { playSequence, stopSequence } from "../../music";
+import { isMuted, saySequence, sayThen, sfx, stopNarration } from "../../sound";
+import { musicIsRunning, playSequence, primeMusic, stopSequence } from "../../music";
 import { useWinLine } from "../winlines";
 import {
   makeHighLowRound,
@@ -55,6 +55,9 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
   const [round, setRound] = useState<HighLowRound>(() =>
     makeHighLowRound(rngRef.current, difficulty, 0),
   );
+  // Show one worked example. Keep assistance sticky through replays of
+  // the same pair so a previously revealed answer never counts as unaided.
+  const [showContour, setShowContour] = useState(true);
   const [score, setScore] = useState(0);
   const [roundIndex, setRoundIndex] = useState(0);
   const [phase, setPhase] = useState<"listen" | "pick" | "celebrate">("listen");
@@ -114,11 +117,14 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
       80,
       (index) => {
         if (roundEpochRef.current === epoch) {
+          if (!musicIsRunning()) setShowContour(true);
           setListenNote(index);
         }
       },
       () => {
         if (roundEpochRef.current === epoch) {
+          // No Web Audio support can also finish without a note callback.
+          if (!musicIsRunning()) setShowContour(true);
           setInstructionalDirection(null);
           lockedRef.current = false;
           setPhase("pick");
@@ -217,10 +223,14 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
       wrongPickRef.current === picked
     )
       return;
+    // Direct links can start with a suspended audio context. This tap is
+    // a user gesture, unlike the timer that starts the following pair.
+    if (!isMuted()) primeMusic();
     stopNarration();
     if (isCorrect(round, picked)) {
       lockedRef.current = true;
       clearWrongTimer();
+      if (showContour) learning.hint();
       learning.finish();
       sfx.good();
       setSparkKey((k) => k + 1);
@@ -239,6 +249,9 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
           advanceTimerRef.current = null;
           lockedRef.current = false;
           roundEpochRef.current++;
+          setPhase("listen");
+          setListenNote(null);
+          setShowContour(false);
           setRound(makeHighLowRound(rngRef.current, difficulty, nextRoundIndex));
         }, 1000);
       } else {
@@ -253,6 +266,7 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
         }, 1000);
       }
     } else {
+      setShowContour(true);
       learning.miss();
       sfx.wrong();
       lockedRef.current = true;
@@ -297,6 +311,7 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
     stopNarration();
     lockedRef.current = false;
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
+    setShowContour(true);
     setScore(0);
     setRoundIndex(0);
     setWon(false);
@@ -373,6 +388,7 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
     outputRange: [1, 1.04],
   });
 
+  const visiblePitch = showContour || phase === "celebrate";
   const renderMelodyDots = (allFilled: boolean) => (
     <View style={[styles.melodyDotRow, { height: layout.melodyDotRowHeight }]}>
       <View
@@ -381,7 +397,7 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
           styles.melodyDot,
           (allFilled || (listenNote !== null && listenNote >= 0)) &&
             styles.melodyDotFilled,
-          { transform: [{ translateY: melodyDotOffsetY(round, 0) }] },
+          { transform: [{ translateY: visiblePitch ? melodyDotOffsetY(round, 0) : 0 }] },
         ]}
       />
       <View
@@ -390,7 +406,7 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
           styles.melodyDot,
           (allFilled || (listenNote !== null && listenNote >= 1)) &&
             styles.melodyDotFilled,
-          { transform: [{ translateY: melodyDotOffsetY(round, 1) }] },
+          { transform: [{ translateY: visiblePitch ? melodyDotOffsetY(round, 1) : 0 }] },
         ]}
       />
     </View>
@@ -452,28 +468,48 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
             style={{ alignItems: "center", gap: layout.gap, width: "100%" }}
           >
             {renderMelodyDots(true)}
-            <Pressable
-              onPress={replay}
-              testID="highlow-replay"
-              accessibilityRole="button"
-              accessibilityLabel={t(lang, "music.replay")}
-              style={({ pressed }) => [
-                styles.replayBtn,
-                {
-                  width: layout.replaySize,
-                  height: layout.replaySize,
-                  borderRadius: layout.replaySize / 2,
-                },
-                shadows.soft,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text
-                style={[styles.replayText, { fontSize: layout.replayFontSize }]}
+            <View style={styles.controls}>
+              <Pressable
+                onPress={replay}
+                testID="highlow-replay"
+                accessibilityRole="button"
+                accessibilityLabel={t(lang, "music.replay")}
+                style={({ pressed }) => [
+                  styles.replayBtn,
+                  {
+                    width: layout.replaySize,
+                    height: layout.replaySize,
+                    borderRadius: layout.replaySize / 2,
+                  },
+                  shadows.soft,
+                  pressed && styles.pressed,
+                ]}
               >
-                🔊
-              </Text>
-            </Pressable>
+                <Text
+                  style={[styles.replayText, { fontSize: layout.replayFontSize }]}
+                >
+                  🔊
+                </Text>
+              </Pressable>
+              <View style={{ width: layout.replaySize }}>
+                {!visiblePitch && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t(lang, "music.showPitch")}
+                    testID="highlow-hint"
+                    onPress={() => setShowContour(true)}
+                    style={({ pressed }) => [
+                      styles.replayBtn,
+                      { width: layout.replaySize, height: layout.replaySize, borderRadius: layout.replaySize / 2 },
+                      shadows.soft,
+                      pressed && styles.pressed,
+                    ]}
+                  >
+                    <Text style={{ fontSize: layout.replayFontSize }}>👀</Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
             <View
               testID="highlow-pick-row"
               style={[styles.pickRow, { gap: layout.gap, width: "100%" }]}
@@ -631,6 +667,7 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
   melodyDotFilled: { backgroundColor: colors.gold },
+  controls: { flexDirection: "row", gap: 16 },
   pickRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   pickBtn: {
     borderRadius: 28,

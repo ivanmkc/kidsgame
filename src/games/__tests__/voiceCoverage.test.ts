@@ -16,7 +16,7 @@ function checkClip(lang: Lang, text: string) {
 }
 
 for (const { id } of LANGS) {
-  it(`ships category, recall and bell prompts for ${id}`, () => {
+  it(`ships category, recall, bell and pitch completion prompts for ${id}`, () => {
     for (const { tap, not } of Object.values(CATEGORY_TEXT)) {
       checkClip(id, t(id, tap));
       checkClip(id, t(id, not));
@@ -24,6 +24,7 @@ for (const { id } of LANGS) {
     checkClip(id, rulesIntroLine(id));
     for (let n = 1; n <= 10; n++) checkClip(id, rulesRecallLine(n, id));
     checkClip(id, t(id, "shell.bells.sub"));
+    checkClip(id, t(id, "win.highlow"));
   });
 }
 

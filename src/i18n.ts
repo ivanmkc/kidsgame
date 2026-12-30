@@ -174,6 +174,7 @@ export type UIKey =
   | 'music.same'
   | 'music.different'
   | 'music.replay'
+  | 'music.showPitch'
   // ── WinOverlay: labels + per-game messages ─────────────────────
   | 'overlay.next'
   | 'overlay.nextRound'
@@ -576,6 +577,7 @@ export const EN: Table = {
   'music.slow': 'Slow',
   'music.same': 'Same',
   'music.different': 'Different',
+  'music.showPitch': 'Show which way the notes went',
   'music.replay': 'Replay',
 
   'overlay.next': 'Next Level ▶️',
@@ -613,7 +615,7 @@ export const EN: Table = {
   'win.sums': 'Sum superstar! You added them all!',
   'win.bingo': 'BINGO! You got a line!',
   'win.musicbox': 'Beautiful music! You played the whole song!',
-  'win.highlow': 'Great ears! You heard every note!',
+  'win.highlow': 'Great job!',
   'win.bells': 'Bell master! You played them all back!',
   'win.echobeat': 'Rhythm star! Perfect echo!',
   'win.steadybeat': 'Steady as a drum! Great beat!',

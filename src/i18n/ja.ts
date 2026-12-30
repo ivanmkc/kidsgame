@@ -254,6 +254,7 @@ export const JA: Table = {
   'music.slow': 'おそい',
   'music.same': 'おなじ',
   'music.different': 'ちがう',
+  'music.showPitch': 'おとの たかさを みる',
   'music.replay': 'もういちどきく',
 
   'overlay.next': 'つぎのレベル ▶️',
@@ -291,7 +292,7 @@ export const JA: Table = {
   'win.sums': 'たしざん スーパースター！ ぜんぶ せいかい！',
   'win.bingo': 'ビンゴ！ いちれつ そろったね！',
   'win.musicbox': 'すてきな おんがく！ さいごまで ひけたね！',
-  'win.highlow': 'みみがいいね！ ぜんぶ ききとれた！',
+  'win.highlow': 'すごい！',
   'win.bells': 'ベルマスター！ ぜんぶ ひけたね！',
   'win.echobeat': 'リズムスター！ かんぺきな エコー！',
   'win.steadybeat': 'ビートばっちり！ すごいリズム！',

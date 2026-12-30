@@ -25,6 +25,12 @@ function getCtx(): AudioContext | null {
   return ctx;
 }
 
+/** A running context is necessary for an independent listening turn.
+ * Device volume is unknown, so the child can always request visual help. */
+export function musicIsRunning(): boolean {
+  return !isMuted() && ctx?.state === 'running';
+}
+
 /** Create/resume the AudioContext inside a user gesture (iOS suspends it). */
 export function primeMusic(): void {
   const c = getCtx();

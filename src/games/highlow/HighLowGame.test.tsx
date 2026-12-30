@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { Learning, useLearning } from "../../curriculum/learning";
+import { fresh, session } from "../../curriculum/mastery";
 import React, { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -1798,5 +1800,58 @@ describe("HighLowGame accessibility", () => {
 
       vi.useRealTimers();
     });
+  });
+});
+
+describe("guided and independent pitch turns", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it.each([true, false])("tracks help separately when playback is running: %s", running => {
+    vi.useFakeTimers();
+    vi.spyOn(music, "musicIsRunning").mockReturnValue(running);
+    vi.spyOn(highLowLogic, "makeHighLowRound").mockImplementation(() => ({ noteA: 72, noteB: 60 }));
+    vi.spyOn(music, "playSequence").mockImplementation((_, __, note, done) => {
+      note?.(0);
+      note?.(1);
+      done?.();
+      return () => {};
+    });
+    const progress = fresh();
+    const practice = session(progress, "all", () => {});
+    function TestGame() {
+      const defaults = useLearning();
+      return (
+        <Learning.Provider value={{...defaults, ...practice}}>
+          <HighLowGame onHome={() => {}} difficulty="easy" lang="en" />
+        </Learning.Provider>
+      );
+    }
+    render(<TestGame />);
+    const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+    const dot = () => screen.getByTestId("melody-dot-0").style.transform;
+    const answer = () => fireEvent.click(screen.getByTestId("highlow-low"));
+    wait(400);
+    expect(dot()).toBe("translateY(-20px)");
+    answer();
+    expect(progress.completed).toBe(1);
+    expect(progress.independent).toBe(0);
+    wait(1000);
+    expect(dot()).toBe("translateY(0px)");
+    wait(400);
+    expect(dot()).toBe(running ? "translateY(0px)" : "translateY(-20px)");
+    answer();
+    expect(progress.independent).toBe(running ? 1 : 0);
+    wait(1000);
+    wait(400);
+    if (running) fireEvent.click(screen.getByTestId("highlow-hint"));
+    fireEvent.click(screen.getByTestId("highlow-replay"));
+    expect(dot()).toBe("translateY(-20px)");
+    answer();
+    expect(progress.completed).toBe(3);
+    expect(progress.independent).toBe(running ? 1 : 0);
   });
 });
