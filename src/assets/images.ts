@@ -4,6 +4,18 @@
 export * from './images/icons';
 export * from './images/rhyme';
 
+export const GUIDE_PORTRAITS: number[] = [
+  require('../../assets/game/guides/0.png'),
+  require('../../assets/game/guides/1.png'),
+  require('../../assets/game/guides/2.png'),
+  require('../../assets/game/guides/3.png'),
+  require('../../assets/game/guides/4.png'),
+  require('../../assets/game/guides/5.png'),
+  require('../../assets/game/guides/6.png'),
+  require('../../assets/game/guides/7.png'),
+  require('../../assets/game/guides/8.png'),
+];
+
 export const SCENE_IMAGES: Record<string, number> = {
   'diff/aquarium_base.png': require('../../assets/game/diff/aquarium_base.png'),
   'diff/aquarium_d_0_sea_turtle.png': require('../../assets/game/diff/aquarium_d_0_sea_turtle.png'),

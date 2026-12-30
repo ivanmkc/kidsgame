@@ -212,7 +212,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
         setWrongIdx((w) => (w === i ? null : w));
         errorTimerRef.current = null;
       }, 450);
-      say(round.promptLine); // re-speak so a stuck kid gets another try
+      say(round.promptLine); // Repeat once per distinct choice.
     }
   };
 
@@ -419,6 +419,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                   key={`${round.targetKey}-${i}-${t.key}`}
                   onPress={() => onTile(i)}
                   testID={`letters-tile-${i}`}
+                  accessibilityState={{selected:correctIdx===i, disabled:wrongIdx===i}} disabled={wrongIdx===i}
                   accessibilityLabel={t.label}
                   accessibilityRole="button"
                   style={({ pressed }) => [

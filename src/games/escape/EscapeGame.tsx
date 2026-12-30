@@ -31,7 +31,7 @@ import {
 } from "../../difficulty";
 import { Lang, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
-import { say, sayThen, sfx } from "../../sound";
+import { isMuted, say, sayThen, sfx } from "../../sound";
 import { EscapeHotspot, EscapeRoom, manifest } from "../../manifest";
 import { colors, fonts, shadows } from "../../theme";
 import {
@@ -389,12 +389,25 @@ export function EscapeGame({
   return (
     <GameShell
       title={room.nameT?.[lang] ?? room.name}
-      subtitle={t(lang, "shell.escape.subPlay")}
+      subtitle={isMuted()?roomText(room, "intro", lang):t(lang, "shell.escape.subPlay")}
       onBack={onBackToPicker}
       backKind="picker"
       lang={lang}
       right={
         <View style={styles.headerRight}>
+          <Pressable
+            testID="escape-hint" accessibilityRole="button"
+            accessibilityLabel={{en:"Show a clue",ja:"ヒント",cmn:"提示",yue:"提示"}[lang]}
+            style={{minHeight:44,minWidth:44,alignItems:"center",justifyContent:"center"}}
+            onPress={()=>{
+              const hint=nextHint(room,state);
+              if (!hint || state.done) return;
+              learning.hint();
+              if(hint.selectItem) setState(s=>selectItem(s,hint.selectItem!));
+              setHintSpot(hint.hotspotId);
+            }}>
+            <Text style={{fontSize:23}}>💡</Text>
+          </Pressable>
           <Pressable
             testID="escape-replay"
             accessibilityRole="button"

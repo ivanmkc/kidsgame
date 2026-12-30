@@ -1,14 +1,17 @@
 // Scenario probes for the exported web game. No answer key or hidden game state.
 const { chromium } = require("playwright-core"),
   fs = require("node:fs"),
-  { spawn } = require("node:child_process"),
+  { spawn, execFileSync } = require("node:child_process"),
   { once } = require("node:events");
 const [out, profile, ...only] = process.argv.slice(2);
 const base = process.env.KGB_BASE || "http://127.0.0.1:8795/kidsgame/";
-const quiet = ["reader", "pictures"].includes(profile);
-const early = profile === "emerging",
+const quiet = ["reader", "pictures", "beginner"].includes(profile);
+const early = profile === "emerging" || profile === "beginner",
   coarse = profile === "listener" || profile === "pictures";
-if (!out || !["reader", "pictures", "emerging", "listener"].includes(profile))
+if (
+  !out ||
+  !["reader", "pictures", "emerging", "listener", "beginner"].includes(profile)
+)
   throw Error("Use directory and profile");
 if (process.env.GOAL && !only.length)
   throw Error("Provide the game names for a goal run (see docs/personas.md)");
@@ -181,9 +184,9 @@ fs.mkdirSync(dir, { recursive: true });
           await p.touchscreen.tap(x, y);
       };
       try {
-        if (!(await id("menu-spotit").count()))
+        if (!process.env.DIRECT && !(await id("menu-spotit").count()))
           await p.goto(base + "#/menu", { waitUntil: "commit" });
-        await id("menu-spotit").waitFor();
+        if (!process.env.DIRECT) await id("menu-spotit").waitFor();
         if (process.env.PULSE_SINK) {
           const fd = fs.openSync(f + ".raw", "w");
           rec = spawn(
@@ -201,8 +204,8 @@ fs.mkdirSync(dir, { recursive: true });
           fs.closeSync(fd);
         }
         started = Date.now();
-        if (g === "carmode")
-          await p.goto(base + "#/carmode", { waitUntil: "commit" });
+        if (g === "carmode" || process.env.DIRECT)
+          await p.goto(base + "#/" + g, { waitUntil: "commit" });
         else await id("menu-" + g).tap();
         await id("back-button").waitFor();
         await wait(220);
@@ -223,12 +226,33 @@ fs.mkdirSync(dir, { recursive: true });
           cards = cards.and(
             p.locator(':not([data-testid="sticker-tray-scroll"])'),
           );
+        if (g === "bells") cards = p.getByTestId(/^bell-\d+$/);
         if (g === "listenchoose") cards = p.getByTestId(/^choice-\d+$/);
         await cards.first().waitFor();
         await wait(quiet ? 420 : 1500);
         await snap("first");
         const n = await cards.count();
         if (process.env.GOAL) {
+          if (
+            await require("./journeys.cjs")({
+              started,
+              p,
+              g,
+              d,
+              id,
+              prefix,
+              cards,
+              tap,
+              snap,
+              wait,
+              quiet,
+              early,
+              coarse,
+            })
+          ) {
+            if (d.events.some((e) => !e.hit)) throw Error("Missed target");
+            continue;
+          }
           const pixels = async (els) => {
             for (let retry = 0; retry < 25; retry++) {
               if (
@@ -275,24 +299,51 @@ fs.mkdirSync(dir, { recursive: true });
             if (g === "highlow") {
               await cards.first().or(id("win-overlay")).first().waitFor();
               if (await id("win-overlay").count()) break;
+              if (profile === "listener" && process.env.PITCH_AUDIO) {
+                for (let tries = 0; tries < 3; tries++) {
+                  const offset = fs.statSync(f + ".raw").size;
+                  await tap(id("highlow-replay"), "listen to both tones");
+                  await wait(3400);
+                  await cards.first().waitFor();
+                  proof.hz = JSON.parse(
+                    execFileSync(
+                      "python",
+                      ["e2e/pitch.py", f + ".raw", String(offset)],
+                      {
+                        encoding: "utf8",
+                        env: { ...process.env, OPENBLAS_NUM_THREADS: "1" },
+                      },
+                    ),
+                  );
+                  if (proof.hz.length === 2) break;
+                }
+                if (proof.hz.length !== 2)
+                  throw Error("indistinct recorded tones");
+              } else if (await id("highlow-hint").isVisible()) {
+                await tap(id("highlow-hint"), "show pitch");
+                d.assistance = "Requested pitch contours";
+              }
               await wait(200);
             }
             const tiles = await cards.count();
             if (g === "highlow") {
-              // Use visible heights and arrows only. Never read the round key.
-              const first = await id("melody-dot-0").boundingBox();
-              const second = await id("melody-dot-1").boundingBox();
-              proof.y = [first.y, second.y];
-              if (Math.abs(first.y - second.y) >= 2) {
-                const arrow = first.y > second.y ? "↗" : "↘";
+              if (proof.hz) {
+                const arrow = proof.hz[0] < proof.hz[1] ? "↗" : "↘";
                 choice = (await cards.allInnerTexts()).findIndex((text) =>
                   text.includes(arrow),
                 );
+              } else {
+                const first = await id("melody-dot-0").boundingBox();
+                const second = await id("melody-dot-1").boundingBox();
+                proof.y = [first.y, second.y];
+                if (Math.abs(first.y - second.y) >= 2) {
+                  const arrow = first.y > second.y ? "↗" : "↘";
+                  choice = (await cards.allInnerTexts()).findIndex((text) =>
+                    text.includes(arrow),
+                  );
+                }
               }
-            } else if (
-              profile === "pictures" &&
-              (g === "listenchoose" || g === "bingo")
-            ) {
+            } else if (quiet && (g === "listenchoose" || g === "bingo")) {
               const sample = await pixels(
                 id(g === "bingo" ? "bingo-prompt" : "listenchoose-model"),
               );
@@ -300,7 +351,7 @@ fs.mkdirSync(dir, { recursive: true });
                 (v) => v.join() === sample[0].join(),
               );
             } else if (
-              profile === "reader" &&
+              quiet &&
               (g === "phonicsdoors" || g === "missingletter")
             ) {
               proof.prompt = (await id("reading-model").innerText()).trim();
@@ -315,7 +366,7 @@ fs.mkdirSync(dir, { recursive: true });
                 proof.options = proof.options.map((c) => word.replace("_", c));
               }
               choice = proof.options.indexOf(proof.prompt);
-            } else if (profile === "reader" && g === "numbers") {
+            } else if (quiet && g === "numbers") {
               proof.prompt = (
                 await prefix("numbers-prompt-").first().innerText()
               ).match(/\d+/)?.[0];
@@ -323,7 +374,7 @@ fs.mkdirSync(dir, { recursive: true });
                 t.trim(),
               );
               choice = proof.options.indexOf(proof.prompt);
-            } else if (profile === "pictures" && g === "compare") {
+            } else if (quiet && g === "compare") {
               // Read only dots and an arrow. Never inspect the answer metadata.
               const prompt = (
                 await prefix("compare-prompt-").first().innerText()
@@ -339,7 +390,7 @@ fs.mkdirSync(dir, { recursive: true });
                   proof.counts[0] > proof.counts[1] === b.length > a.length
                     ? 0
                     : 1;
-            } else if (g === "shadow" && profile === "pictures") {
+            } else if (g === "shadow") {
               const [reference] = await pixels(prefix("shadow-answer-"));
               // Compare each dark outline with occupied pixels in the colour choices.
               const shape = (a) =>
@@ -511,6 +562,7 @@ fs.mkdirSync(dir, { recursive: true });
           await wait(450);
         }
       } catch (e) {
+        await snap("stopped").catch(() => {});
         d.errors.push(e.message.slice(0, 220));
         process.exitCode = 1;
       } finally {

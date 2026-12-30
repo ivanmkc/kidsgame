@@ -642,7 +642,7 @@ describe("sfx pool and playback", () => {
 
     expect(playCalls.length).toBe(1);
     expect(playCalls[0].src).toContain("sfx/boing.mp3");
-    expect(playCalls[0].volume).toBe(0.35);
+    expect(playCalls[0].volume).toBeCloseTo(0.35 * 0.85);
     expect(primedElements.has(playCalls[0].audio)).toBe(true);
 
     for (const a of audioInstances) {
@@ -695,13 +695,13 @@ describe("sfx pool and playback", () => {
     const variants: Array<[() => void, string, number]> = [
       [() => sound.sfx.tap(), "sfx/tap.mp3", 0.35],
       [() => sound.sfx.good(), "sfx/good.mp3", 0.5],
-      [() => sound.sfx.wrong(), "sfx/wrong.mp3", 0.4],
+      [() => sound.sfx.wrong(), "sfx/wrong.mp3", 0.28],
       [() => sound.sfx.wrong(0.2), "sfx/wrong.mp3", 0.2],
       [() => sound.sfx.flip(), "sfx/flip.mp3", 0.35],
       [() => sound.sfx.win(), "sfx/win.mp3", 0.6],
       [() => sound.sfx.boing(), "sfx/boing.mp3", 0.6],
       [() => sound.sfx.boing(0.35), "sfx/boing.mp3", 0.35],
-      [() => sound.sfx.thunder(), "sfx/thunder.mp3", 0.75],
+      [() => sound.sfx.thunder(), "sfx/thunder.mp3", 0.45],
     ];
 
     for (const [fn, expectedSrc, expectedVol] of variants) {
@@ -709,7 +709,7 @@ describe("sfx pool and playback", () => {
       fn();
       expect(playCalls.length).toBe(1);
       expect(playCalls[0].src).toContain(expectedSrc);
-      expect(playCalls[0].volume).toBeCloseTo(expectedVol, 2);
+      expect(playCalls[0].volume).toBeCloseTo(expectedVol * 0.85, 2);
     }
   });
 

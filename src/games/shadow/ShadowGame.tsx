@@ -44,6 +44,7 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
     makeShadowRound(rngRef.current, manifest.spotit.icons, warmup),
   );
   const [score, setScore] = useState(0);
+  const [trace, setTrace] = useState<typeof round | null>(null);
   const [wrong, setWrong] = useState<string | null>(null);
   const roundTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const wrongTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -104,6 +105,8 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
     } else {
       learning.miss();
       sfx.wrong();
+      setTrace(round);
+      learning.hint();
       setWrong(icon);
       if (wrongTimeoutRef.current) clearTimeout(wrongTimeoutRef.current);
       wrongTimeoutRef.current = setTimeout(() => setWrong((w) => (w === icon ? null : w)), 450);
@@ -181,8 +184,8 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
               width: shadowSize,
               height: shadowSize,
               transform: [
-                { rotate: `${round.rotation}deg` },
-                { scaleX: round.mirrored ? -1 : 1 },
+                { rotate: `${trace===round ? 0 : round.rotation}deg` },
+                { scaleX: trace!==round && round.mirrored ? -1 : 1 },
               ],
             }}
             resizeMode="contain"
@@ -206,7 +209,7 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
               ]}
             >
               <Image
-                source={SPOTIT_ICONS[icon]}
+                source={trace===round ? SPOTIT_SHADOWS[icon] ?? SPOTIT_ICONS[icon] : SPOTIT_ICONS[icon]}
                 style={{ width: "82%", height: "82%" }}
                 resizeMode="contain"
               />

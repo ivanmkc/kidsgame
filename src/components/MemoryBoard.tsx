@@ -9,6 +9,7 @@ import {
   ViewStyle,
   useWindowDimensions,
 } from "react-native";
+import { prefersReducedMotion } from "../motion";
 import { colors, shadows } from "../theme";
 import { SparkleBurst } from "./Sparkles";
 
@@ -42,6 +43,7 @@ export function FlipCard({
 }: FlipCardProps) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (prefersReducedMotion()) { t.setValue(up ? 1 : 0); return; }
     Animated.spring(t, {
       toValue: up ? 1 : 0,
       useNativeDriver: true,
@@ -64,6 +66,7 @@ export function FlipCard({
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
+      accessibilityState={{ disabled:up || matched, selected:up }}
       disabled={up || matched}
       style={{ width: size, height: size * 1.15 }}
     >
@@ -101,6 +104,7 @@ export function FlipCard({
         ]}
       >
         {renderCardFace(size)}
+        {matched && <Text style={{position:"absolute",top:1,left:4,color:"#146547",fontSize:18}}>✓</Text>}
         {matched ? (
           <SparkleBurst trigger={sparkleTrigger ?? 1} count={5} size={13} />
         ) : null}

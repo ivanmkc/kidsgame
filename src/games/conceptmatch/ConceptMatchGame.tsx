@@ -49,6 +49,7 @@ export function ConceptMatchGame({
 
   useLangEpoch(lang);
 
+  const [symbols, setSymbols] = useState(false);
   const [captions, setCaptions] = useState(isMuted);
   const [roundKey, setRoundKey] = useState(0);
   const [board, setBoard] = useState<ConceptMatchCard[]>(() =>
@@ -67,7 +68,7 @@ export function ConceptMatchGame({
       board,
       isMatch,
       onRecall: correct => {
-        if ((captions || isMuted()) && hasCaptionableCards(board)) learning.hint();
+        if (symbols || ((captions || isMuted()) && hasCaptionableCards(board))) learning.hint();
         learning.finish("", correct);
       },
       onMatch: () => {
@@ -166,6 +167,7 @@ export function ConceptMatchGame({
   );
 
   const audible = board.find(c => c.display.type === "audio" && faceUp.includes(c.key));
+  const pairIds = [...new Set(board.map(c => c.conceptId))];
   const totalPairs = Math.floor(board.length / 2);
 
   return (
@@ -176,6 +178,12 @@ export function ConceptMatchGame({
       lang={lang}
       right={
         <View style={styles.headerRight}>
+          <Pressable accessibilityRole="switch" accessibilityState={{checked:symbols}}
+            accessibilityLabel={{en:"Show partner symbols",ja:"ペアのしるし",cmn:"配对标记",yue:"配對標記"}[lang]}
+            testID="pair-symbols" style={[styles.captionsToggle,{minHeight:44,justifyContent:"center",backgroundColor:symbols?"#bbefd9":"white"}]}
+            onPress={()=>{learning.hint();setSymbols(v=>!v)}}>
+            <Text style={{fontSize:18}}>◆◆ {symbols?"✓":"+"}</Text>
+          </Pressable>
           {audible && !won && !isMuted() && (
             <Pressable testID="concept-replay" accessibilityRole="button"
               accessibilityLabel={t(lang, "spell.hearAgain")}
@@ -227,7 +235,13 @@ export function ConceptMatchGame({
                   }
                   testID={`concept-card-${card.key}`}
                   sparkleTrigger={card.conceptId}
-                  renderCardFace={() => renderCardFace(card, cardW, captions, roundKey)}
+                  renderCardFace={() => <>
+                    {renderCardFace(card, cardW, captions, roundKey)}
+                    {symbols && isUp && <Text testID="pair-symbol" style={{position:"absolute",right:2,bottom:2,
+                      fontSize:Math.max(15,cardW*0.19),color:"#183647",backgroundColor:"#fff3bd",borderRadius:8,paddingHorizontal:4}}>
+                      {Array.from("◆♥▲●★☀♣♫⚓☂✿✈☾♟⚑☃")[pairIds.indexOf(card.conceptId)]}
+                    </Text>}
+                  </>}
                 />
               );
             })

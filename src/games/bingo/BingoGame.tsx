@@ -57,6 +57,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
   const [marked, setMarked] = useState<boolean[]>(() =>
     Array(boardRef.current.cells.length).fill(false),
   );
+  const [reviewCall,setReviewCall] = useState<number | null>(null);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
   const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [celebrate, setCelebrate] = useState(0);
@@ -82,6 +83,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
       s.mode,
       lang,
     );
+    setReviewCall(null);
     setCallIdx(0);
     setMarked(Array(boardRef.current.cells.length).fill(false));
     setWinLine(null);
@@ -120,7 +122,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
     if (marked[cellIdx]) return;
     if (cellIdx === call.answerIdx) {
       lockedRef.current = true;
-      if (quiet) learning.hint();
+      if (quiet || reviewCall===callIdx) learning.hint();
       learning.finish();
       sfx.good();
       const next = [...marked];
@@ -146,6 +148,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
     } else {
       learning.miss();
       sfx.wrong();
+      setReviewCall(callIdx);
       setWrongIdx(cellIdx);
       if (wrongTimer.current) clearTimeout(wrongTimer.current);
       wrongTimer.current = setTimeout(
@@ -157,6 +160,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
   };
 
   const reset = () => {
+    setReviewCall(null);
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
     const s = settingsForBingo(difficulty, lang);
     boardRef.current = makeBoard(
@@ -227,7 +231,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
             >
               {displayPrompt}
             </Text>
-            {quiet && targetCell ? (
+            {(quiet || reviewCall===callIdx) && targetCell ? (
               <Image testID="bingo-model" source={SPOTIT_ICONS[targetCell.icon]}
                 accessibilityLabel={targetCell.label} resizeMode="contain"
                 style={{ width: shortH ? 40 : 56, height: shortH ? 40 : 56 }} />
@@ -340,7 +344,7 @@ function BingoTile({
         testID={testID}
         accessibilityLabel={label}
         accessibilityRole="button"
-        disabled={marked}
+        disabled={marked} accessibilityState={{selected:marked,disabled:marked}}
         style={({ pressed }) => [
           styles.tile,
           shadows.soft,

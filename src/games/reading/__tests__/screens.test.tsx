@@ -70,6 +70,7 @@ it('only unmutes on a gesture and clears retry speech on exit', () => {
   expect(screen.queryByTestId('reading-model')).toBeNull();
   expect(screen.getByTestId('reading-word').textContent).toBe('_');
   fireEvent.click(screen.getByTestId(`letter-${(round.answerIndex + 1) % 3}`));
+  expect(screen.getByTestId('reading-model').textContent).toBe(round.target);
   view.unmount();
   expect(sound.stopNarration).toHaveBeenCalled();
   vi.mocked(sound.saySequence).mockClear();

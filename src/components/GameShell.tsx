@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Guide } from './Example';
 import { FeedbackChip } from './Feedback';
 import { sfx } from '../sound';
 import { Lang, LANGS } from '../lang';
@@ -10,7 +11,7 @@ import { colors, fonts, shadows } from '../theme';
 // App wraps the game-routing layer in a provider; GameShell consumes.
 // Context (not prop-drilling) so 19 games don't have to relay a callback
 // they never touch — mirrors how the home menu's own chip cycles.
-export const LangContext = createContext<{ lang: Lang; onCycle: () => void } | null>(null);
+export const LangContext = createContext<{ lang: Lang; onCycle: () => void; game?: string } | null>(null);
 
 interface Props {
   title: string;
@@ -39,7 +40,10 @@ export function GameShell({ title, subtitle, onBack, right, children, backKind =
           {backKind === 'picker' ? <Text style={styles.backLabel}>{t(lang, 'shell.levels')}</Text> : null}
         </Pressable>
         <View style={styles.titles}>
+          <View style={{flexDirection:'row', alignItems:'center',gap:6}}>
+          {langCtx?.game && <Guide game={langCtx.game} size={32}/>}
           <Text style={styles.title} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</Text>
+          </View>
           {subtitle ? <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text> : null}
         </View>
         <View style={styles.right}>
@@ -114,7 +118,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6, transform: [{ scale: 0.94 }] },
   backText: { fontSize: 26 },
   titles: { flex: 1, minWidth: 220 },
-  title: { fontSize: 24, fontFamily: fonts.display, color: colors.ink, flexShrink: 1 },
+  title: { fontSize: 22, fontFamily: fonts.display, color: colors.ink, flexShrink: 1 },
   subtitle: { fontSize: 14, fontFamily: fonts.bodyReg, color: colors.inkSoft, marginTop: -2 },
   right: { flexShrink: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginLeft: 'auto', maxWidth: '100%' },
   chip: {

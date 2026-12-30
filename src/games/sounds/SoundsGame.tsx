@@ -19,7 +19,7 @@ import { t } from "../../i18n";
 import { manifest } from "../../manifest";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
-import { sayThen, saySequence, sfx, stopNarration } from "../../sound";
+import { isMuted, sayThen, saySequence, sfx, stopNarration } from "../../sound";
 import { WORDS, wordFor } from "../../curriculum/content";
 import {
   SoundsRound,
@@ -52,6 +52,8 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
   const [round, setRound] = useState<SoundsRound>(() =>
     makeSoundsRound(rngRef.current, manifest.spotit.icons, lang, tileCount, undefined, learning.due()),
   );
+  // Keep the comparison visible until this particular board changes.
+  const [review, setReview] = useState<typeof round | null>(null);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
   const [correctIdx, setCorrectIdx] = useState<number | null>(null);
   const [timerKey, setTimerKey] = useState(0);
@@ -136,6 +138,8 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
       });
     } else {
       learning.miss();
+      setReview(round);
+      learning.hint();
       sfx.wrong();
       setWrongIdx(i);
       if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
@@ -143,12 +147,13 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
         wrongTimerRef.current = null;
         setWrongIdx((w) => (w === i ? null : w));
       }, 450);
-      saySequence(prompts.promptLines);
+      saySequence([wordFor(WORDS[round.tiles[i].wordIdx], lang).text, ...prompts.promptLines]);
     }
   };
 
   const onReplay = () => {
     if (won || lockedRef.current) return;
+    if (isMuted()) { learning.hint(); setReview(round); return; }
     saySequence(prompts.promptLines);
   };
 
@@ -210,7 +215,7 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
             onPress={onReplay}
             testID="speaker-button"
             accessibilityRole="button"
-            accessibilityLabel={t(lang, "spell.hearAgain")}
+            accessibilityLabel={isMuted()?prompts.displayPrompt:t(lang, "spell.hearAgain")}
             disabled={won}
             style={({ pressed }) => [
               styles.speakerButton,
@@ -218,13 +223,13 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.speakerIcon}>🔊</Text>
+            <Text style={styles.speakerIcon}>{isMuted()?"👀":"🔊"}</Text>
           </Pressable>
           <Pressable
             onPress={onReplay}
             testID={`sounds-prompt-${round.targetIdx}`}
             accessibilityRole="button"
-            accessibilityLabel={t(lang, "spell.hearAgain")}
+            accessibilityLabel={isMuted()?prompts.displayPrompt:t(lang, "spell.hearAgain")}
             disabled={won}
             style={({ pressed }) => [
               styles.prompt,
@@ -260,7 +265,11 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
                 style={{ width: "80%", height: "80%" }}
                 resizeMode="contain"
               />
-              {correctIdx === i ? <SparkleBurst trigger={correctIdx} /> : null}
+              {review === round && <View pointerEvents="none" style={{position:"absolute",bottom:2,maxWidth:"98%",borderRadius:8,paddingHorizontal:5,backgroundColor:"#fff4d0",flexDirection:"row",alignItems:"center"}}>
+                  <Text testID="review-link" style={{fontSize:17,color:"#154638"}}>{t.isAnswer ? "★" : "○"}</Text>
+                  <Text numberOfLines={1} style={{flexShrink:1,fontFamily:fonts.body,fontSize:15,color:colors.ink}}>{wordFor(WORDS[t.wordIdx], lang).text}</Text>
+                </View>}
+                {correctIdx === i ? <SparkleBurst trigger={correctIdx} /> : null}
             </Pressable>
           ))}
         </View>

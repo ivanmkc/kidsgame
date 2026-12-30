@@ -1,3 +1,4 @@
+import { isMuted } from "../../sound";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -79,6 +80,7 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
     historyRef.current = [r.target.rhymeKey];
     return r;
   });
+  const [review,setReview] = useState<RhymeRound|null>(null);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
   const [correctIdx, setCorrectIdx] = useState<number | null>(null);
   const [timerKey, setTimerKey] = useState(0);
@@ -153,6 +155,8 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
     } else {
       if (wrongIdx !== null) return;
       learning.miss();
+      setReview(round);
+      learning.hint();
       sfx.wrong();
       setWrongIdx(i);
       if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
@@ -242,10 +246,11 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
                   disabled={won}
                   onPress={() => {
                     if (won || lockedRef.current) return;
+                    if(isMuted()){ learning.hint();setReview(round);return; }
                     saySequence(round.promptLines);
                   }}
                   accessibilityRole="button"
-                  accessibilityLabel={t(lang, "spell.hearAgain")}
+                  accessibilityLabel={isMuted()?round.displayPrompt:t(lang, "spell.hearAgain")}
                   style={({ pressed }) => [
                     styles.prompt,
                     shadows.soft,
@@ -272,7 +277,7 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
                     <Text style={styles.caption}>{round.caption}</Text>
                   ) : null}
                   <Text style={styles.speakerHint}>
-                    {t(lang, "spell.hearAgain")}
+                    {isMuted()?"👀":t(lang, "spell.hearAgain")}
                   </Text>
                 </Pressable>
                 <View
@@ -302,6 +307,10 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
                         style={{ width: "80%", height: "80%" }}
                         resizeMode="contain"
                       />
+                      {review===round && <View style={{position:"absolute",bottom:1,flexDirection:"row",backgroundColor:"#fff4d0",paddingHorizontal:6,borderRadius:8}}>
+                        <Text testID="review-link" style={{fontSize:17,color:"#154638"}}>{t.isAnswer?"★":"○"}</Text>
+                        <Text style={{fontFamily:fonts.body,color:colors.ink}}>{t.word}</Text>
+                      </View>}
                     </Pressable>
                   ))}
                 </View>

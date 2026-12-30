@@ -15,6 +15,7 @@ export function useReadingSession(count: LetterCount, mode: ReadingMode) {
   const { id, target, prompt } = round;
   // Guard audio, learning and RNG before React commits a transition.
   const lock = useRef(false);
+  const [retryFor, setRetryFor] = useState<number | null>(null);
   const assisted = useRef(isMuted());
   const currentId = useRef(id);
 
@@ -43,6 +44,7 @@ export function useReadingSession(count: LetterCount, mode: ReadingMode) {
       learning.exercise(`reading-${mode}-${count}`, assisted.current);
     } else {
       assisted.current = true;
+      setRetryFor(id);
       sfx.wrong();
     }
     dispatch({ type: 'choose', index, roundId: id });
@@ -67,5 +69,5 @@ export function useReadingSession(count: LetterCount, mode: ReadingMode) {
     assisted.current = isMuted();
     dispatch({ type: 'restart', round: makeReadingRound(rng, count, ++currentId.current, target) });
   }
-  return { state, choose, replay, rewardDone, restart };
+  return { state, choose, replay, rewardDone, restart, showModel: retryFor === id };
 }

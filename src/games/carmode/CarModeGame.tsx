@@ -1,4 +1,5 @@
 import { useLearning } from "../../curriculum/learning";
+import { Example } from "../../components/Example";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import {
   Animated,
@@ -453,9 +454,10 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
             style={styles.tapArea}
             accessibilityRole="button"
             testID="carmode-tap"
+            accessibilityLabel={!hasStarted?t(lang,"carmode.tap"):state.phase==="gap"?t(lang,"music.yourTurn"):state.phase==="prompt"?t(lang,"music.listen"):t(lang,"carmode.tap")}
           >
             {hasStarted && round && isMuted() && (
-              <Text testID="carmode-caption" style={styles.caption}>
+              <Text testID="carmode-caption" accessibilityLiveRegion="polite" style={styles.caption}>
                 {(isReveal ? round.reveal : round.prompt).join(" ")}
               </Text>
             )}
@@ -511,6 +513,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
           </Pressable>
         )}
 
+        {!hasStarted && <Example game="carmode" lang={lang} start={onTap}/>}
         {done && (
           <View style={styles.doneWrap}>
             <Text style={styles.doneText}>{t(lang, "carmode.done")}</Text>

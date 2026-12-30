@@ -1,3 +1,4 @@
+import { isMuted } from "../../sound";
 import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -471,7 +472,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                 <Text
                   style={[styles.replayText, { fontSize: layout.replayFontSize }]}
                 >
-                  🔊
+                  {isMuted() ? "↻" : "🔊"}
                 </Text>
               </Pressable>
               {!guided && phase === "pick" && <Pressable testID="fastslow-hint"

@@ -1,0 +1,535 @@
+{
+  "spotit": {
+    "guide": 0,
+    "cue": [
+      "🐝 🍎",
+      "🍐 🐝"
+    ],
+    "choices": [
+      "🐝",
+      "🍐"
+    ],
+    "answer": 0,
+    "lesson": "Look at both groups. Find the picture in both."
+  },
+  "shadow": {
+    "guide": 0,
+    "cue": [
+      "🐈",
+      "🐈‍⬛"
+    ],
+    "choices": [
+      "🐕",
+      "🐈"
+    ],
+    "answer": 1,
+    "lesson": "Follow the ears and the tail. Match the outline."
+  },
+  "hidden": {
+    "guide": 0,
+    "cue": [
+      "🍄",
+      "🌲 🍄 🌲"
+    ],
+    "choices": [
+      "🍄",
+      "🌲"
+    ],
+    "answer": 0,
+    "lesson": "Look at the little picture. Find it in the big scene."
+  },
+  "diff": {
+    "guide": 0,
+    "cue": [
+      "🌱 🌷",
+      "🌱 🌻"
+    ],
+    "choices": [
+      "🌱",
+      "🌻"
+    ],
+    "answer": 1,
+    "lesson": "Look along each row. Tap the part that changed."
+  },
+  "puzzle": {
+    "guide": 8,
+    "cue": [
+      "🌞 ☁️",
+      "☁️ 🌞"
+    ],
+    "choices": [
+      "🌞 ☁️",
+      "☁️ 🌞"
+    ],
+    "answer": 0,
+    "lesson": "Tap two pieces to swap them. Put the sun first."
+  },
+  "memory": {
+    "guide": 1,
+    "cue": [
+      "🍐",
+      "❓ ❓"
+    ],
+    "choices": [
+      "🍎",
+      "🍐"
+    ],
+    "answer": 1,
+    "lesson": "Turn two cards over. Remember where the pear was."
+  },
+  "cm-shapes": {
+    "guide": 1,
+    "cue": [
+      "⚽",
+      "↔"
+    ],
+    "choices": [
+      "⚫",
+      "🔺"
+    ],
+    "answer": 0,
+    "lesson": "Trace the shape of the ball. Find its shape partner."
+  },
+  "cm-colors": {
+    "guide": 1,
+    "cue": [
+      "🔵",
+      "↔"
+    ],
+    "choices": [
+      "red",
+      "blue"
+    ],
+    "answer": 1,
+    "lesson": "Say blue. Find the word for that color."
+  },
+  "cm-letters": {
+    "guide": 1,
+    "cue": [
+      "B",
+      "↔"
+    ],
+    "choices": [
+      "b",
+      "d"
+    ],
+    "answer": 0,
+    "lesson": "Pair a big B with a little b. Check which way it faces."
+  },
+  "cm-numdots": {
+    "guide": 1,
+    "cue": [
+      "● ●",
+      "↔"
+    ],
+    "choices": [
+      "3",
+      "2"
+    ],
+    "answer": 1,
+    "lesson": "Count each dot once. Match the number."
+  },
+  "cm-numhan": {
+    "guide": 1,
+    "cue": [
+      "3",
+      "● ● ●"
+    ],
+    "choices": [
+      "三",
+      "二"
+    ],
+    "answer": 0,
+    "lesson": "Three dots. Find the number with three lines."
+  },
+  "cm-animals": {
+    "guide": 1,
+    "cue": [
+      "🐮",
+      "🔊"
+    ],
+    "choices": [
+      "Meow",
+      "Moo"
+    ],
+    "answer": 1,
+    "lesson": "A cow says moo. Match the animal to its call."
+  },
+  "cm-picspeak": {
+    "guide": 1,
+    "cue": [
+      "🔊",
+      "🍐"
+    ],
+    "choices": [
+      "🍐",
+      "🍋"
+    ],
+    "answer": 0,
+    "lesson": "Listen for pear. Pair the voice with the picture."
+  },
+  "cm-picword": {
+    "guide": 1,
+    "cue": [
+      "🐈",
+      "↔"
+    ],
+    "choices": [
+      "cap",
+      "cat"
+    ],
+    "answer": 1,
+    "lesson": "Read to the end. Which word says cat?"
+  },
+  "cm-mixed": {
+    "guide": 1,
+    "cue": [
+      "● ●",
+      "2"
+    ],
+    "choices": [
+      "二",
+      "三"
+    ],
+    "answer": 0,
+    "lesson": "Look for partners that mean the same thing. Try two."
+  },
+  "listenchoose": {
+    "guide": 4,
+    "cue": [
+      "🔊",
+      "🍎"
+    ],
+    "choices": [
+      "🍊",
+      "🍎"
+    ],
+    "answer": 1,
+    "lesson": "Find the apple. Listen again if you need to."
+  },
+  "letters": {
+    "guide": 2,
+    "cue": [
+      "🔊",
+      "J"
+    ],
+    "choices": [
+      "J",
+      "L"
+    ],
+    "answer": 0,
+    "lesson": "Find J. Look for the hook at the bottom."
+  },
+  "phonicsdoors": {
+    "guide": 2,
+    "cue": [
+      "🌙",
+      "M…"
+    ],
+    "choices": [
+      "S",
+      "M"
+    ],
+    "answer": 1,
+    "lesson": "Moon starts with the sound of M. Open that door."
+  },
+  "missingletter": {
+    "guide": 2,
+    "cue": [
+      "🐈",
+      "C _ T"
+    ],
+    "choices": [
+      "A",
+      "O"
+    ],
+    "answer": 0,
+    "lesson": "Say cat slowly. Which letter goes in the middle?"
+  },
+  "sounds": {
+    "guide": 4,
+    "cue": [
+      "🌙",
+      "M…"
+    ],
+    "choices": [
+      "☀️",
+      "🐁"
+    ],
+    "answer": 1,
+    "lesson": "Moon and mouse start the same way. Find mouse."
+  },
+  "spell": {
+    "guide": 2,
+    "cue": [
+      "🐕",
+      "D O _"
+    ],
+    "choices": [
+      "G",
+      "B"
+    ],
+    "answer": 0,
+    "lesson": "Build dog from left to right. Add the last letter."
+  },
+  "rhyme": {
+    "guide": 4,
+    "cue": [
+      "🐈",
+      "…at"
+    ],
+    "choices": [
+      "🐕",
+      "🦇"
+    ],
+    "answer": 1,
+    "lesson": "Cat and bat end the same way. Find bat."
+  },
+  "story": {
+    "guide": 2,
+    "cue": [
+      "🐾",
+      "↗️ ↘️"
+    ],
+    "choices": [
+      "🌳",
+      "🌊"
+    ],
+    "answer": 0,
+    "lesson": "Choose a path through the trees. Try the water next time."
+  },
+  "bingo": {
+    "guide": 0,
+    "cue": [
+      "🍐",
+      "🍐 🍐 _"
+    ],
+    "choices": [
+      "🍎",
+      "🍐"
+    ],
+    "answer": 1,
+    "lesson": "Find the pear to finish the line."
+  },
+  "oddone": {
+    "guide": 0,
+    "cue": [
+      "🍏 🍐",
+      "🥕 🍎"
+    ],
+    "choices": [
+      "🥕",
+      "🍎"
+    ],
+    "answer": 0,
+    "lesson": "Three are fruits. Which one is a vegetable?"
+  },
+  "rules": {
+    "guide": 8,
+    "cue": [
+      "🍎 🍐",
+      "→ 🐾"
+    ],
+    "choices": [
+      "🍊",
+      "🐕"
+    ],
+    "answer": 1,
+    "lesson": "The rule changed from fruit to animals. Find an animal."
+  },
+  "count": {
+    "guide": 3,
+    "cue": [
+      "🐥 🐥",
+      "☝️"
+    ],
+    "choices": [
+      "2",
+      "3"
+    ],
+    "answer": 0,
+    "lesson": "Point to each chick once. How many are there?"
+  },
+  "numbers": {
+    "guide": 3,
+    "cue": [
+      "🔊",
+      "3"
+    ],
+    "choices": [
+      "8",
+      "3"
+    ],
+    "answer": 1,
+    "lesson": "Find three. Look for two open curves."
+  },
+  "compare": {
+    "guide": 3,
+    "cue": [
+      "●",
+      "↗️"
+    ],
+    "choices": [
+      "● ● ●",
+      "● ●"
+    ],
+    "answer": 0,
+    "lesson": "Look for more. Which group has more dots?"
+  },
+  "sums": {
+    "guide": 3,
+    "cue": [
+      "● ●",
+      "+ ●"
+    ],
+    "choices": [
+      "2",
+      "3"
+    ],
+    "answer": 1,
+    "lesson": "Two dots and one more. Count them all together."
+  },
+  "balance": {
+    "guide": 3,
+    "cue": [
+      "● + ?",
+      "= ● ● ●"
+    ],
+    "choices": [
+      "● ●",
+      "●"
+    ],
+    "answer": 0,
+    "lesson": "Start with one. How many more make three?"
+  },
+  "highlow": {
+    "guide": 4,
+    "cue": [
+      "●",
+      "　 •"
+    ],
+    "choices": [
+      "↘️",
+      "↗️"
+    ],
+    "answer": 1,
+    "lesson": "The second sound goes up. Follow it with your finger."
+  },
+  "fastslow": {
+    "guide": 4,
+    "cue": [
+      "●●●●",
+      "💨"
+    ],
+    "choices": [
+      "🐇",
+      "🐢"
+    ],
+    "answer": 0,
+    "lesson": "The beats are close together. Find the fast animal."
+  },
+  "samediff": {
+    "guide": 4,
+    "cue": [
+      "↗️ ↘️",
+      "↗️ ↗️"
+    ],
+    "choices": [
+      "=",
+      "≠"
+    ],
+    "answer": 1,
+    "lesson": "Check the last note. Do both tunes go the same way?"
+  },
+  "bells": {
+    "guide": 5,
+    "cue": [
+      "🔴 🟡",
+      "🔴 _"
+    ],
+    "choices": [
+      "🟡",
+      "🔴"
+    ],
+    "answer": 0,
+    "lesson": "Red, then yellow. Which bell comes next?"
+  },
+  "echobeat": {
+    "guide": 5,
+    "cue": [
+      "● ●　●",
+      "🥁"
+    ],
+    "choices": [
+      "●●●",
+      "●●　●"
+    ],
+    "answer": 1,
+    "lesson": "Two taps, a pause, then one more. Copy the gap."
+  },
+  "steadybeat": {
+    "guide": 5,
+    "cue": [
+      "●　●",
+      "●　●"
+    ],
+    "choices": [
+      "●　●",
+      "●●"
+    ],
+    "answer": 0,
+    "lesson": "Keep the spaces even. Tap with each pulse."
+  },
+  "musicbox": {
+    "guide": 6,
+    "cue": [
+      "☀️",
+      "→ 🌙"
+    ],
+    "choices": [
+      "☀️",
+      "🌙"
+    ],
+    "answer": 1,
+    "lesson": "Tap to change the scene. Watch for night."
+  },
+  "sticker": {
+    "guide": 6,
+    "cue": [
+      "🐟",
+      "→"
+    ],
+    "choices": [
+      "🌊",
+      "🌳"
+    ],
+    "answer": 0,
+    "lesson": "Choose a fish sticker. Place it in the water."
+  },
+  "escape": {
+    "guide": 7,
+    "cue": [
+      "🔑",
+      "→"
+    ],
+    "choices": [
+      "📚",
+      "🔒"
+    ],
+    "answer": 1,
+    "lesson": "Choose the key. Try it on the lock."
+  },
+  "carmode": {
+    "guide": 4,
+    "cue": [
+      "🔊",
+      "🍐"
+    ],
+    "choices": [
+      "🍐",
+      "🐈"
+    ],
+    "answer": 0,
+    "lesson": "Listen for the fruit. Choose the pear before the answer."
+  }
+}

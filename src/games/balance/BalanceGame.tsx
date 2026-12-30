@@ -129,19 +129,19 @@ export function BalanceGame({ onHome, difficulty, lang }: Props) {
     >
       <ScrollView contentContainerStyle={styles.container}>
         <View style={[styles.wholeBox, shadows.sticker]}>
-          <Text style={styles.wholeLabel}>
+          <Text testID="balance-total" style={styles.wholeLabel}>
             {t(lang, 'shell.balance.title')}: {round.total}
           </Text>
           <View style={styles.itemsRow}>
             {Array.from({ length: round.total }).map((_, i) => (
-              <Image key={i} source={iconSource} style={styles.iconStyle} />
+              <Image key={i} source={iconSource} style={[styles.iconStyle,wrongPick!==null && i>=(isLeftMissing?round.rightCount:round.leftCount) && {backgroundColor:"#ffe39b",borderRadius:10}]} />
             ))}
           </View>
         </View>
 
         <View style={styles.partsRow}>
           <View style={[styles.partBox, shadows.soft]}>
-            <Text style={styles.partLabel}>
+            <Text testID="balance-left" style={styles.partLabel}>
               {isLeftMissing && !revealed ? '?' : round.leftCount}
             </Text>
             {isLeftMissing && !revealed ? (
@@ -156,7 +156,7 @@ export function BalanceGame({ onHome, difficulty, lang }: Props) {
           </View>
 
           <View style={[styles.partBox, shadows.soft]}>
-            <Text style={styles.partLabel}>
+            <Text testID="balance-right" style={styles.partLabel}>
               {isRightMissing && !revealed ? '?' : round.rightCount}
             </Text>
             {isRightMissing && !revealed ? (

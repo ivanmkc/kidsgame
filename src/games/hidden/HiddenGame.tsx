@@ -2,7 +2,7 @@ import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
-  Image,
+  Image, Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -285,8 +285,13 @@ export function HiddenGame({
     const done = foundIds.includes(target.id);
     const finder = coop && done ? finderFor(target.id) : null;
     return (
-      <View
+      <Pressable
         key={target.id}
+        disabled={done||coop||!isFinite(settings.hiddenHintSecs)}
+        onPress={()=>{
+          learning.hint(target.id);
+          setHintId(h=>h===target.id?null:target.id);
+        }}
         style={[
           styles.chip,
           isLandscape && styles.chipLandscape,
@@ -294,7 +299,7 @@ export function HiddenGame({
           done && styles.chipFound,
         ]}
         testID={`checklist-${target.id}`}
-        accessibilityRole="image"
+        accessibilityRole={done||coop||!isFinite(settings.hiddenHintSecs)?"image":"button"}
         accessibilityLabel={t(lang, done ? "a11y.targetFound" : "a11y.target")}
       >
         <Image
@@ -333,7 +338,7 @@ export function HiddenGame({
             </Text>
           </View>
         ) : null}
-      </View>
+      </Pressable>
     );
   });
 

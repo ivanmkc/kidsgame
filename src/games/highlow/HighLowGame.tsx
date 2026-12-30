@@ -492,7 +492,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                 <Text
                   style={[styles.replayText, { fontSize: layout.replayFontSize }]}
                 >
-                  🔊
+                  {isMuted() ? "↻" : "🔊"}
                 </Text>
               </Pressable>
               <View style={{ width: layout.replaySize }}>

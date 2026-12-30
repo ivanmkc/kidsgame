@@ -177,7 +177,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
-      <LangContext.Provider value={{ lang, onCycle: cycleLangLocked }}>
+      <LangContext.Provider value={{ lang, onCycle: cycleLangLocked, game: screen }}>
       <Learning.Provider key={screen === 'menu' ? 'menu' : key} value={learning}>
       {screen === 'phonicsdoors' && <PhonicsDoorsGame key={`doors-${readingCount}`} onHome={goHome} lang={lang} letterCount={readingCount} />}
       {screen === 'missingletter' && <MissingLetterGame key={`missing-${readingCount}`} onHome={goHome} lang={lang} letterCount={readingCount} />}
@@ -324,14 +324,16 @@ function Menu({
   const [muted, setMutedState] = React.useState(isMuted());
   const [showGate, setShowGate] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const regular = (g: CardDef) => !g.route.startsWith('cm-');
+  const deckOrder = ['memory','cm-shapes','cm-animals','cm-picspeak','cm-colors','cm-letters','cm-picword','cm-numdots','cm-numhan','cm-mixed'];
+  const regular = (g: CardDef) => !deckOrder.includes(g.route);
   const games = visibleCards(GAME_CARDS, lockdown.state.hiddenGames);
   const words = visibleCards(WORD_CARDS, lockdown.state.hiddenGames);
   const numbers = visibleCards(NUMBER_CARDS, lockdown.state.hiddenGames);
   const visGames = games.filter(regular);
   const visWords = words.filter(regular);
-  const visNumbers = numbers.filter(regular);
-  const matching = [...games, ...words, ...numbers].filter(g => !regular(g));
+  const numberOrder = ['count','numbers','compare','sums','balance'];
+  const visNumbers = numbers.filter(regular).sort((a,b)=>numberOrder.indexOf(a.route)-numberOrder.indexOf(b.route));
+  const matching = [...games, ...words, ...numbers].filter(g => !regular(g)).sort((a,b)=>deckOrder.indexOf(a.route)-deckOrder.indexOf(b.route));
   const visMusic = visibleCards(MUSIC_CARDS, lockdown.state.hiddenGames);
   const listening = visMusic.filter(g => ['highlow', 'fastslow', 'samediff'].includes(g.route));
   const performing = visMusic.filter(g => !listening.includes(g));

@@ -1,5 +1,7 @@
 # Kids Game Box · Implementation report
 
+> For the latest 41-game browser review, see the [full-session field guide](full-sessions.md). This page records an earlier pass.
+
 ## TL;DR
 
 **Keep the working games. Group the nine matching decks, split music by task and leave the unfinished Word Family card out.** The branch adds separate guided and independent listening, a three-round option, a gentler step up for matching, varied number practice, sticker undo and a way past failed story videos. It preserves game IDs, per-player records, direct links, manual difficulty and parental filters.

@@ -236,7 +236,7 @@ export function ListenChooseGame({
       const targetWord = getWordText(state.currentRound.target, lang);
       const currentSpeakEpoch = ++speakEpochRef.current;
       setIsSpeaking(true);
-      sayThen([targetWord], () => {
+      sayThen([getWordText(choice, lang), targetWord], () => {
         if (!isValid()) return;
         if (speakEpochRef.current === currentSpeakEpoch) setIsSpeaking(false);
       });

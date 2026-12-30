@@ -1,3 +1,4 @@
+import { QuantityDots } from "../../components/QuantityDots";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -18,7 +19,7 @@ import { Lang, numberWord, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { colors, darken, fonts, shadows } from "../../theme";
-import { say, sayThen, sfx, stopNarration } from "../../sound";
+import { isMuted, say, sayThen, sfx, stopNarration } from "../../sound";
 import {
   CountRound,
   applyTap,
@@ -195,7 +196,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
   const { width, height } = useWindowDimensions();
   const { isLandscape, stageW, stageH, critterSize } = countLayout(
     width,
-    height,
+    width < 480 && height < 650 ? height - 88 : height,
     round.n,
   );
   const promptText = t(lang, "shell.count.prompt");
@@ -261,7 +262,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
         {phase === "quiz" ? (
           <View style={[styles.quiz, isLandscape && styles.quizLandscape]}>
             <Pressable
-              disabled={won}
+              disabled={won || isMuted()}
               onPress={() => {
                 if (won || lockedRef.current) return;
                 say(t(lang, "shell.count.prompt"));
@@ -284,7 +285,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
               >
                 {promptText}
               </Text>
-              <Text style={styles.hearHint}>{t(lang, "spell.hearAgain")}</Text>
+              {!isMuted() && <Text style={styles.hearHint}>{t(lang, "spell.hearAgain")}</Text>}
             </Pressable>
             <View
               style={[
@@ -308,7 +309,8 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text style={styles.choiceText}>{c}</Text>
+                  {difficulty === "easy" && <QuantityDots value={c} />}
+                <Text style={styles.choiceText}>{c}</Text>
                 </Pressable>
               ))}
             </View>

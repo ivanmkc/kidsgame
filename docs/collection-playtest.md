@@ -1,5 +1,7 @@
 # Kids Game Box · Playthrough report
 
+> For the latest 41-game browser review, see the [full-session field guide](full-sessions.md). This page records an earlier pass.
+
 ## TL;DR
 
 **205 automated sessions reached their endpoint, restarted and returned home.** This covers all 40 development menu cards and the hidden Car Mode route. Every game has a new [reviewer checklist](playtest-checklist.html) entry with an observed result, a follow-up test, passing and failing examples, and a place for reviewer notes. Open the downloaded HTML locally to use the controls.

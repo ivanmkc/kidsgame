@@ -123,6 +123,12 @@ function generateImagesTs(manifest, root) {
     "export * from './images/icons';",
     "export * from './images/rhyme';",
     "",
+    "export const GUIDE_PORTRAITS: number[] = [",
+    ...Array.from({ length: 9 }, (_, i) => `guides/${i}.png`)
+      .filter(exists)
+      .map(file => `  require('../../assets/game/${file}'),`),
+    "];",
+    "",
     "export const SCENE_IMAGES: Record<string, number> = {",
   ];
   const sceneFiles = new Set();

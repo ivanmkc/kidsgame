@@ -276,7 +276,7 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
       lang={lang}
       right={
         <View style={{ flexDirection: 'row', gap: 16 }}>
-          {undo && <Pressable testID="sticker-undo" accessibilityRole="button"
+          {undo && <Pressable testID="sticker-undo" hitSlop={4} accessibilityRole="button"
             accessibilityLabel={t(lang, 'activity.undo')} onPress={restore}
             style={[styles.clearBtn, shadows.soft]}>
             <Text style={styles.clearText}>↶ {t(lang, 'activity.undo')}</Text>

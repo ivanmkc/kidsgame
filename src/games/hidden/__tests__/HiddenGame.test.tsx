@@ -511,7 +511,7 @@ describe("HiddenGame localization", () => {
     }
   });
 
-  it("renders checklist chips with accessibilityRole image and localized accessibilityLabel", () => {
+  it("offers a localized clue button until each solo target is found", () => {
     const { unmount } = render(
       <HiddenGame
         onHome={noop}
@@ -531,7 +531,7 @@ describe("HiddenGame localization", () => {
 
     expect(chips.length).toBeGreaterThan(0);
     for (const chip of chips) {
-      expect(chip.getAttribute("role")).toBe("img");
+      expect(chip.getAttribute("role")).toBe("button");
       expect(chip.getAttribute("aria-label")).toBe(t("ja", "a11y.target"));
     }
 
@@ -540,7 +540,8 @@ describe("HiddenGame localization", () => {
       .replace("checklist-", "");
     fireEvent.click(screen.getByTestId(`hidden-target-${firstId}`));
 
-    expect(chips[0].getAttribute("aria-label")).toBe(
+    expect(screen.getByTestId(`checklist-${firstId}`).getAttribute("role")).toBe("img");
+    expect(screen.getByTestId(`checklist-${firstId}`).getAttribute("aria-label")).toBe(
       t("ja", "a11y.targetFound"),
     );
 
@@ -565,7 +566,7 @@ describe("HiddenGame localization", () => {
     ).filter((el) => !el.getAttribute("data-testid")?.includes("-finder"));
 
     expect(enChips.length).toBeGreaterThan(0);
-    expect(enChips[0].getAttribute("role")).toBe("img");
+    expect(enChips[0].getAttribute("role")).toBe("button");
     expect(enChips[0].getAttribute("aria-label")).toBe("Target");
 
     const enFirstId = enChips[0]
@@ -573,7 +574,7 @@ describe("HiddenGame localization", () => {
       .replace("checklist-", "");
     fireEvent.click(screen.getByTestId(`hidden-target-${enFirstId}`));
 
-    expect(enChips[0].getAttribute("aria-label")).toBe("Target, found");
+    expect(screen.getByTestId(`checklist-${enFirstId}`).getAttribute("aria-label")).toBe("Target, found");
   });
 });
 

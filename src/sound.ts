@@ -21,6 +21,10 @@ export function isMuted(): boolean {
 
 export function setMuted(m: boolean): void {
   muted = m;
+  if (m) {
+    stopNarration();
+    sfxPool?.forEach(node => node.pause?.());
+  }
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     try { window.localStorage.setItem(KEY, m ? 'muted' : 'on'); } catch { /* non-fatal */ }
   }
@@ -66,7 +70,8 @@ function play(name: Name, volume = 0.5): void {
     } else {
       node.currentTime = 0;
     }
-    node.volume = volume;
+    // Reserve headroom for simultaneous speech, card flips and match feedback.
+    node.volume = volume * (narration?.paused === false ? 0.55 : 0.85);
     void node.play()?.catch?.(() => { /* pre-gesture play: ignore */ });
   } catch {
     return;
@@ -76,11 +81,11 @@ function play(name: Name, volume = 0.5): void {
 export const sfx = {
   tap(): void { play('tap', 0.35); },
   good(): void { play('good', 0.5); },
-  wrong(volume = 0.4): void { play('wrong', volume); },
+  wrong(volume = 0.28): void { play('wrong', volume); },
   flip(): void { play('flip', 0.35); },
   win(): void { play('win', 0.6); },
   boing(volume = 0.6): void { play('boing', volume); },
-  thunder(): void { play('thunder', 0.75); },
+  thunder(): void { play('thunder', 0.45); },
 };
 
 import { voiceClip } from './voiceLookup';
@@ -104,7 +109,7 @@ function getNarration(): HTMLAudioElement | null {
   if (!narration) {
     narration = new window.Audio();
     narration.preload = 'auto';
-    narration.volume = 0.85;
+    narration.volume = 0.76;
     // Clips were synthesized at a gentle read-aloud pace; kids process
     // fine and slow drags — one global knob brings it to natural speed
     // (pitch is preserved by default in modern browsers).
@@ -271,7 +276,7 @@ function playClip(text: string, token: number, onEnded?: () => void, language = 
     if (clip && a) {
       // Reuse the singleton: swap .src (already unlocked by the first
       // gesture) instead of new Audio() (which would need unlocking again).
-      a.volume = 0.85;
+      a.volume = 0.76;
       a.onerror = fallback;
       a.src = `voice/${clip}`;
       a.playbackRate = 1.15;

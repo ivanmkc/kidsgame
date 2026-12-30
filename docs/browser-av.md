@@ -1,5 +1,7 @@
 # Kids Game Box browser and audio review
 
+> For the latest 41-game browser review, see the [full-session field guide](full-sessions.md). This page records an earlier pass.
+
 ## What changed
 
 Chromium played the public menu games and Car Mode on GitHub Pages. The local Expo exports covered all 41 games including Escape, Knock Knock Phonics and Monster’s Missing Letter. Word Family was a placeholder. The browser test covers a representative sequence inside each game, including misses, matching pairs, replay, stage taps and a story transition. The separate collection simulation still covers completion and restart.

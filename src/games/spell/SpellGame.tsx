@@ -22,7 +22,7 @@ import { Difficulty } from "../../difficulty";
 import { Lang, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
-import { say, sayThen, saySequence, sfx } from "../../sound";
+import { isMuted, say, sayThen, saySequence, sfx } from "../../sound";
 import { colors, darken, fonts, shadows } from "../../theme";
 import { useWinLine } from "../winlines";
 import {
@@ -255,12 +255,13 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
           onPress={() => {
             sfx.tap();
             if (wordIdx > 0) learning.hint();
+            if (isMuted()) setShowLetter(true);
             saySequence([
               linesForWord(round.word).ask,
               linesForWord(round.word).spell,
             ]);
           }}
-          accessibilityLabel={t(lang, "spell.hearAgain")}
+          accessibilityLabel={isMuted()?round.word.text:t(lang, "spell.hearAgain")}
           accessibilityRole="button"
           style={({ pressed }) => [
             styles.iconCard,
@@ -282,7 +283,7 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
             <Text style={styles.romanCaption}>{round.word.roman}</Text>
           ) : null}
           {shortH ? null : (
-            <Text style={styles.speakerHint}>{t(lang, "spell.hearAgain")}</Text>
+            <Text style={styles.speakerHint}>{isMuted()?round.word.text:t(lang, "spell.hearAgain")}</Text>
           )}
         </Pressable>
 

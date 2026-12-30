@@ -13,6 +13,7 @@ import { LangContext } from "../../../components/GameShell";
 import { t } from "../../../i18n";
 
 vi.mock("../../../sound", () => ({
+  isMuted: () => false,
   say: vi.fn(),
   stopNarration: vi.fn(),
   sfx: {

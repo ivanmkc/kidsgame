@@ -58,6 +58,7 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
   const [startMs, setStartMs] = useState(0);
   const [hits, setHits] = useState(0);
   const [sparkKey, setSparkKey] = useState(0);
+  const [pulseNumber, setPulseNumber] = useState(0);
   const [flash, setFlash] = useState(false);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -153,6 +154,10 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
   useEffect(() => {
     if (phase !== "tap") return;
     const beatMs = 60000 / round.bpm;
+    // Match visual accents to the same deadlines used by the scorer.
+    setPulseNumber(0);
+    const accents = Array.from({length:round.beatsPerRound},(_,i)=>
+      setTimeout(()=>setPulseNumber(i+1),Math.max(0,startMs + i*beatMs - performance.now())));
     const totalTime = (round.beatsPerRound + 1) * beatMs + 500;
     const timer = setTimeout(() => {
       pulseAnim.stopAnimation();
@@ -185,7 +190,7 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
         );
       }
     }, totalTime);
-    return () => clearTimeout(timer);
+    return () => {clearTimeout(timer); accents.forEach(clearTimeout);};
   }, [phase, startMs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onTap = () => {
@@ -352,6 +357,17 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
             ]}
           >
             <Text style={styles.circleEmoji}>💓</Text>
+            {phase === "tap" && pulseNumber > 0 && (
+              <Text
+                testID="steady-pulse"
+                style={[
+                  styles.beatCount,
+                  pulseNumber % 2 === 0 && styles.alternateBeat,
+                ]}
+              >
+                {pulseNumber}
+              </Text>
+            )}
           </Animated.View>
           <SparkleBurst trigger={sparkKey} count={6} size={14} />
         </Pressable>
@@ -440,6 +456,16 @@ const styles = StyleSheet.create({
     backgroundColor: "#B89FED",
   },
   pulse: { alignItems: "center", justifyContent: "center" },
+  beatCount: {
+    position: "absolute",
+    color: "#512544",
+    fontFamily: fonts.display,
+    fontSize: 26,
+    backgroundColor: "white",
+    paddingHorizontal: 9,
+    borderRadius: 20,
+  },
+  alternateBeat: { backgroundColor: "#512544", color: "white" },
   circleEmoji: { fontSize: 56 },
   dotsRow: { flexDirection: "row", gap: 12, marginTop: 8 },
   dot: {

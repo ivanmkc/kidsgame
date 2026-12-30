@@ -5,7 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Animated, StyleSheet, View, PointerEvent } from "react-native";
+import { Animated, StyleSheet, Text, View, PointerEvent } from "react-native";
 import { playNote, primeMusic } from "../../music";
 import {
   BoxState,
@@ -322,6 +322,10 @@ export function JourneyScene({
         />
       ))}
 
+      {song && <View pointerEvents="none" style={{position:"absolute",bottom:12,left:"15%",width:"70%",height:18,borderRadius:9,backgroundColor:"#ffffffcc"}}>
+        <View testID="musicbox-progress" style={{backgroundColor:"#15665e",height:18,borderRadius:9,width:`${100*(state.idx===0?0:1+(state.idx-1)%song.notes.length)/song.notes.length}%`}}/>
+        <Text style={{position:"absolute",right:-27,fontSize:22,top:-6}}>🎵</Text>
+      </View>}
       {celebrate > 0 ? <Confetti key={celebrate} count={24} /> : null}
     </View>
   );

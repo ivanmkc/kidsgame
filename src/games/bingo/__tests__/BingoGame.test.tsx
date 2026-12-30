@@ -16,17 +16,17 @@ vi.mock("react", async (importOriginal) => {
     useState: (init: unknown) => {
       callCount++;
       if (mockWon) {
-        // In BingoGame, call 3 is marked cells, call 6 is winLine, and call 7 is won.
+        // In BingoGame, call 3 is marked cells, call 7 is winLine, and call 8 is won.
         if (callCount === 3) {
           return [
             [true, true, true, false, false, false, false, false, false],
             () => {},
           ];
         }
-        if (callCount === 6) {
+        if (callCount === 7) {
           return [[0, 1, 2], () => {}];
         }
-        if (callCount === 7) {
+        if (callCount === 8) {
           return [true, () => {}];
         }
       }

@@ -1,3 +1,4 @@
+import { Example } from "./Example";
 import { difficultyDetail } from "../curriculum/details";
 import { useLearning } from "../curriculum/learning";
 import React, { useEffect, useRef } from "react";
@@ -31,6 +32,7 @@ export function MenuCard(props: {
   const testID = `menu-${g.route}`;
 
   return (
+    <View style={{width:cardWidth}}>
     <GameCard
       lang={lang}
       detail={detail ? `${t(lang, `filter.${level}`)} · ${detail}` : ""}
@@ -43,6 +45,8 @@ export function MenuCard(props: {
       width={cardWidth}
       beta={g.beta}
     />
+    <Example game={g.key} lang={lang} start={onPress}/>
+    </View>
   );
 }
 

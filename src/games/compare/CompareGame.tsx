@@ -50,6 +50,7 @@ export function CompareGame({ onHome, difficulty, lang }: Props) {
     makeCompareRound(rngRef.current, difficulty),
   );
   const [score, setScore] = useState(0);
+  const [review, setReview] = useState<typeof round | null>(null);
   const [wrongSide, setWrongSide] = useState<"left" | "right" | null>(null);
   const wrongSideRef = useRef<"left" | "right" | null>(null);
   const [locked, setLocked] = useState(false);
@@ -128,6 +129,7 @@ export function CompareGame({ onHome, difficulty, lang }: Props) {
       });
     } else {
       learning.miss();
+      setReview(round);learning.hint();
       sfx.wrong();
       cancelWrongTimers();
       wrongSideRef.current = side;
@@ -218,7 +220,7 @@ export function CompareGame({ onHome, difficulty, lang }: Props) {
               round.ask === "fewer" && styles.hearHintFewer,
             ]}
           >
-            {isMuted() ? (round.ask === "more" ? "● ● → ● ● ● ●" : "● ● ● ● → ● ●") : t(lang, "spell.hearAgain")}
+            {isMuted() || review===round ? (round.ask === "more" ? "● ● → ● ● ● ●" : "● ● ● ● → ● ●") : t(lang, "spell.hearAgain")}
           </Text>
         </Pressable>
         <View style={[styles.plates, { width: totalW }]}>

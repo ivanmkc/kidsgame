@@ -496,7 +496,7 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
                     isLandscape && styles.replayTextLandscape,
                   ]}
                 >
-                  🔊
+                  {isMuted() ? "↻" : "🔊"}
                 </Text>
               </Pressable>
             </View>

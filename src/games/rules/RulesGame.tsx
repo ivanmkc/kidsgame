@@ -75,6 +75,8 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
   const [round, setRound] = useState<RulesRound>(() => buildRound(0));
   const [tapped, setTapped] = useState<number[]>([]);
   const tappedRef = useRef<number[]>([]);
+  // Keep the comparison visible until this particular board changes.
+  const [review, setReview] = useState<typeof round | null>(null);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
   const wrongIdxRef = useRef<number | null>(null);
   const [reminded, setReminded] = useState(false);
@@ -162,6 +164,8 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
     } else {
       if (wrongIdx !== null) return;
       learning.miss();
+      setReview(round);
+      learning.hint();
       sfx.wrong();
       say(tileLabel(round.tiles[i].icon, lang));
       wrongIdxRef.current = i;
@@ -278,7 +282,7 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
                   key={`${roundIdx}-${i}`}
                   onPress={() => onTile(i)}
                   testID={`rules-tile-${i}-${t.icon}-${t.isMatch ? "y" : "n"}`}
-                  accessibilityLabel={tileLabel(t.icon, lang)}
+                  accessibilityLabel={tileLabel(t.icon, lang)} disabled={done} accessibilityState={{selected:done,disabled:done}}
                   accessibilityRole="button"
                   style={({ pressed }) => [
                     styles.tile,
@@ -294,7 +298,11 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
                     style={{ width: "78%", height: "78%" }}
                     resizeMode="contain"
                   />
-                  {done ? (
+                  {review === round && <View pointerEvents="none" style={{position:"absolute",bottom:2,maxWidth:"98%",borderRadius:8,paddingHorizontal:5,backgroundColor:"#fff4d0",flexDirection:"row",alignItems:"center"}}>
+                  <Text testID="review-link" style={{fontSize:17,color:"#154638"}}>{done ? "✓" : t.isMatch ? "★" : "○"}</Text>
+                  <Text numberOfLines={1} style={{flexShrink:1,fontFamily:fonts.body,fontSize:15,color:colors.ink}}>{tileLabel(t.icon, lang)}</Text>
+                </View>}
+                {done ? (
                     <SparkleBurst trigger={i} count={4} size={13} />
                   ) : null}
                 </Pressable>

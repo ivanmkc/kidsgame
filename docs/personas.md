@@ -1,5 +1,7 @@
 # Playing Kids Game Box with different reading skills
 
+> For the latest 41-game browser review, see the [full-session field guide](full-sessions.md). This page records an earlier pass.
+
 ## TLDR
 
 Start a quiet picture session with Spot It, Shadow Match or Hidden Objects. Start a listening session with Listen and Choose. Letter Hunt needs symbol recognition even when the prompt is audible. Muted picture tasks now include a picture model. Reading tasks show a letter or word to match. Seeing and copying a word can be valuable practice, but gives weak evidence of listening comprehension.

@@ -1,3 +1,4 @@
+import { isMuted } from "../../sound";
 import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -36,6 +37,8 @@ interface Props {
   lang: Lang;
 }
 
+const BELL_MARKS=["●","▲","◆","■","★","♥","☀"];
+
 export function BellsGame({ onHome, difficulty, lang }: Props) {
   const learning = useLearning();
   const total = roundsToWin(difficulty);
@@ -52,6 +55,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
   const [glowIdx, setGlowIdx] = useState<number | null>(null);
   const [tapped, setTapped] = useState<number[]>([]);
   const tappedRef = useRef<number[]>([]);
+  const [review, setReview] = useState<BellsRound | null>(null);
   const [wrongFlash, setWrongFlash] = useState(false);
   const flashingRef = useRef(false);
   const [sparkKey, setSparkKey] = useState(0);
@@ -145,6 +149,8 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
     if (result === "wrong") {
       flashingRef.current = true;
       learning.miss();
+      learning.hint();
+      setReview(round);
       sfx.wrong();
       setWrongFlash(true);
       demoTimers.current.push(
@@ -273,7 +279,12 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
         key={i}
         testID={`tap-dot-${i}`}
         style={[styles.tapDot, i < tapped.length && styles.tapDotFilled]}
-      />,
+      >
+        {review === round && <Text testID={`bell-model-${i}`} style={{
+          position:"absolute", top:-23, alignSelf:"center", width:20, textAlign:"center",
+          color:"#172035", borderRadius:8, fontSize:14, backgroundColor:round.bells[round.sequence[i]].color,
+        }}>{BELL_MARKS[round.sequence[i]]}</Text>}
+      </View>,
     );
   }
 
@@ -349,7 +360,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                       shortH && styles.replayTextShort,
                     ]}
                   >
-                    🔊
+                    {isMuted() ? "↻" : "🔊"}
                   </Text>
                 </Pressable>
               ) : (
@@ -409,7 +420,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                 ]}
               >
                 <Text style={[styles.bellText, { fontSize: bellSize * 0.4 }]}>
-                  🔔
+                  {review===round?BELL_MARKS[i]:"🔔"}
                 </Text>
                 {sparkKey > 0 && (
                   <SparkleBurst

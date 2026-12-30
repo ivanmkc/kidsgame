@@ -74,6 +74,7 @@ function DiffRound({
     h: number;
   } | null>(null);
   const [hintAvailable, setHintAvailable] = useState(false);
+  const misses = useRef(0);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSceneIdRef = useRef<string | undefined | null>(null);
@@ -228,9 +229,15 @@ function DiffRound({
     ar,
   );
 
+  const onMiss = () => {
+    if(won) return;
+    learning.miss();
+    if (++misses.current >= 2 && settings.diffHint) setHintAvailable(true);
+  };
   const onHit = (id: string) => {
     if (won) return;
     if (found.includes(id)) return;
+    misses.current=0;
     learning.finish(id, true, false);
     sfx.good();
     setFound((f) => (f.includes(id) ? f : [...f, id]));
@@ -299,7 +306,7 @@ function DiffRound({
           foundIds={found}
           hintRegion={hintRegion}
           onHit={onHit}
-          onMiss={() => { if (!won) learning.miss(); }}
+          onMiss={onMiss}
           testIDPrefix="left"
           lang={lang}
           disabled={won}
@@ -317,7 +324,7 @@ function DiffRound({
           foundIds={found}
           hintRegion={hintRegion}
           onHit={onHit}
-          onMiss={() => { if (!won) learning.miss(); }}
+          onMiss={onMiss}
           testIDPrefix="right"
           lang={lang}
           disabled={won}

@@ -33,7 +33,7 @@ export function ReadingScreen({ lang, letterCount, onHome, mode, board }: Readin
           {t(lang, doors ? 'card.phonicsdoors.blurb' : 'card.missingletter.blurb')}
         </Text>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          {quiet && <Text testID="reading-model" style={{
+          {(quiet || controller.showModel) && <Text testID="reading-model" style={{
             fontSize: compact ? 28 : 36, fontFamily: fonts.display, color: colors.ink,
           }}>{state.round.target}</Text>}
           <ReadingAudioButton lang={lang} replay={replay} disabled={state.phase !== 'choosing'}

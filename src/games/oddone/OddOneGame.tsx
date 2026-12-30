@@ -19,7 +19,7 @@ import { t } from "../../i18n";
 import { manifest } from "../../manifest";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
-import { say, sfx, stopNarration } from "../../sound";
+import { isMuted, say, sfx, stopNarration } from "../../sound";
 import { CATEGORY_TEXT } from "../../curriculum/iconCategories";
 import { itemLabel, makeOddOneRound } from "./logic";
 import { useWinLine } from "../winlines";
@@ -44,6 +44,8 @@ export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
   );
   const [score, setScore] = useState(0);
   const [celebratingIdx, setCelebratingIdx] = useState<number | null>(null);
+  // Keep the comparison visible until this particular board changes.
+  const [review, setReview] = useState<typeof round | null>(null);
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
   const [won, setWon] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
@@ -102,6 +104,8 @@ export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
       }, CELEBRATION_MS);
     } else {
       learning.miss();
+      setReview(round);
+      learning.hint();
       sfx.wrong();
       setWrongIdx(idx);
       if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
@@ -170,6 +174,7 @@ export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
           onPress={() => {
             if (won || roundClosedRef.current) return;
             sfx.tap();
+            if(isMuted()){learning.hint();setReview(round);return;}
             say(prompt);
           }}
           accessibilityRole="button"
@@ -181,7 +186,7 @@ export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
           ]}
           testID={`oddone-question-${round.baseCategory}`}
         >
-          <Text style={styles.questionText}>🔊 {prompt}</Text>
+          <Text style={styles.questionText}>{isMuted()?"👀":"🔊"} {prompt}</Text>
         </Pressable>
         <View
           style={[styles.grid, { width: cols * tile + (cols - 1) * gap, gap }]}
@@ -207,7 +212,11 @@ export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
                 style={{ width: "80%", height: "80%" }}
                 resizeMode="contain"
               />
-              {celebratingIdx === i ? (
+              {review === round && <View pointerEvents="none" style={{position:"absolute",bottom:2,maxWidth:"98%",borderRadius:8,paddingHorizontal:5,backgroundColor:"#fff4d0",flexDirection:"row",alignItems:"center"}}>
+                  <Text testID="review-link" style={{fontSize:17,color:"#154638"}}>{i===round.oddIndex ? "★" : "○"}</Text>
+                  <Text numberOfLines={1} style={{flexShrink:1,fontFamily:fonts.body,fontSize:15,color:colors.ink}}>{itemLabel(icon, lang)}</Text>
+                </View>}
+                {celebratingIdx === i ? (
                 <SparkleBurst trigger={score} count={6} size={14} />
               ) : null}
             </Pressable>

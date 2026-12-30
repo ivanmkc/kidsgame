@@ -346,7 +346,9 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
     tapDots.push(
       <View
         key={i}
-        style={[styles.tapDot, i < tapCount && styles.tapDotFilled]}
+        testID="echo-beat-marker"
+        style={[styles.tapDot, i < tapCount && styles.tapDotFilled,
+          i > 0 && {marginLeft:Math.round(round.gaps[i-1]*32)}]}
       />,
     );
   }

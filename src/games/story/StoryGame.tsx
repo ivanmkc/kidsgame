@@ -24,6 +24,38 @@ interface Props {
 
 // Keep the illustrated page underneath. A stalled request, missing event or
 // blocked autoplay must never leave a child trapped between two pages.
+// Keep the final pose. Some authored endings have different first and
+// last frames, so a continuous loop would jump at the page boundary.
+function EndingClip({src, lang}: {src:string;lang:Lang}) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [ended, setEnded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="box-none" testID="story-end-clip">
+      {React.createElement('video', {
+        ref: video, src, autoPlay: true, muted: true, playsInline: true,
+        onEnded: () => setEnded(true), onError: () => setFailed(true),
+        style: { width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' },
+      })}
+      {ended && (
+        <Pressable testID="story-end-replay" accessibilityRole="button"
+          accessibilityLabel={t(lang, 'music.replay')}
+          style={{position:'absolute',bottom:8,right:8,backgroundColor:colors.paper,
+            width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center'}}
+          onPress={()=>{
+            if (!video.current) return;
+            video.current.currentTime=0;
+            setEnded(false);
+            void video.current.play().catch(()=>setEnded(true));
+          }}>
+          <Text style={{fontSize:26,color:colors.ink}}>↻</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
 function ActionClip({ src, finish, lang, still }: { still: boolean; src: string; finish: () => void; lang: Lang }) {
   const done = useRef(false);
   const latest = useRef(finish);
@@ -335,18 +367,7 @@ export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang =
           >
             <Image source={SCENE_IMAGES[node.image]} style={{ width: imgW, height: imgH }} resizeMode="cover" />
             {!still && isEnd && node.video && Platform.OS === 'web' ? (
-              // the ending scene comes alive: gentle looping ambient clip
-              // over the still (which doubles as the loading poster)
-              <View style={StyleSheet.absoluteFill} pointerEvents="none" testID="story-end-clip">
-                {React.createElement('video', {
-                  src: node.video,
-                  autoPlay: true,
-                  muted: true,
-                  loop: true,
-                  playsInline: true,
-                  style: { width: '100%', height: '100%', objectFit: 'cover' },
-                })}
-              </View>
+              <EndingClip key={nodeId} src={node.video} lang={lang} />
             ) : null}
             {node.scare ? (
               <ScareSpot

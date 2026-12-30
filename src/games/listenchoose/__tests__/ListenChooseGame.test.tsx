@@ -240,7 +240,7 @@ describe("ListenChooseGame", () => {
     render(<ListenChooseGame onHome={vi.fn()} lang="en" />);
     fireEvent.click(screen.getByTestId("play-button"));
 
-    const { targetBtn, distractorBtn, targetWord } = getRoundChoices();
+    const { targetBtn, distractorBtn, targetWord, distractorWord } = getRoundChoices();
     vi.mocked(sound.sayThen).mockClear();
 
     // First wrong pick
@@ -248,7 +248,7 @@ describe("ListenChooseGame", () => {
 
     expect(sfx.wrong).toHaveBeenCalledTimes(1);
     expect(sound.sayThen).toHaveBeenCalledWith(
-      [targetWord.en],
+      [distractorWord.en, targetWord.en],
       expect.any(Function),
     );
     expect(screen.getByTestId("listenchoose-streak").textContent).toBe(

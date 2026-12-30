@@ -1,5 +1,7 @@
 # Kids Game Box | Collection review
 
+> For the latest 41-game browser review, see the [full-session field guide](full-sessions.md). This page records an earlier pass.
+
 [Implementation report and outstanding checks](collection-follow-through.md)
 
 ## TL;DR

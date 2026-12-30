@@ -1,3 +1,4 @@
+import { QuantityDots } from "../../components/QuantityDots";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -354,6 +355,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
                   pressed && styles.pressed,
                 ]}
               >
+                {difficulty === "easy" && <QuantityDots value={c} />}
                 <Text style={styles.choiceText}>{numeral(c)}</Text>
               </Pressable>
             ))}

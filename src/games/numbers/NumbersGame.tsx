@@ -159,7 +159,7 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
       lockedRef.current = true;
       clearWrongTimer();
       if (!model) {
-        if (visualHelp) learning.hint();
+        if (visualHelp || misses >= 2) learning.hint();
         learning.finish(String(round.targetN));
       }
       sfx.good();

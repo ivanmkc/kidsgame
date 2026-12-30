@@ -146,7 +146,7 @@ function SpotItSolo({
   };
 
   const onTap = (symbol: number) => {
-    if (won || locked || roundClosedRef.current) return;
+    if (won || locked || roundClosedRef.current || wrongFlash === symbol) return;
     if (symbol === round.answer) {
       roundClosedRef.current = true;
       if (wrongTimerRef.current) {

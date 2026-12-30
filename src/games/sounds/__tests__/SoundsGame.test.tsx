@@ -174,7 +174,7 @@ describe("SoundsGame language switch safety", () => {
     fireEvent.click(incorrectTile);
 
     expect(wrongSpy).toHaveBeenCalledTimes(1);
-    expect(saySeqSpy).toHaveBeenCalledWith(["どれかな？", expect.any(String)]);
+    expect(saySeqSpy).toHaveBeenCalledWith([incorrectTile.getAttribute("aria-label"), "どれかな？", targetWord]);
 
     act(() => {
       vi.advanceTimersByTime(500);

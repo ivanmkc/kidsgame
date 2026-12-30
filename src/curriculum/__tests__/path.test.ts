@@ -13,18 +13,18 @@ describe("CURRICULUM_PATH", () => {
   });
 
   it("maps numeracy strand progressions", () => {
-    expect(CURRICULUM_PATH["numbers"]).toBe("count");
-    expect(CURRICULUM_PATH["count"]).toBe("compare");
-    expect(CURRICULUM_PATH["compare"]).toBe("balance");
-    expect(CURRICULUM_PATH["balance"]).toBe("sums");
+    expect(CURRICULUM_PATH["numbers"]).toBe("compare");
+    expect(CURRICULUM_PATH["count"]).toBe("numbers");
+    expect(CURRICULUM_PATH["compare"]).toBe("sums");
+    expect(CURRICULUM_PATH["sums"]).toBe("balance");
   });
 
   it("maps music strand progressions", () => {
-    expect(CURRICULUM_PATH["musicbox"]).toBe("samediff");
-    expect(CURRICULUM_PATH["samediff"]).toBe("highlow");
-    expect(CURRICULUM_PATH["highlow"]).toBe("bells");
+    expect(CURRICULUM_PATH["musicbox"]).toBe("highlow");
+    expect(CURRICULUM_PATH["samediff"]).toBe("bells");
+    expect(CURRICULUM_PATH["highlow"]).toBe("samediff");
     expect(CURRICULUM_PATH["bells"]).toBe("fastslow");
-    expect(CURRICULUM_PATH["fastslow"]).toBe("echobeat");
+    expect(CURRICULUM_PATH["fastslow"]).toBe("steadybeat");
     expect(CURRICULUM_PATH["steadybeat"]).toBe("echobeat");
   });
 
@@ -37,11 +37,11 @@ describe("CURRICULUM_PATH", () => {
     expect(CURRICULUM_PATH["shadow"]).toBe("diff");
     expect(CURRICULUM_PATH["diff"]).toBe("hidden");
     expect(CURRICULUM_PATH["hidden"]).toBe("oddone");
-    expect(CURRICULUM_PATH["oddone"]).toBe("cm-mixed");
-    expect(CURRICULUM_PATH["cm-mixed"]).toBe("memory");
-    expect(CURRICULUM_PATH["memory"]).toBe("puzzle");
-    expect(CURRICULUM_PATH["puzzle"]).toBe("rules");
-    expect(CURRICULUM_PATH["rules"]).toBe("spotit");
+    expect(CURRICULUM_PATH["oddone"]).toBe("rules");
+    expect(CURRICULUM_PATH["cm-mixed"]).toBe("puzzle");
+    expect(CURRICULUM_PATH["memory"]).toBe("cm-shapes");
+    expect(CURRICULUM_PATH["puzzle"]).toBe("escape");
+    expect(CURRICULUM_PATH["rules"]).toBe("cm-mixed");
   });
 
   it("contains only destinations that resolve to existing menu cards or shipped cards", () => {
