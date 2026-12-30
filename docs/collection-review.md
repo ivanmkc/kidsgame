@@ -1,5 +1,7 @@
 # Kids Game Box | Collection review
 
+[Implementation report and outstanding checks](collection-follow-through.md)
+
 ## TL;DR
 
 **Fix the dead Word Family entry first. Keep the six music activities and make them easier to tell apart. Give High or Low a real listening turn after its visual example.** The best immediate investment is helping children reach the right activity and knowing what their success means. Preserve saved progress, links, creative play and parental controls. No evidence here justifies deleting a working game.
