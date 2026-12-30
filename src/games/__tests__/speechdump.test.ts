@@ -90,3 +90,18 @@ describe("speech line dump", () => {
     }
   });
 });
+
+it("covers every listening and performance prompt in the localized recording job", () => {
+  const keys: UIKey[] = [
+    "shell.highlow.sub", "shell.bells.sub", "shell.samediff.sub",
+    "shell.fastslow.sub", "shell.steadybeat.sub", "shell.echobeat.sub",
+    "music.listen", "music.yourTurn", "music.high", "music.low",
+    "music.fast", "music.slow", "music.same", "music.different",
+  ];
+  const lines = Object.fromEntries(LANGS.map(({ id }) => [id, keys.map(key => t(id, key))]));
+  const expected = [highlow, fastslow, samediff, bells, steadybeat, echobeat].flatMap(collect => collect());
+  expect(new Set(Object.values(lines).flat())).toEqual(new Set(expected));
+  if (process.env.KGB_MUSIC_DUMP === "1") {
+    writeFileSync(process.env.KGB_MUSIC_FILE!, JSON.stringify(lines, null, 2));
+  }
+});

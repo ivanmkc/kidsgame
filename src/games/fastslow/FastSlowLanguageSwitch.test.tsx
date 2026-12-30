@@ -34,6 +34,7 @@ vi.mock('../../music', () => ({
   playSequence: vi.fn((notes, bpm, cb, onEnd) => defaultPlaySequenceImpl(notes, bpm, cb, onEnd)),
   stopSequence: vi.fn(),
   primeMusic: vi.fn(),
+  musicIsRunning: () => true,
 }));
 
 function LangHarness({

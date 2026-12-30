@@ -9,6 +9,7 @@ import { colors, fonts, shadows } from "../theme";
 
 export function MenuCard(props: {
   g: CardDef;
+  summary?: string;
   lang: Lang;
   cardWidth: number;
   onNavigate: (route: string) => void;
@@ -20,8 +21,10 @@ export function MenuCard(props: {
   const onNavigate = props.onNavigate;
   const preview = props.preview;
 
-  const level = useLearning().suggestedLevel(g.key);
-  const detail = difficultyDetail(g.key, level, lang);
+  const learning = useLearning();
+  const level = learning.suggestedLevel(g.key);
+  const detail = props.summary ?? difficultyDetail(g.key, level, lang,
+    learning.automatic ? learning.report(g.key)?.evidence ?? [] : undefined);
   const title = t(lang, `card.${g.key}.title` as const);
   const blurb = t(lang, `card.${g.key}.blurb` as const);
   const onPress = () => onNavigate(g.route);

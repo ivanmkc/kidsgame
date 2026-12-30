@@ -19,7 +19,7 @@ import {
   buildBoard,
   hasCaptionableCards,
   isMatch,
-  pairsForDifficulty,
+  practicePairs,
   updateBoardLang,
 } from "./logic";
 
@@ -39,8 +39,12 @@ export function ConceptMatchGame({
   difficulty = "medium",
 }: ConceptMatchGameProps) {
   const learning = useLearning();
-  const activePairs = pairs ?? pairsForDifficulty(difficulty, deck);
   const cardKey = (deck && DECK_TO_CARD_KEY[deck]) ?? "memory";
+  // Pin the board while evidence updates. A successful flip must never
+  // rebuild the board under the child's fingers.
+  const activePairs = React.useMemo(() => pairs ?? practicePairs(difficulty, deck,
+    learning.automatic ? learning.report(cardKey)?.evidence ?? [] : undefined
+  ), [pairs, difficulty, deck, learning.automatic]);
   const groupSimilar = difficulty !== "easy";
 
   useLangEpoch(lang);
@@ -128,6 +132,11 @@ export function ConceptMatchGame({
   }, [won, lang]);
 
   const resetGame = useCallback(() => {
+    if (learning.automatic && pairs === undefined &&
+        practicePairs(difficulty, deck, learning.report(cardKey)?.evidence ?? []) !== activePairs) {
+      learning.replay();
+      return;
+    }
     setRoundKey((k) => k + 1);
     setBoard(
       buildBoard(
@@ -140,7 +149,7 @@ export function ConceptMatchGame({
       ),
     );
     reset();
-  }, [deck, lang, activePairs, groupSimilar, reset]);
+  }, [deck, lang, activePairs, groupSimilar, reset, difficulty, learning, pairs, cardKey]);
 
   const handleFlip = useCallback(
     (card: ConceptMatchCard) => {
@@ -153,6 +162,7 @@ export function ConceptMatchGame({
     [faceUp, matched, lockRef, onFlip, won],
   );
 
+  const audible = board.find(c => c.display.type === "audio" && faceUp.includes(c.key));
   const totalPairs = Math.floor(board.length / 2);
 
   return (
@@ -163,6 +173,14 @@ export function ConceptMatchGame({
       lang={lang}
       right={
         <View style={styles.headerRight}>
+          {audible && !won && (
+            <Pressable testID="concept-replay" accessibilityRole="button"
+              accessibilityLabel={t(lang, "spell.hearAgain")}
+              onPress={() => say(audible.speech)}
+              style={{ padding: 10 }}>
+              <Text style={{ fontSize: 22 }}>🔊</Text>
+            </Pressable>
+          )}
           {hasCaptionableCards(board) && (
             <Pressable
               onPress={() => setCaptions((c) => !c)}
@@ -206,7 +224,7 @@ export function ConceptMatchGame({
                   }
                   testID={`concept-card-${card.key}`}
                   sparkleTrigger={card.conceptId}
-                  renderCardFace={() => renderCardFace(card, cardW, captions)}
+                  renderCardFace={() => renderCardFace(card, cardW, captions, roundKey)}
                 />
               );
             })
@@ -232,6 +250,7 @@ function renderCardFace(
   card: ConceptMatchCard,
   size: number,
   captions: boolean,
+  roundKey: number,
 ) {
   const { display } = card;
   switch (display.type) {
@@ -242,6 +261,8 @@ function renderCardFace(
           style={[
             styles.cardText,
             {
+              ...(roundKey % 2 && display.text.length === 1 && /[A-Za-z]/.test(display.text)
+                ? { fontFamily: fonts.bodyReg } : {}),
               fontSize:
                 display.text.length <= 2
                   ? size * 0.42
@@ -307,9 +328,11 @@ function renderCardFace(
       );
     }
     case "dots": {
-      const dotSize = Math.max(8, Math.min(size * 0.16, 16));
+      const dotSize = Math.min(size * 0.16, 16);
+      const gap = Math.min(6, size * 0.05);
+      const cols = roundKey % 2 && display.count <= 6 ? 2 : 3;
       return (
-        <View testID={`card-dots-${card.key}`} style={styles.dotsWrap}>
+        <View testID={`card-dots-${card.key}`} style={[styles.dotsWrap, { gap, width: cols * (dotSize + gap) }]}>
           {Array.from({ length: display.count }, (_, i) => (
             <View
               key={i}

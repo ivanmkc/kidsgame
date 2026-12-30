@@ -443,12 +443,56 @@ def merge_entries(entries: dict[str, str]) -> None:
         "export const VOICE: Record<string, string> = {\n" + body + "};\n")
 
 
+def music_prompts(check_only: bool) -> None:
+    """Collect current translations so an outdated dump cannot hide a gap."""
+    from verify_story_audio import load_voice_map
+    import os
+    with tempfile.TemporaryDirectory() as tmp:
+        dump = Path(tmp) / "music.json"
+        subprocess.run(["node_modules/.bin/vitest", "run", "src/games/__tests__/speechdump.test.ts"],
+                       cwd=ROOT, check=True, env={**os.environ, "KGB_MUSIC_DUMP": "1",
+                                                 "KGB_MUSIC_FILE": str(dump)})
+        lines = json.loads(dump.read_text())
+    index = load_voice_map()
+    missing = {}
+    for lang, prompts in lines.items():
+        for prompt in prompts:
+            text = spoken_form(prompt)
+            key = text if lang == "en" else f"{lang}|{text}"
+            if key not in index or not (VOICE_DIR / index[key]).is_file():
+                missing[key] = (lang, text)
+    print(f"{len(missing)} missing music recordings across {len(lines)} locales", flush=True)
+    if not missing:
+        return
+    if check_only:
+        raise SystemExit("\n".join(missing))
+    import google.auth
+    google.auth.default()
+    rendered = {}
+    for key, (lang, text) in missing.items():
+        if lang == "en":
+            name = fname_for(text) if synth((text, STYLES["instruction"])) else None
+        else:
+            result = synth_lang((lang, text))
+            name = result[1] if result else None
+        if name and duration_ok(text, VOICE_DIR / name):
+            rendered[key] = name
+    if rendered.keys() != missing.keys():
+        raise SystemExit(f"Unverified music clips: {sorted(missing.keys() - rendered.keys())}")
+    merge_entries(rendered)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--reading-only", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--music-only", action="store_true", help="Generate missing music prompts")
+    mode.add_argument("--check-music", action="store_true", help="Check music index coverage without synthesizing")
+    mode.add_argument("--reading-only", action="store_true",
                         help="Render missing English reading prompts without changing other clips")
     args = parser.parse_args()
     VOICE_DIR.mkdir(parents=True, exist_ok=True)
+    if args.music_only or args.check_music:
+        return music_prompts(args.check_music)
     if args.reading_only:
         prompts = reading_lines()
         rendered = {t: fname_for(t) for t in prompts if synth((t, READING_STYLE))

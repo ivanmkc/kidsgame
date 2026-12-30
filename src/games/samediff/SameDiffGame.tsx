@@ -18,7 +18,7 @@ import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
 import { isMuted, saySequence, sayThen, sfx, stopNarration } from "../../sound";
-import { playSequence, stopSequence } from "../../music";
+import { musicIsRunning, primeMusic, playSequence, stopSequence } from "../../music";
 import { useWinLine } from "../winlines";
 import {
   makeSameDiffRound,
@@ -32,12 +32,13 @@ import {
 } from "./logic";
 
 interface Props {
+  shortSession?: boolean;
   onHome: () => void;
   difficulty: Difficulty;
   lang: Lang;
 }
 
-export function SameDiffGame({ onHome, difficulty, lang }: Props) {
+export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) {
   const learning = useLearning();
   const { isValid } = useLangEpoch(lang);
   const { width, height } = useWindowDimensions();
@@ -45,13 +46,17 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
   const langRef = useRef(lang);
   langRef.current = lang;
   const hasMountedRef = useRef(false);
-  const total = roundsToWin(difficulty);
+  // A forced hint every three turns would make seven independent
+  // answers in an eight-turn mastery window impossible.
+  const needsExample = () => !shortSession || !learning.report("samediff")?.evidence.includes(true);
+  const total = shortSession ? 3 : roundsToWin(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const [round, setRound] = useState<SameDiffRound>(() =>
     makeSameDiffRound(rngRef.current, difficulty),
   );
   const [displayRound, setDisplayRound] = useState<SameDiffRound>(round);
   const historyRef = useRef<number[]>([round.phraseIdx]);
+  const [guided, setGuided] = useState(needsExample);
   const [score, setScore] = useState(0);
   const [phase, setPhase] = useState<
     "listenA" | "listenB" | "pick" | "transition"
@@ -108,7 +113,9 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
         r.phraseA,
         120,
         (idx) => {
-          if (roundEpochRef.current === epoch) setActiveNote(idx);
+          if (roundEpochRef.current !== epoch) return;
+          if (!musicIsRunning()) setGuided(true);
+          setActiveNote(idx);
         },
         () => {
           if (roundEpochRef.current !== epoch) return;
@@ -121,11 +128,14 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
               r.phraseB,
               120,
               (idx) => {
-                if (roundEpochRef.current === epoch) setActiveNote(idx);
+                if (roundEpochRef.current !== epoch) return;
+                if (!musicIsRunning()) setGuided(true);
+                setActiveNote(idx);
               },
               () => {
                 if (roundEpochRef.current !== epoch) return;
                 setActiveNote(null);
+                if (!musicIsRunning()) setGuided(true);
                 setPhase("pick");
               },
             );
@@ -184,12 +194,14 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
   const onPick = (picked: "same" | "different") => {
     if (won || phase !== "pick" || lockedRef.current) return;
     if (wrongPickRef.current === picked) return;
+    if (!isMuted()) primeMusic();
     stopNarration();
     if (isCorrect(round, picked)) {
       lockedRef.current = true;
       if (wrongTimer.current) clearTimeout(wrongTimer.current);
       wrongPickRef.current = null;
       setPhase("transition");
+      if (guided) learning.hint();
       learning.finish();
       sfx.good();
       setCorrectPick(picked);
@@ -205,6 +217,7 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
           ...historyRef.current,
         ]);
         historyRef.current.push(nextRound.phraseIdx);
+        setGuided(false);
         setRound(nextRound);
       } else {
         if (winTimer.current) clearTimeout(winTimer.current);
@@ -215,6 +228,7 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
         }, 1000);
       }
     } else {
+      setGuided(true);
       learning.miss();
       sfx.wrong();
       firstTryRef.current = false;
@@ -240,6 +254,7 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
       stopNarration();
       stopSequence();
       lockedRef.current = true;
+      if (!isMuted()) primeMusic();
       playRound(round);
     }
   };
@@ -260,6 +275,7 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
     firstTryRef.current = true;
     setPhase("listenA");
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
+    setGuided(needsExample());
     setScore(0);
     setRoundIndex(0);
     wrongPickRef.current = null;
@@ -324,8 +340,9 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
     inputRange: [0, 1],
     outputRange: [1, 1.04],
   });
-  const ratiosA = phrasePitchRatios(displayRound, displayRound.phraseA);
-  const ratiosB = phrasePitchRatios(displayRound, displayRound.phraseB);
+  const contours = guided || phase === "transition";
+  const ratiosA = contours ? phrasePitchRatios(displayRound, displayRound.phraseA) : displayRound.phraseA.map(() => 0.5);
+  const ratiosB = contours ? phrasePitchRatios(displayRound, displayRound.phraseB) : displayRound.phraseB.map(() => 0.5);
 
   return (
     <GameShell
@@ -463,27 +480,34 @@ export function SameDiffGame({ onHome, difficulty, lang }: Props) {
               isLandscape && styles.pickContainerLandscape,
             ]}
           >
-            <Pressable
-              onPress={replay}
-              testID="samediff-replay"
-              accessibilityRole="button"
-              accessibilityLabel={t(lang, "spell.hearAgain")}
-              style={({ pressed }) => [
-                styles.replayBtn,
-                shadows.soft,
-                isLandscape && styles.replayBtnLandscape,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text
-                style={[
-                  styles.replayText,
-                  isLandscape && styles.replayTextLandscape,
+            <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
+              {!contours && <Pressable testID="samediff-hint" accessibilityRole="button"
+                accessibilityLabel={t(lang, "activity.showMusic")} onPress={() => setGuided(true)}
+                style={[styles.replayBtn, isLandscape && styles.replayBtnLandscape]}>
+                <Text style={{ fontSize: 25 }}>👀</Text>
+              </Pressable>}
+              <Pressable
+                onPress={replay}
+                testID="samediff-replay"
+                accessibilityRole="button"
+                accessibilityLabel={t(lang, "spell.hearAgain")}
+                style={({ pressed }) => [
+                  styles.replayBtn,
+                  shadows.soft,
+                  isLandscape && styles.replayBtnLandscape,
+                  pressed && styles.pressed,
                 ]}
               >
-                🔊
-              </Text>
-            </Pressable>
+                <Text
+                  style={[
+                    styles.replayText,
+                    isLandscape && styles.replayTextLandscape,
+                  ]}
+                >
+                  🔊
+                </Text>
+              </Pressable>
+            </View>
             <View
               style={[
                 styles.pickRow,

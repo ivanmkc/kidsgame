@@ -1810,6 +1810,38 @@ describe("guided and independent pitch turns", () => {
     vi.useRealTimers();
   });
 
+  it("allows returning sampler players to reach seven independent turns in eight", () => {
+    vi.useFakeTimers();
+    vi.spyOn(music, "musicIsRunning").mockReturnValue(true);
+    vi.spyOn(highLowLogic, "makeHighLowRound").mockImplementation(() => ({ noteA: 72, noteB: 60 }));
+    vi.spyOn(music, "playSequence").mockImplementation((_, __, note, done) => {
+      note?.(0);
+      done?.();
+      return () => {};
+    });
+    const progress = fresh();
+    function TestGame() {
+      const defaults = useLearning();
+      const [practice] = React.useState(() => session(progress, "all", () => {}));
+      return (
+        <Learning.Provider value={{ ...defaults, ...practice, report: () => progress }}>
+          <HighLowGame shortSession onHome={() => {}} difficulty="easy" lang="en" />
+        </Learning.Provider>
+      );
+    }
+    for (let visit = 0; visit < 3; visit++) {
+      const view = render(<TestGame />);
+      for (let i = 0; i < (visit === 2 ? 2 : 3); i++) {
+        if (i > 0) act(() => vi.advanceTimersByTime(1000));
+        act(() => vi.advanceTimersByTime(400));
+        fireEvent.click(screen.getByTestId("highlow-low"));
+      }
+      view.unmount();
+    }
+    expect(progress.independent).toBe(7);
+    expect(progress.level).toBe("medium");
+  });
+
   it.each([true, false])("tracks help separately when playback is running: %s", running => {
     vi.useFakeTimers();
     vi.spyOn(music, "musicIsRunning").mockReturnValue(running);

@@ -33,17 +33,21 @@ import {
 } from "./logic";
 
 interface Props {
+  shortSession?: boolean;
   onHome: () => void;
   difficulty: Difficulty;
   lang: Lang;
 }
 
-export function HighLowGame({ onHome, difficulty, lang }: Props) {
+export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
   const learning = useLearning();
   const { epoch, isValid } = useLangEpoch(lang);
   const { width, height } = useWindowDimensions();
   const layout = highLowLayout(width, height);
-  const total = roundsToWin(difficulty);
+  // A forced hint every three turns would make seven independent
+  // answers in an eight-turn mastery window impossible.
+  const needsExample = () => !shortSession || !learning.report("highlow")?.evidence.includes(true);
+  const total = shortSession ? 3 : roundsToWin(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const lockedRef = useRef(false);
   const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -57,7 +61,7 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
   );
   // Show one worked example. Keep assistance sticky through replays of
   // the same pair so a previously revealed answer never counts as unaided.
-  const [showContour, setShowContour] = useState(true);
+  const [showContour, setShowContour] = useState(needsExample);
   const [score, setScore] = useState(0);
   const [roundIndex, setRoundIndex] = useState(0);
   const [phase, setPhase] = useState<"listen" | "pick" | "celebrate">("listen");
@@ -311,7 +315,7 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
     stopNarration();
     lockedRef.current = false;
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
-    setShowContour(true);
+    setShowContour(needsExample());
     setScore(0);
     setRoundIndex(0);
     setWon(false);

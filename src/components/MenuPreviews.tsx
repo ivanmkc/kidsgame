@@ -8,6 +8,7 @@ import { DiffScene, baseImage, manifest } from '../manifest';
 import { colors, fonts } from '../theme';
 
 export function previewFor(key: string, lang: Lang): React.ReactNode {
+  if (key === 'letters' && lang === 'ja') return <ActivityPreview symbols={['あ', '🔎', 'い']} />;
   if (key === 'monster') return (
     <View style={[styles.iconRow, { backgroundColor: '#ebe5ff' }]}>
       <Monster size={90} index={0} />
@@ -24,6 +25,18 @@ export function previewFor(key: string, lang: Lang): React.ReactNode {
         </View>)}
     </View>
   );
+  if (key === 'count' || key === 'compare') {
+    return (
+      <View style={styles.iconRow}>
+        {(key === 'count' ? [3] : [1, 3]).map(n => (
+          <View key={n} style={{ padding: 6, borderRadius: 18, backgroundColor: colors.card }}>
+            <Text style={{ fontSize: 26 }}>{'🍎'.repeat(n)}</Text>
+          </View>
+        ))}
+        {key === 'count' && <Text style={{ fontSize: 32, color: colors.ink }}>3</Text>}
+      </View>
+    );
+  }
   if (key === 'icons0') return <SpotItPreview />;
   if (key === 'icons8') return <MemoryPreview />;
   if (key === 'icons13') return <ShadowPreview />;
@@ -38,8 +51,8 @@ export function previewFor(key: string, lang: Lang): React.ReactNode {
     return src ? <Image source={src} style={styles.preview} /> : <EscapePreview />;
   }
   if (key === 'carmode') return <CarModePreview />;
-  const symbols = musicSymbols[key];
-  if (symbols) return <MusicPreview symbols={symbols} />;
+  const symbols = activitySymbols[key];
+  if (symbols) return <ActivityPreview symbols={symbols} />;
 
   const scene =
     key === 'diff'
@@ -214,8 +227,26 @@ function CarModePreview() {
   );
 }
 
-// Music Games preview: notes and instruments
-const musicSymbols: Partial<Record<string, string[]>> = {
+// Task-specific cues remain legible when the card title cannot be read.
+const activitySymbols: Partial<Record<string, string[]>> = {
+  sticker: ['🌈', '🦋', '🌻'],
+  letters: ['A', '🔎', 'B'],
+  sounds: ['👂', '🐶'],
+  rhyme: ['🐸', '🐶'],
+  spell: ['🧩', 'A', 'B'],
+  listenchoose: ['🔊', '🍎', '🍌'],
+  'cm-picword': ['🐈', '📖'],
+  'cm-picspeak': ['🍓', '🔊'],
+  'cm-colors': ['🔴', '🔵', '🟡'],
+  'cm-letters': ['A', '↔', 'a'],
+  'cm-numdots': ['3', '↔', '⚂'],
+  'cm-numhan': ['3', '↔', '三'],
+  'cm-animals': ['🐄', '🔊'],
+  'cm-shapes': ['🔺', '🍕'],
+  'cm-mixed': ['🟣', 'B', '🐢'],
+  numbers: ['1', '2', '3'],
+  balance: ['⚖️', '3', '?'],
+  sums: ['🍎', '+', '🍏'],
   highlow: ['↗️', '🎵', '↘️'],
   bells: ['🔔', '🔔', '🔔'],
   echobeat: ['🥁', '➡️', '👏'],
@@ -224,7 +255,7 @@ const musicSymbols: Partial<Record<string, string[]>> = {
   samediff: ['🎶', '❔', '🎶'],
 };
 
-function MusicPreview({ symbols }: { symbols: string[] }) {
+function ActivityPreview({ symbols }: { symbols: string[] }) {
   return (
     <View style={styles.iconRow} aria-hidden>
       {symbols.map((symbol, index) => (

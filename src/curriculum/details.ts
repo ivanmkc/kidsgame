@@ -15,10 +15,10 @@ import { t } from "../i18n";
 import { Lang } from "../lang";
 import type { CardKey } from "../menuCards";
 import { settingsForNumbers } from "../games/numbers/logic";
-import { ConceptMatchDeck, DECK_TO_CARD_KEY, pairsForDifficulty } from "../games/conceptmatch/logic";
+import { ConceptMatchDeck, DECK_TO_CARD_KEY, practicePairs } from "../games/conceptmatch/logic";
 import { CURRICULUM } from "./content";
 
-export function difficultyDetail(key: CardKey, level: Difficulty, lang: Lang) {
+export function difficultyDetail(key: CardKey, level: Difficulty, lang: Lang, recent?: readonly boolean[]) {
   const settings = settingsFor(level);
   const { count, compare, balance, sums } = CURRICULUM.numbers;
   const search = (n: number, hint: boolean) =>
@@ -28,7 +28,7 @@ export function difficultyDetail(key: CardKey, level: Difficulty, lang: Lang) {
   const pairs = (n: number) => t(lang, "detail.pairs", { n });
   const deck = (Object.keys(DECK_TO_CARD_KEY) as ConceptMatchDeck[])
     .find(id => DECK_TO_CARD_KEY[id] === key);
-  if (deck) return pairs(pairsForDifficulty(level, deck));
+  if (deck) return pairs(practicePairs(level, deck, recent));
   switch (key) {
     case "highlow": return rounds(highlowRounds(level));
     case "fastslow": return rounds(fastslowRounds(level));
@@ -37,8 +37,8 @@ export function difficultyDetail(key: CardKey, level: Difficulty, lang: Lang) {
     case "steadybeat": return rounds(steadybeatRounds(level));
     case "samediff": return rounds(samediffRounds(level));
     case "bingo": {
-      const n = settingsForBingo(level, lang).gridSize;
-      return `${n} × ${n}`;
+      const { gridSize: n, mode } = settingsForBingo(level, lang);
+      return `${n} × ${n}` + (mode === "phonics" ? " · " + t(lang, "activity.phonics") : "");
     }
     case "letters": return tiles(settingsForLetters(level, lang).tiles);
     case "sounds": return tiles(settingsForSounds(level).tiles);

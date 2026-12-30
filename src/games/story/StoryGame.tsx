@@ -22,10 +22,66 @@ interface Props {
 }
 
 
+// Keep the illustrated page underneath. A stalled request, missing event or
+// blocked autoplay must never leave a child trapped between two pages.
+function ActionClip({ src, finish, lang, still }: { still: boolean; src: string; finish: () => void; lang: Lang }) {
+  const done = useRef(false);
+  const latest = useRef(finish);
+  latest.current = finish;
+  const position = useRef(0);
+  const complete = React.useCallback(() => {
+    if (done.current) return;
+    done.current = true;
+    latest.current();
+  }, []);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const watch = React.useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(complete, 3500);
+  }, [complete]);
+  useEffect(() => {
+    if (still) complete();
+    else watch();
+    return () => { if (timer.current) clearTimeout(timer.current); };
+  }, [watch, still, complete]);
+  return (
+    <View style={StyleSheet.absoluteFill} testID="story-clip">
+      {React.createElement('video', {
+        src, autoPlay: true, muted: true, playsInline: true,
+        onTimeUpdate: (event: React.SyntheticEvent<HTMLVideoElement>) => {
+          const time = event.currentTarget.currentTime;
+          if (time > position.current) watch();
+          position.current = time;
+        },
+        onEnded: complete, onError: complete,
+        style: { width: '100%', height: '100%', objectFit: 'cover' },
+      })}
+      <Pressable testID="story-skip" accessibilityRole="button"
+        accessibilityLabel={t(lang, 'activity.skip')} onPress={complete}
+        style={{ position: 'absolute', right: 8, bottom: 8, padding: 12, borderRadius: 24, backgroundColor: colors.card }}>
+        <Text style={{ fontSize: 24 }}>⏭️</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function prefersStill(): boolean {
+  return Platform.OS === 'web' && typeof window !== 'undefined' &&
+    !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+}
+
 // A narrated picture story where the kid steers: every node is spoken
 // aloud (pre-readers), two big choices branch the tale, four endings per
 // story make replays genuinely different.
 export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang = 'en' }: Props) {
+  const [still, setStill] = useState(prefersStill);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const update = () => setStill(!!query?.matches);
+    query?.addEventListener?.('change', update);
+    return () => query?.removeEventListener?.('change', update);
+  }, []);
   const stories = manifest.stories ?? [];
   const story = stories.find((s) => s.id === sceneId) ?? null;
   const [nodeId, setNodeId] = useState('start');
@@ -89,8 +145,8 @@ export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang =
     for (const c of node.choices ?? []) {
       const next = story.nodes[c.next];
       if (next?.image) push(Image.resolveAssetSource ? Image.resolveAssetSource(SCENE_IMAGES[next.image]) : SCENE_IMAGES[next.image]);
-      if (c.video) urls.push(c.video);
-      if (next && !next.choices?.length && next.video) urls.push(next.video);
+      if (!still && c.video) urls.push(c.video);
+      if (!still && next && !next.choices?.length && next.video) urls.push(next.video);
     }
     const cleanups: (() => void)[] = [];
     for (const u of urls) {
@@ -107,7 +163,7 @@ export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang =
       }
     }
     return () => { cleanups.forEach((f) => f()); };
-  }, [story, node]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [story, node, still]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
   useEffect(() => {
@@ -179,6 +235,7 @@ export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang =
     setNodeId(next);
   };
   const goBack = () => {
+    if (clip) return;
     if (pickTimer.current) {
       clearTimeout(pickTimer.current);
       pickTimer.current = null;
@@ -193,6 +250,7 @@ export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang =
     }
   };
   const goForward = () => {
+    if (clip) return;
     if (pickTimer.current) {
       clearTimeout(pickTimer.current);
       pickTimer.current = null;
@@ -216,6 +274,11 @@ export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang =
     sfx.tap();
     const choiceLabel = (lang !== 'en' ? c.t?.[lang] : undefined) ?? c.label;
     say(choiceLabel);
+    if (still) {
+      advance(c.next);
+      animating.current = false;
+      return;
+    }
     // Veo clip of the hero doing the action, when one exists; zoom otherwise
     if (c.video && Platform.OS === 'web') {
       setClip({ src: c.video, next: c.next });
@@ -271,7 +334,7 @@ export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang =
             }}
           >
             <Image source={SCENE_IMAGES[node.image]} style={{ width: imgW, height: imgH }} resizeMode="cover" />
-            {isEnd && node.video && Platform.OS === 'web' ? (
+            {!still && isEnd && node.video && Platform.OS === 'web' ? (
               // the ending scene comes alive: gentle looping ambient clip
               // over the still (which doubles as the loading poster)
               <View style={StyleSheet.absoluteFill} pointerEvents="none" testID="story-end-clip">
@@ -307,17 +370,7 @@ export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang =
               : null}
           </Animated.View>
           {clip && Platform.OS === 'web' ? (
-            <View style={StyleSheet.absoluteFill} testID="story-clip">
-              {React.createElement('video', {
-                src: clip.src,
-                autoPlay: true,
-                muted: true,
-                playsInline: true,
-                onEnded: onClipDone,
-                onError: onClipDone,
-                style: { width: '100%', height: '100%', objectFit: 'cover' },
-              })}
-            </View>
+            <ActionClip still={still} key={clip.src} src={clip.src} finish={onClipDone} lang={lang} />
           ) : null}
           {/* No in-story back button: remembering the path IS the game.
               Arrow keys remain as a desktop/dev affordance. */}

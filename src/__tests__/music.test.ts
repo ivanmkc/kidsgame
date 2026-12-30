@@ -190,6 +190,19 @@ describe('music', () => {
     music.playNote(60);
   });
 
+  it('retains timed visual prompts when AudioContext is denied', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('window', { AudioContext: class { constructor() { throw new Error('denied'); } } });
+    const notes = vi.fn(), drums = vi.fn(), done = vi.fn();
+    music.playSequence([{ m: 60, b: 1 }], 120, notes, done);
+    music.playDrumSequence([0.5], drums, done);
+    expect(done).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(2000);
+    expect(notes).toHaveBeenCalledWith(0);
+    expect(drums).toHaveBeenCalled();
+    expect(done).toHaveBeenCalledTimes(2);
+  });
+
   it('supports webkitAudioContext fallback', () => {
     const fake = setupWebAudio({ webkitOnly: true });
     music.playNote(60);

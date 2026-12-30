@@ -43,6 +43,25 @@ describe("sound sayThen", () => {
     vi.useRealTimers();
   });
 
+  it("falls back once when the recording fails and ignores late failures", async () => {
+    const speak = vi.fn(), done = vi.fn();
+    vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn() });
+    vi.stubGlobal("SpeechSynthesisUtterance", class {});
+    try {
+      playImpl = () => Promise.reject(new Error("missing"));
+      sound.saySequence(["A big egg!"], done);
+      const fail = lastAudio!.onerror!;
+      lastAudio!.dispatchEvent(new Event("error"));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(speak).toHaveBeenCalledTimes(1);
+      speak.mock.calls[0][0].onerror();
+      expect(done).toHaveBeenCalledTimes(1);
+      sound.stopNarration();
+      fail.call(lastAudio!, new Event("error"));
+      expect(speak).toHaveBeenCalledTimes(1);
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   it("runs done callback when narration sequence completes", () => {
     const done = vi.fn();
     sound.sayThen(["A big egg!"], done);
@@ -104,6 +123,17 @@ describe("sound sayThen", () => {
     vi.advanceTimersByTime(4999);
     expect(done).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it("discards the rest of a stalled queue at the cap", () => {
+    const done = vi.fn();
+    sound.sayThen(["A big egg!", "A flamingo!"], done, 100);
+    const clip = lastAudio!.src;
+    const late = lastAudio!.onended!;
+    vi.advanceTimersByTime(101);
+    late.call(lastAudio!, new Event("ended"));
+    expect(lastAudio!.src).toBe(clip);
     expect(done).toHaveBeenCalledTimes(1);
   });
 

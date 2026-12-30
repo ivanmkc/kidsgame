@@ -18,7 +18,7 @@ import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
 import { say, saySequence, sayThen, sfx, stopNarration } from "../../sound";
-import { playSequence, stopSequence, primeMusic } from "../../music";
+import { musicIsRunning, playSequence, stopSequence, primeMusic } from "../../music";
 import { useWinLine } from "../winlines";
 import {
   makeFastSlowRound,
@@ -32,6 +32,7 @@ import {
 } from "./logic";
 
 interface Props {
+  shortSession?: boolean;
   onHome: () => void;
   difficulty: Difficulty;
   lang: Lang;
@@ -39,7 +40,7 @@ interface Props {
 
 const LISTEN_DELAY_MS = 1000;
 
-export function FastSlowGame({ onHome, difficulty, lang }: Props) {
+export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) {
   const learning = useLearning();
   const { epoch, isValid } = useLangEpoch(lang);
   useLayoutEffect(() => {
@@ -47,7 +48,10 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
   }, []);
   const { width } = useWindowDimensions();
   const layout = fastSlowLayout(width);
-  const total = roundsToWin(difficulty);
+  // A forced hint every three turns would make seven independent
+  // answers in an eight-turn mastery window impossible.
+  const needsExample = () => !shortSession || !learning.report("fastslow")?.evidence.includes(true);
+  const total = shortSession ? 3 : roundsToWin(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const lockedRef = useRef(false);
   const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -59,6 +63,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
   const feedbackSpeechRef = useRef<string[] | null>(null);
   const notePulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const notePulse = useRef(new Animated.Value(1)).current;
+  const [guided, setGuided] = useState(needsExample);
   const [notesPlayed, setNotesPlayed] = useState(0);
   const [activeNote, setActiveNote] = useState<number | null>(null);
   const [history, setHistory] = useState<("fast" | "slow")[]>([]);
@@ -105,6 +110,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
         r.bpm,
         (index) => {
           if (roundEpochRef.current === epoch) {
+            if (!musicIsRunning()) setGuided(true);
             setNotesPlayed(index + 1);
             setActiveNote(index);
             notePulse.stopAnimation();
@@ -133,6 +139,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
             stopNotePulse();
             setInstructionalTempo(null);
             lockedRef.current = false;
+            if (!musicIsRunning()) setGuided(true);
             setPhase("pick");
           }
         },
@@ -218,6 +225,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
     if (isCorrect(round, picked)) {
       lockedRef.current = true;
       clearWrongTimer();
+      if (guided) learning.hint();
       learning.finish();
       sfx.good();
       setSparkKey((k) => k + 1);
@@ -231,6 +239,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
         transitionTimerRef.current = setTimeout(() => {
           lockedRef.current = false;
           roundEpochRef.current++;
+          setGuided(false);
           setRound(makeFastSlowRound(rngRef.current, difficulty, nextHistory));
         }, 1000);
       } else {
@@ -240,6 +249,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
       }
     } else {
       lockedRef.current = true;
+      setGuided(true);
       learning.miss();
       sfx.wrong();
       wrongPickRef.current = picked;
@@ -279,6 +289,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
   const replay = () => {
     primeMusic();
     if (!isValid() || phase !== "pick") return;
+    stopNarration();
     stopSequence();
     stopNotePulse();
     if (listenTimerRef.current) clearTimeout(listenTimerRef.current);
@@ -307,6 +318,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
     setScore(0);
     setWon(false);
     setInstructionalTempo(null);
+    setGuided(needsExample());
     setHistory([]);
     setRound(makeFastSlowRound(rngRef.current, difficulty, []));
   };
@@ -360,15 +372,15 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
             style={[
               styles.listenCard,
               shadows.soft,
-              activeNote !== null && styles.listenCardActive,
+              guided && activeNote !== null && styles.listenCardActive,
             ]}
           >
             <Animated.Text
               testID="fastslow-note-pulse"
-              aria-selected={activeNote !== null}
+              aria-selected={guided && activeNote !== null}
               style={[
                 styles.listenEmoji,
-                { transform: [{ scale: notePulse }] },
+                { transform: [{ scale: guided ? notePulse : 1 }] },
               ]}
             >
               🎶
@@ -378,7 +390,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
                 <View
                   key={i}
                   testID={`melody-dot-${i}`}
-                  style={[styles.melodyDot, i < notesPlayed && styles.melodyDotFilled]}
+                  style={[styles.melodyDot, guided && i < notesPlayed && styles.melodyDotFilled]}
                 />
               ))}
             </View>
@@ -439,28 +451,36 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
                 ) : null}
               </Pressable>
             </Animated.View>
-            <Pressable
-              onPress={replay}
-              testID="fastslow-replay"
-              accessibilityRole="button"
-              accessibilityLabel={t(lang, "music.replay")}
-              style={({ pressed }) => [
-                styles.replayBtn,
-                {
-                  width: layout.replaySize,
-                  height: layout.replaySize,
-                  borderRadius: layout.replaySize / 2,
-                },
-                shadows.soft,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text
-                style={[styles.replayText, { fontSize: layout.replayFontSize }]}
+            <View style={{ alignItems: "center", gap: 12 }}>
+              <Pressable
+                onPress={replay}
+                testID="fastslow-replay"
+                accessibilityRole="button"
+                accessibilityLabel={t(lang, "music.replay")}
+                style={({ pressed }) => [
+                  styles.replayBtn,
+                  {
+                    width: layout.replaySize,
+                    height: layout.replaySize,
+                    borderRadius: layout.replaySize / 2,
+                  },
+                  shadows.soft,
+                  pressed && styles.pressed,
+                ]}
               >
-                🔊
-              </Text>
-            </Pressable>
+                <Text
+                  style={[styles.replayText, { fontSize: layout.replayFontSize }]}
+                >
+                  🔊
+                </Text>
+              </Pressable>
+              {!guided && phase === "pick" && <Pressable testID="fastslow-hint"
+                accessibilityRole="button" accessibilityLabel={t(lang, "activity.showMusic")}
+                style={[styles.replayBtn, { width: layout.replaySize, height: layout.replaySize }]}
+                onPress={() => { setGuided(true); replay(); }}>
+                <Text style={{ fontSize: layout.replayFontSize }}>👀</Text>
+              </Pressable>}
+            </View>
             <Animated.View style={{ transform: [{ scale: pickScale }] }}>
               <Pressable
                 onPress={() => onPick("slow")}

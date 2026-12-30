@@ -68,26 +68,26 @@ const readingCards: CardDef[] = [
 
 export const WORD_CARDS: CardDef[] = [
   ...(READING_ENABLED ? readingCards : []),
-  { route: 'letters', color: '#E85D75', key: 'letters', preview: 'icons0' },
-  { route: 'sounds', color: '#5DA9E8', key: 'sounds', preview: 'icons8' },
-  { route: 'rhyme', color: '#9C6FD6', key: 'rhyme', preview: 'icons13' },
+  { route: 'letters', color: '#E85D75', key: 'letters', preview: 'letters' },
+  { route: 'sounds', color: '#5DA9E8', key: 'sounds', preview: 'sounds' },
+  { route: 'rhyme', color: '#9C6FD6', key: 'rhyme', preview: 'rhyme' },
   // Word Family has translations, but no screen yet. Keep it out of the menu.
-  { route: 'spell', color: '#4FB06D', key: 'spell', preview: 'icons20' },
-  { route: 'listenchoose', color: '#E8874F', key: 'listenchoose', preview: 'icons0' },
-  { route: 'cm-picword', color: '#E8874F', key: 'cm-picword', preview: 'icons0' },
-  { route: 'cm-picspeak', color: '#4FB06D', key: 'cm-picspeak', preview: 'icons8' },
-  { route: 'cm-colors', color: '#9C6FD6', key: 'cm-colors', preview: 'icons13' },
-  { route: 'cm-letters', color: '#E85D75', key: 'cm-letters', preview: 'icons0' },
+  { route: 'spell', color: '#4FB06D', key: 'spell', preview: 'spell' },
+  { route: 'listenchoose', color: '#E8874F', key: 'listenchoose', preview: 'listenchoose' },
+  { route: 'cm-picword', color: '#E8874F', key: 'cm-picword', preview: 'cm-picword' },
+  { route: 'cm-picspeak', color: '#4FB06D', key: 'cm-picspeak', preview: 'cm-picspeak' },
+  { route: 'cm-colors', color: '#9C6FD6', key: 'cm-colors', preview: 'cm-colors' },
+  { route: 'cm-letters', color: '#E85D75', key: 'cm-letters', preview: 'cm-letters' },
 ];
 
 export const NUMBER_CARDS: CardDef[] = [
-  { route: 'count', color: '#E8A24F', key: 'count', preview: 'icons0' },
-  { route: 'numbers', color: '#3E9BB8', key: 'numbers', preview: 'icons8' },
-  { route: 'compare', color: '#D66FA8', key: 'compare', preview: 'icons13' },
-  { route: 'balance', color: '#4FB06D', key: 'balance', preview: 'icons8' },
-  { route: 'sums', color: '#7A6FD6', key: 'sums', preview: 'icons20' },
-  { route: 'cm-numdots', color: '#4FB06D', key: 'cm-numdots', preview: 'icons8' },
-  { route: 'cm-numhan', color: '#E85D75', key: 'cm-numhan', preview: 'icons8' },
+  { route: 'count', color: '#E8A24F', key: 'count', preview: 'count' },
+  { route: 'numbers', color: '#3E9BB8', key: 'numbers', preview: 'numbers' },
+  { route: 'compare', color: '#D66FA8', key: 'compare', preview: 'compare' },
+  { route: 'balance', color: '#4FB06D', key: 'balance', preview: 'balance' },
+  { route: 'sums', color: '#7A6FD6', key: 'sums', preview: 'sums' },
+  { route: 'cm-numdots', color: '#4FB06D', key: 'cm-numdots', preview: 'cm-numdots' },
+  { route: 'cm-numhan', color: '#E85D75', key: 'cm-numhan', preview: 'cm-numhan' },
 ];
 
 // tools/ship.sh holds Little Escapes' rooms back while its clean plates fail
@@ -104,12 +104,12 @@ export const GAME_CARDS: CardDef[] = [
   { route: 'shadow', color: colors.ink, key: 'shadow', preview: 'icons13' },
   { route: 'oddone', color: '#E8874F', key: 'oddone', preview: 'icons20' },
   { route: 'rules', color: '#3E9BB8', key: 'rules', preview: 'rules' },
-  { route: 'sticker', color: '#D66FA8', key: 'sticker', preview: 'icons0' },
+  { route: 'sticker', color: '#D66FA8', key: 'sticker', preview: 'sticker' },
   { route: 'story', color: '#7A6FD6', key: 'story', preview: 'story' },
   { route: 'bingo', color: '#D66FA8', key: 'bingo', preview: 'bingo' },
-  { route: 'cm-shapes', color: colors.teal, key: 'cm-shapes', preview: 'icons8' },
-  { route: 'cm-animals', color: '#E8874F', key: 'cm-animals', preview: 'icons8' },
-  { route: 'cm-mixed', color: colors.purple, key: 'cm-mixed', preview: 'icons8' },
+  { route: 'cm-shapes', color: colors.teal, key: 'cm-shapes', preview: 'cm-shapes' },
+  { route: 'cm-animals', color: '#E8874F', key: 'cm-animals', preview: 'cm-animals' },
+  { route: 'cm-mixed', color: colors.purple, key: 'cm-mixed', preview: 'cm-mixed' },
   { route: 'musicbox', color: '#E8A24F', key: 'musicbox', preview: 'musicbox' },
   ...(ESCAPE_SHIPPED
     ? [{ route: 'escape', color: '#4FB06D', key: 'escape', preview: 'escape', beta: true } as CardDef]

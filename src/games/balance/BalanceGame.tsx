@@ -73,7 +73,8 @@ export function BalanceGame({ onHome, difficulty, lang }: Props) {
         lockedRef.current = false;
         setRevealed(false);
         if (nextScore < roundsToWin) {
-          setRound(makeBalanceRound(rngRef.current, difficulty));
+          // Follow the first example with a different split of the same total.
+          setRound(makeBalanceRound(rngRef.current, difficulty, nextScore === 1 ? round : undefined));
           setWrongPick(null);
         } else {
           setWon(true);

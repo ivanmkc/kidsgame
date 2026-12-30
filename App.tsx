@@ -74,6 +74,7 @@ import { AdultGate } from './src/components/AdultGate';
 import { LockdownSettings } from './src/components/LockdownSettings';
 import {
   ESCAPE_SHIPPED,
+  type CardDef,
   READING_ENABLED,
   GAME_CARDS,
   MUSIC_CARDS,
@@ -128,6 +129,7 @@ export default function App() {
     Nunito_600SemiBold,
     Nunito_700Bold,
   });
+  const [shortListening, setShortListening] = useState(false);
   const [readingCount, setReadingCount] = useState(loadReadingLetterCount);
   const [filter, setFilter] = useState<DifficultyFilter>(() => loadFilter());
   const [lang, setLang] = useState<Lang>(() => loadLang());
@@ -190,8 +192,8 @@ export default function App() {
       {screen === 'balance' && <BalanceGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'sums' && <SumsGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'menu' && (
-        <Menu readingCount={readingCount} onReadingCount={n => { setReadingCount(n); saveReadingLetterCount(n); }}
-          suggestion={suggestion} player={player} switchPlayer={() => { setSuggestion(undefined); switchPlayer(); }} filter={filter} onPickFilter={pickFilter} onNavigate={navigate} twoPlayer={twoPlayer} onToggleTwoPlayer={setTwoPlayer} lang={lang} onCycleLang={cycleLangLocked} lockdown={lockdown} />
+        <Menu shortListening={shortListening} setShortListening={setShortListening} readingCount={readingCount} onReadingCount={n => { setReadingCount(n); saveReadingLetterCount(n); }}
+          suggestion={suggestion} player={player} switchPlayer={() => { setSuggestion(undefined); setShortListening(false); switchPlayer(); }} filter={filter} onPickFilter={pickFilter} onNavigate={navigate} twoPlayer={twoPlayer} onToggleTwoPlayer={setTwoPlayer} lang={lang} onCycleLang={cycleLangLocked} lockdown={lockdown} />
       )}
       {screen === 'spotit' && <SpotItGame onHome={goHome} difficulty={difficulty} twoPlayerEnabled={twoPlayer} lang={lang} />}
       {screen === 'diff' && (
@@ -265,12 +267,12 @@ export default function App() {
       {screen === 'shadow' && <ShadowGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'oddone' && <OddOneGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'rules' && <RulesGame onHome={goHome} difficulty={difficulty} lang={lang} />}
-      {screen === 'highlow' && <HighLowGame onHome={goHome} difficulty={difficulty} lang={lang} />}
+      {screen === 'highlow' && <HighLowGame shortSession={shortListening} onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'bells' && <BellsGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'echobeat' && <EchoBeatGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'steadybeat' && <SteadyBeatGame onHome={goHome} difficulty={difficulty} lang={lang} />}
-      {screen === 'fastslow' && <FastSlowGame onHome={goHome} difficulty={difficulty} lang={lang} />}
-      {screen === 'samediff' && <SameDiffGame onHome={goHome} difficulty={difficulty} lang={lang} />}
+      {screen === 'fastslow' && <FastSlowGame shortSession={shortListening} onHome={goHome} difficulty={difficulty} lang={lang} />}
+      {screen === 'samediff' && <SameDiffGame shortSession={shortListening} onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'puzzle' && (
         <PuzzleGame
           onHome={goHome}
@@ -299,11 +301,13 @@ export default function App() {
 }
 
 function Menu({
-  readingCount, onReadingCount,
+  shortListening, setShortListening, readingCount, onReadingCount,
   suggestion, player, switchPlayer,
   filter, onPickFilter, onNavigate, twoPlayer, onToggleTwoPlayer, lang, onCycleLang, lockdown,
 }: {
   lang: Lang;
+  shortListening: boolean;
+  setShortListening: (short: boolean) => void;
   readingCount: LetterCount;
   onReadingCount: (n: LetterCount) => void;
   suggestion?: string;
@@ -320,11 +324,18 @@ function Menu({
   const [muted, setMutedState] = React.useState(isMuted());
   const [showGate, setShowGate] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const visGames = visibleCards(GAME_CARDS, lockdown.state.hiddenGames);
-  const visWords = visibleCards(WORD_CARDS, lockdown.state.hiddenGames);
-  const visNumbers = visibleCards(NUMBER_CARDS, lockdown.state.hiddenGames);
+  const regular = (g: CardDef) => !g.route.startsWith('cm-');
+  const games = visibleCards(GAME_CARDS, lockdown.state.hiddenGames);
+  const words = visibleCards(WORD_CARDS, lockdown.state.hiddenGames);
+  const numbers = visibleCards(NUMBER_CARDS, lockdown.state.hiddenGames);
+  const visGames = games.filter(regular);
+  const visWords = words.filter(regular);
+  const visNumbers = numbers.filter(regular);
+  const matching = [...games, ...words, ...numbers].filter(g => !regular(g));
   const visMusic = visibleCards(MUSIC_CARDS, lockdown.state.hiddenGames);
-  const next = [...visWords, ...visGames, ...visMusic, ...visNumbers].find(g => g.route === suggestion);
+  const listening = visMusic.filter(g => ['highlow', 'fastslow', 'samediff'].includes(g.route));
+  const performing = visMusic.filter(g => !listening.includes(g));
+  const next = [...visWords, ...visGames, ...visMusic, ...visNumbers, ...matching].find(g => g.route === suggestion);
   const toggleMute = () => {
     const m = !muted;
     setMuted(m);
@@ -426,16 +437,39 @@ function Menu({
           ))}
         </View>
         </>)}
-        {visMusic.length > 0 && (<>
-        <Reveal delay={230}><Text style={styles.sectionHead}>{t(lang, 'menu.music' as const)}</Text></Reveal>
-        <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
-          {visMusic.map((g, i) => (
-            <Reveal key={g.route} delay={190 + i * 80}>
-              <MenuCard g={g} lang={lang} cardWidth={cardWidth} onNavigate={onNavigate} preview={previewFor(g.preview, lang)} />
-            </Reveal>
+        {matching.length > 0 && <>
+          <Text style={styles.sectionHead}>{t(lang, 'activity.match')}</Text>
+          <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
+            {matching.map(g => (
+              <MenuCard key={g.route} g={g} lang={lang} cardWidth={cardWidth} onNavigate={onNavigate} preview={previewFor(g.preview, lang)} />
+            ))}
+          </View>
+        </>}
+        {visMusic.length > 0 && <>
+          <Text style={styles.sectionHead}>{t(lang, 'menu.music')}</Text>
+          {[listening, performing].map((group, index) => group.length > 0 && (
+            <View key={index} style={{ alignItems: 'center', width: '100%', gap: 8 }}>
+              <Text style={styles.activityTitle}>{t(lang, index === 0 ? 'activity.listen' : 'activity.play')}</Text>
+              {index === 0 && <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+                {[true, false].map(short => (
+                  <Pressable key={String(short)} testID={short ? 'listen-short' : 'listen-full'}
+                    accessibilityRole="button" accessibilityState={{ selected: shortListening === short }}
+                    onPress={() => setShortListening(short)}
+                    style={[styles.diffChip, { minHeight: 48 }, shortListening === short && styles.diffChipOn]}>
+                    <Text style={[styles.diffText, shortListening === short && styles.diffTextOn]}>{shortListening === short ? '✓ ' : ''}{t(lang, short ? 'activity.quick' : 'activity.full')}</Text>
+                  </Pressable>
+                ))}
+              </View>}
+              <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
+                {group.map(g => (
+                  <MenuCard key={g.route} g={g} lang={lang} cardWidth={cardWidth} onNavigate={onNavigate}
+                    summary={index === 0 && shortListening ? t(lang, 'detail.rounds', { n: 3 }) : undefined}
+                    preview={previewFor(g.preview, lang)} />
+                ))}
+              </View>
+            </View>
           ))}
-        </View>
-        </>)}
+        </>}
         <Reveal delay={240}>
           <View style={styles.grownups}>
             <Text style={styles.grownupsHead}>{t(lang, 'menu.grownups')}</Text>
@@ -611,6 +645,7 @@ function ShareChip({ lang }: { lang: Lang }) {
 }
 
 const styles = StyleSheet.create({
+  activityTitle: { fontFamily: fonts.display, fontSize: 21, color: colors.ink },
   sectionHead: {
     fontFamily: fonts.display,
     fontSize: 22,

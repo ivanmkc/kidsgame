@@ -35,6 +35,20 @@ describe('StoryGame ScareSpot interactions', () => {
     }
   });
 
+  it.each(['skip', 'error', 'stall', 'ended', 'reduce'])('finishes an action on %s', mode => {
+    if (mode === 'reduce') vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    render(<StoryGame sceneId="acorn" onHome={noop} onPickScene={noop} onBackToPicker={noop} />);
+    fireEvent.click(screen.getByTestId('story-choice-a'));
+    if (mode !== 'reduce') {
+      const video = screen.getByTestId('story-clip').querySelector('video')!;
+      if (mode === 'skip') fireEvent.click(screen.getByTestId('story-skip'));
+      else if (mode === 'stall') act(() => vi.advanceTimersByTime(3501));
+      else fireEvent(video, new Event(mode));
+    }
+    expect(screen.queryByTestId('story-clip')).toBeNull();
+    expect(screen.getByTestId('story-text-a')).toBeTruthy();
+  });
+
   it('rapid taps on ScareSpot only trigger sound and voice once', () => {
     const sfxThunderSpy = vi.spyOn(sfx, 'thunder');
     const saySpy = vi.spyOn(sound, 'say');

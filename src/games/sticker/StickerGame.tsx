@@ -57,6 +57,9 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
   const backdrops = useMemo(() => allSceneOptions('all', lang), [lang]);
   const picked = backdrops.find((b) => b.id === sceneId) ?? null;
   const [placed, setPlaced] = useState<Placed[]>([]);
+  // One scene-local undo includes the backdrop so clearing a completed
+  // magic edit can be reversed without issuing a second network request.
+  const [undo, setUndo] = useState<{ placed: Placed[]; backdrop: string | null; done: number[] } | null>(null);
   const [tab, setTab] = useState('dressup');
   const nextKey = useRef(1);
 
@@ -108,7 +111,23 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
     setPendingKey(null);
     setToast(null);
   }, []);
-  useEffect(() => { resetMagic(); }, [sceneId, resetMagic]);
+  useEffect(() => { resetMagic(); setPlaced([]); setUndo(null); }, [sceneId, resetMagic]);
+  const remember = useCallback(() => {
+    setUndo({ placed, backdrop: magicBackdrop,
+      done: placed.filter(s => magicPhase[s.key] === 'done').map(s => s.key) });
+  }, [placed, magicBackdrop, magicPhase]);
+  // An asynchronous magic result may arrive after another sticker moved.
+  const rememberLatest = useRef(remember);
+  rememberLatest.current = remember;
+  const restore = () => {
+    if (!undo) return;
+    resetMagic();
+    setPlaced(undo.placed);
+    setMagicBackdrop(undo.backdrop);
+    setMagicPhase(Object.fromEntries(undo.done.map(key => [key, 'done' as const])));
+    setUndo(null);
+    sfx.flip();
+  };
   useEffect(() => () => {
     stopNarration();
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -118,13 +137,14 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
 
   const popSticker = useCallback((key: number) => {
     sfx.flip();
+    remember();
     setPlaced((p) => p.filter((s) => s.key !== key));
     // Abandoning a sticker mid-magic — cancel the in-flight call.
     const ac = magicAborts.current.get(key);
     if (ac) { ac.abort(); magicAborts.current.delete(key); }
     setMagicPhase((m) => { const { [key]: _drop, ...rest } = m; return rest; });
     setPendingKey((k) => (k === key ? null : k));
-  }, []);
+  }, [remember]);
 
   const moveSticker = useCallback((key: number, x: number, y: number) => {
     setPlaced((p) => p.map((s) => (s.key === key ? { ...s, x, y } : s)));
@@ -154,6 +174,7 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
     const key = cacheKey(picked.id, sticker.icon, cx, cy);
 
     const applySuccess = (dataUrl: string) => {
+      rememberLatest.current();
       setMagicBackdrop(dataUrl);
       setMagicPhase((m) => ({ ...m, [sticker.key]: 'done' }));
       setPendingKey(null);
@@ -173,9 +194,8 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
     void callMagic({ imageUrl: publicImageUrl, x: cx, y: cy, item: sticker.icon }, { signal: ac.signal })
       .then((res) => {
         clearTimeout(timeout);
-        const cancelled = !magicAborts.current.has(sticker.key);
+        if (magicAborts.current.get(sticker.key) !== ac) return;
         magicAborts.current.delete(sticker.key);
-        if (cancelled) return;
         if (!res.ok || !res.image_b64) {
           setMagicPhase((m) => { const { [sticker.key]: _drop, ...rest } = m; return rest; });
           setPendingKey((k) => (k === sticker.key ? null : k));
@@ -188,9 +208,8 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
       })
       .catch(() => {
         clearTimeout(timeout);
-        const cancelled = !magicAborts.current.has(sticker.key);
+        if (magicAborts.current.get(sticker.key) !== ac) return;
         magicAborts.current.delete(sticker.key);
-        if (cancelled) return;
         setMagicPhase((m) => { const { [sticker.key]: _drop, ...rest } = m; return rest; });
         setPendingKey((k) => (k === sticker.key ? null : k));
         flashToast('sticker.magicFizzled');
@@ -233,6 +252,7 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
     const size = 0.09 + Math.random() * 0.03;
     const maxX = Math.max(14 / stageW, 1 - size - 14 / stageW);
     const maxY = Math.max(14 / stageH, 1 - size * (stageW / stageH));
+    remember();
     setPlaced((p) => [
       ...p,
       {
@@ -255,16 +275,23 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
       backKind="picker"
       lang={lang}
       right={
-        <Pressable
-          onPress={() => { sfx.flip(); setPlaced([]); resetMagic(); }}
-          testID="sticker-clear"
-          accessibilityLabel={t(lang, 'sticker.a11yClear')}
-          accessibilityRole="button"
-          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
-          style={({ pressed }) => [styles.clearBtn, shadows.soft, pressed && { opacity: 0.8 }]}
-        >
-          <Text style={styles.clearText}>{t(lang, 'sticker.clear')}</Text>
-        </Pressable>
+        <View style={{ flexDirection: 'row', gap: 16 }}>
+          {undo && <Pressable testID="sticker-undo" accessibilityRole="button"
+            accessibilityLabel={t(lang, 'activity.undo')} onPress={restore}
+            style={[styles.clearBtn, shadows.soft]}>
+            <Text style={styles.clearText}>↶ {t(lang, 'activity.undo')}</Text>
+          </Pressable>}
+          <Pressable
+            onPress={() => { sfx.flip(); if (placed.length) remember(); setPlaced([]); resetMagic(); }}
+            testID="sticker-clear"
+            accessibilityLabel={t(lang, 'sticker.a11yClear')}
+            accessibilityRole="button"
+            hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+            style={({ pressed }) => [styles.clearBtn, shadows.soft, pressed && { opacity: 0.8 }]}
+          >
+            <Text style={styles.clearText}>{t(lang, 'sticker.clear')}</Text>
+          </Pressable>
+        </View>
       }
     >
       <View style={[styles.wrap, isLandscape && styles.wrapLandscape]}>
@@ -297,6 +324,7 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
                 stageW={stageW}
                 stageH={stageH}
                 onMove={moveSticker}
+                onEditStart={remember}
                 onTransform={transformSticker}
                 pending={phase === 'pending'}
                 magicButton={magicVisible ? (
@@ -503,12 +531,13 @@ function TrayItem({ icon, onTap, onDragMove, onDrop, lang = 'en' }: {
 }
 
 const DraggableSticker = React.memo(function DraggableSticker({
-  placed, stageW, stageH, onMove, onTransform, pending, magicButton, deleteButton, lang = 'en',
+  placed, stageW, stageH, onMove, onEditStart, onTransform, pending, magicButton, deleteButton, lang = 'en',
 }: {
   placed: Placed;
   stageW: number;
   stageH: number;
   onMove: (key: number, x: number, y: number) => void;
+  onEditStart: () => void;
   onTransform: (key: number, size: number, rotation: number) => void;
   pending?: boolean;
   magicButton?: React.ReactNode;
@@ -532,8 +561,8 @@ const DraggableSticker = React.memo(function DraggableSticker({
   }, [pending, pulse]);
   // The PanResponder is created ONCE; everything it needs at release time
   // flows through refs so re-renders never rebuild gesture plumbing.
-  const live = useRef({ placed, stageW, stageH, onMove, onTransform });
-  live.current = { placed, stageW, stageH, onMove, onTransform };
+  const live = useRef({ placed, stageW, stageH, onMove, onEditStart, onTransform });
+  live.current = { placed, stageW, stageH, onMove, onEditStart, onTransform };
   const pinchStart = useRef<{ t: Touch2; size: number; rotation: number } | null>(null);
   const pan = useRef<Animated.ValueXY | null>(null);
   if (!pan.current) pan.current = new Animated.ValueXY({ x: 0, y: 0 });
@@ -549,6 +578,7 @@ const DraggableSticker = React.memo(function DraggableSticker({
           const t: Touch2 = { x0: touches[0].pageX, y0: touches[0].pageY, x1: touches[1].pageX, y1: touches[1].pageY };
           const { placed: pl, onTransform: tf } = live.current;
           if (!pinchStart.current) {
+            live.current.onEditStart();
             pinchStart.current = { t, size: pl.size, rotation: pl.rotation };
             return;
           }
@@ -561,16 +591,17 @@ const DraggableSticker = React.memo(function DraggableSticker({
       },
       onPanResponderRelease: (_e, g) => {
         const { placed: pl, stageW: w, stageH: h, onMove: mv } = live.current;
-        if (pinchStart.current) {
-          pinchStart.current = null;
-        }
+        // A gesture can start with a drag and end with a pinch.
+        // Commit the translation too, using one pre-gesture snapshot.
         if (Math.abs(g.dx) + Math.abs(g.dy) >= 6) {
+          if (!pinchStart.current) live.current.onEditStart();
           const maxX = Math.max(14 / w, 1 - pl.size - 14 / w);
           const maxY = Math.max(14 / h, 1 - pl.size * (w / h));
           mv(pl.key,
              Math.min(maxX, Math.max(14 / w, pl.x + g.dx / w)),
              Math.min(maxY, Math.max(14 / h, pl.y + g.dy / h)));
         }
+        pinchStart.current = null;
         pan.current!.setValue({ x: 0, y: 0 });
       },
     });

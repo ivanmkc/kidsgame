@@ -72,6 +72,7 @@ vi.mock("../../music", () => ({
   ),
   stopSequence: vi.fn(),
   primeMusic: vi.fn(),
+  musicIsRunning: () => true,
 }));
 
 function setViewport(width: number, height: number) {
@@ -184,6 +185,7 @@ describe("FastSlowGame UI interaction", () => {
     });
 
     const playedSpeeds: ("fast" | "slow")[] = [];
+    expect(screen.queryByTestId("fastslow-hint")).toBeNull();
 
     // Play 12 rounds (hard difficulty win condition) to check for streaks
     for (let i = 0; i < 12; i++) {
@@ -191,6 +193,7 @@ describe("FastSlowGame UI interaction", () => {
       const bpm = calls[calls.length - 1][1] as number;
       const speed = bpm >= 140 ? "fast" : "slow";
       playedSpeeds.push(speed);
+      if (i > 0) expect(screen.getByTestId("fastslow-hint")).toBeTruthy();
 
       const fastBtn = screen.getByTestId("fastslow-fast");
       const slowBtn = screen.getByTestId("fastslow-slow");

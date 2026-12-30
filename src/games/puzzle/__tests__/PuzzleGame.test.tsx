@@ -286,8 +286,10 @@ describe("PuzzleGame", () => {
     expect(screen.queryByTestId("puzzle-peek-overlay")).toBeNull();
 
     // Tapping tiles now works normally
+    expect(screen.getByTestId("puzzle-swap-guide").textContent).toContain("1");
     fireEvent.click(screen.getByTestId("puzzle-tile-0-piece-1"));
     expect(tapSpy).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("puzzle-swap-guide").textContent).toContain("2");
 
     fireEvent.click(screen.getByTestId("puzzle-tile-1-piece-0"));
     expect(goodSpy).toHaveBeenCalledTimes(1);

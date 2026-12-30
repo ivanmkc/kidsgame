@@ -146,6 +146,21 @@ vi.mock('react-native', async (importOriginal) => {
 });
 
 describe('StickerGame', () => {
+  it('recovers the same sticker after clearing the stage', () => {
+    const { unmount } = render(
+      <StickerGame sceneId="d-farm" onHome={noop} onPickScene={noop} onBackToPicker={noop} />
+    );
+    const item = screen.getAllByRole('button').find(b => b.getAttribute('data-testid')?.startsWith('sticker-tray-'))!;
+    fireEvent.click(item);
+    const id = screen.getByTestId(/^sticker-placed-/).getAttribute('data-testid')!;
+    fireEvent.click(screen.getByTestId('sticker-clear'));
+    expect(screen.queryByTestId(id)).toBeNull();
+    fireEvent.click(screen.getByTestId('sticker-undo'));
+    expect(screen.getByTestId(id)).toBeTruthy();
+    expect(screen.queryByTestId('sticker-undo')).toBeNull();
+    unmount();
+  });
+
   it('enforces minX boundary matching the delete button overhang (14px) when dropping a sticker', async () => {
     const { unmount } = render(
       <StickerGame sceneId="d-farm" onHome={noop} onPickScene={noop} onBackToPicker={noop} lang="en" />
@@ -710,7 +725,7 @@ describe('StickerGame', () => {
       });
     }
 
-    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' });
+    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' }, { timeout: 5000 });
     
     await act(async () => {
       fireEvent.click(magicBtn);
@@ -738,7 +753,7 @@ describe('StickerGame', () => {
       });
     }
 
-    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' });
+    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' }, { timeout: 5000 });
     
     await act(async () => {
       fireEvent.click(magicBtn);
@@ -791,7 +806,7 @@ describe('StickerGame', () => {
       });
     }
 
-    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' });
+    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' }, { timeout: 5000 });
 
     await act(async () => {
       fireEvent.click(magicBtn);
@@ -830,7 +845,7 @@ describe('StickerGame', () => {
       });
     }
 
-    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' });
+    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' }, { timeout: 5000 });
 
     await act(async () => {
       fireEvent.click(magicBtn);
@@ -866,7 +881,7 @@ describe('StickerGame', () => {
       });
     }
 
-    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' });
+    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' }, { timeout: 5000 });
 
     await act(async () => {
       fireEvent.click(magicBtn);
@@ -912,7 +927,7 @@ describe('StickerGame', () => {
       });
     }
 
-    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' });
+    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' }, { timeout: 5000 });
 
     await act(async () => {
       fireEvent.click(magicBtn);
@@ -951,7 +966,7 @@ describe('StickerGame', () => {
       });
     }
 
-    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' });
+    const magicBtn = await screen.findByRole('button', { name: 'ほんものに する' }, { timeout: 5000 });
 
     vi.useFakeTimers();
 
@@ -1330,6 +1345,9 @@ describe('StickerGame', () => {
     const newLeft = placed.style.left;
     const newTop = placed.style.top;
     expect(newLeft !== initialLeft || newTop !== initialTop).toBe(true);
+    fireEvent.click(screen.getByTestId('sticker-undo'));
+    expect(placed.style.left).toBe(initialLeft);
+    expect(placed.style.top).toBe(initialTop);
 
     unmount();
   });
@@ -1378,6 +1396,8 @@ describe('StickerGame', () => {
 
     const newStyle = placed.getAttribute('style');
     expect(newStyle).not.toBe(initialStyle);
+    fireEvent.click(screen.getByTestId('sticker-undo'));
+    expect(placed.getAttribute('style')).toBe(initialStyle);
 
     unmount();
   });

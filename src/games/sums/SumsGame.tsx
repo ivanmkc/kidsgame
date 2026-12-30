@@ -50,6 +50,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
   const [round, setRound] = useState<SumsRound>(() =>
     makeSumsRound(rngRef.current, difficulty, learning.due()),
   );
+  const needsPractice = useRef(false);
   const [roundNo, setRoundNo] = useState(0);
   const [tapped, setTapped] = useState<number[]>(() =>
     Array.from({ length: round.sum }, () => 0),
@@ -182,7 +183,9 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
         lockedRef.current = false;
         setCorrectPick(null);
         if (nextScore < roundsToWin) {
-          const next = makeSumsRound(rngRef.current, difficulty, learning.due());
+          const review = needsPractice.current && round.sum > 2 ? String(round.sum) : learning.due();
+          needsPractice.current = false;
+          const next = makeSumsRound(rngRef.current, difficulty, review, round);
           setRound(next);
           resetTapped(next.sum);
           setSolved(false);
@@ -193,6 +196,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
         }
       });
     } else {
+      needsPractice.current = true;
       learning.miss();
       sfx.wrong();
       wrongPickRef.current = v;
@@ -220,6 +224,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
     clearWrongTimer();
     setTimerKey((k) => k + 1);
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
+    needsPractice.current = false;
     const next = makeSumsRound(rngRef.current, difficulty, learning.due());
     setRound(next);
     setRoundNo((n) => n + 1);

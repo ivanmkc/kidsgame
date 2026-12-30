@@ -285,7 +285,8 @@ function Plate({
   badgeTestID,
   lang,
 }: PlateProps) {
-  const critterSize = plateCritterSize(data.count, width, height);
+  const cellSize = plateCritterSize(data.count, width, height);
+  const critterSize = Math.min(cellSize, Math.max(24, cellSize * (data.scale ?? 1)));
   return (
     <View style={[styles.plateCol, { width }]}>
       <Pressable

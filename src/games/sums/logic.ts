@@ -1,3 +1,4 @@
+import { nextPart } from "../numberParts";
 import { Difficulty } from "../../difficulty";
 import { t } from "../../i18n";
 import { Lang, numberWord } from "../../lang";
@@ -107,13 +108,13 @@ export function pickTwoCritters(rng: Rng): [string, string] {
   return [pool[0], pool[1]];
 }
 
-export function makeSumsRound(rng: Rng, d: Difficulty, review?: string): SumsRound {
+export function makeSumsRound(rng: Rng, d: Difficulty, review?: string, previous?: SumsRound): SumsRound {
   const { maxSum } = sumsSettings(d);
   // sum in [2..maxSum]; a,b >= 1 with a + b = sum
   const target = Number(review);
   const sum = Number.isInteger(target) && target >= 2 && target <= maxSum
     ? target : 2 + randInt(rng, maxSum - 1);
-  const a = 1 + randInt(rng, sum - 1);
+  const a = previous?.sum === sum ? nextPart(rng, sum, previous.a) : 1 + randInt(rng, sum - 1);
   const b = sum - a;
   const [icon, bIcon] = pickTwoCritters(rng);
   // one scatter for all sum critters then sort by x so the two addends are

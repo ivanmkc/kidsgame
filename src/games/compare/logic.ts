@@ -14,6 +14,7 @@ export interface Side {
   icon: string;
   count: number;
   positions: Position[];
+  scale?: number;
 }
 
 export interface CompareRound {
@@ -95,6 +96,12 @@ export function makeCompareRound(rng: Rng, d: Difficulty): CompareRound {
   const ask: "more" | "fewer" = rng() < fewerFraction ? "fewer" : "more";
   const correctSide: "left" | "right" =
     ask === "more" ? (a > b ? "left" : "right") : a < b ? "left" : "right";
+  // Vary apparent area independently of which side is correct. Only
+  // shrink within the existing cell so the collision guarantee holds.
+  if (d !== "easy") {
+    const smaller = rng() < 0.5 ? left : right;
+    smaller.scale = 0.65 + rng() * 0.2;
+  }
   return { left, right, ask, correctSide };
 }
 

@@ -693,3 +693,11 @@ export function updateBoardLang(
   }
   return newBoard;
 }
+
+// A first medium board or a struggling learner gets eight cards before
+// moving to twelve. Explicit levels and smaller decks keep their own sizes.
+export function practicePairs(level: Difficulty, deck: ConceptMatchDeck, recent?: readonly boolean[]) {
+  const target = pairsForDifficulty(level, deck);
+  if (level !== "medium" || target <= 4 || recent === undefined) return target;
+  return recent.slice(-4).filter(Boolean).length >= 3 ? target : 4;
+}

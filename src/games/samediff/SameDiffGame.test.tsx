@@ -523,7 +523,9 @@ describe("SameDiffGame UI", () => {
 
     expect(pickRow).toBe(diffWrapper.parentElement);
     expect(pickRow.contains(replayBtn)).toBe(false);
-    expect(replayBtn.parentElement?.contains(pickRow)).toBe(true);
+    const controls = replayBtn.parentElement!;
+    expect(controls.parentElement).toBe(pickRow.parentElement);
+    expect(controls.nextElementSibling).toBe(pickRow);
 
     vi.useRealTimers();
   });

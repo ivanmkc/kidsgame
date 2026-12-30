@@ -1,3 +1,4 @@
+import { nextPart } from "../numberParts";
 import { Difficulty } from '../../difficulty';
 import { Rng, randInt, shuffle } from '../../rng';
 import { CURRICULUM } from '../../curriculum/content';
@@ -19,14 +20,14 @@ export function balanceSettings(d: Difficulty): {
   return CURRICULUM.numbers.balance[d];
 }
 
-export function makeBalanceRound(rng: Rng, d: Difficulty): BalanceRound {
+export function makeBalanceRound(rng: Rng, d: Difficulty, previous?: BalanceRound): BalanceRound {
   const { maxTotal } = balanceSettings(d);
   const minTotal = 3;
-  const total = minTotal + randInt(rng, Math.max(1, maxTotal - minTotal + 1));
-  const leftCount = 1 + randInt(rng, total - 1);
+  const total = previous?.total ?? minTotal + randInt(rng, Math.max(1, maxTotal - minTotal + 1));
+  const leftCount = previous ? nextPart(rng, total, previous.leftCount) : 1 + randInt(rng, total - 1);
   const rightCount = total - leftCount;
 
-  const missingSide: 'left' | 'right' = rng() < 0.5 ? 'left' : 'right';
+  const missingSide: 'left' | 'right' = previous?.missingSide ?? (rng() < 0.5 ? 'left' : 'right');
   const answer = missingSide === 'left' ? leftCount : rightCount;
 
   const choicesSet = new Set<number>([answer]);

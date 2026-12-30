@@ -309,6 +309,13 @@ describe("ConceptMatchGame", () => {
     // Should be blank by default to not ruin the audio memory challenge
     expect(screen.queryByTestId("card-audio-text-apple-audio")).toBeNull();
 
+    expect(screen.queryByTestId("concept-replay")).toBeNull();
+    fireEvent.click(screen.getByTestId("concept-card-apple-audio"));
+    vi.mocked(sound.say).mockClear();
+    fireEvent.click(screen.getByTestId("concept-replay"));
+    expect(sound.say).toHaveBeenCalledWith("apple");
+    expect(screen.getByTestId("concept-moves").textContent).toContain("0");
+
     // Toggle captions on to satisfy R3
     fireEvent.click(screen.getByTestId("captions-toggle"));
 

@@ -7,6 +7,7 @@ import { fresh, Progress, session, validProgress } from "./mastery";
 const KEY = "kgb.learning.v1";
 type Book = { player: number; skills: Record<string, Progress> };
 const idlePractice = {
+  automatic: false,
   report: (_game: string): Progress | undefined => undefined,
   model: (_skill: string) => true,
   exercise: (_skill: string, _assisted: boolean) => {},
@@ -88,5 +89,5 @@ export function useBook(route: string, screen: string, lang: string, filter: Dif
     if (assisted) step.hint();
     step.finish();
   }
-  return { learning: { ...learning, suggestedLevel, model, exercise, report }, key, player: book?.player ?? 0, ready: !!book, switchPlayer };
+  return { learning: { ...learning, automatic: filter === "all", suggestedLevel, model, exercise, report }, key, player: book?.player ?? 0, ready: !!book, switchPlayer };
 }

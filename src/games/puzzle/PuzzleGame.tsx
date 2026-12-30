@@ -72,11 +72,16 @@ export function PuzzleGame({
   const [moves, setMoves] = useState(0);
   const [sparkles, setSparkles] = useState<Record<number, number>>({});
   // Peek: flash the finished picture over the board for a few seconds
+  const [example, setExample] = useState<number | null>(null);
   const [peek, setPeek] = useState(false);
   const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showPeek = () => {
     sfx.tap();
     learning.hint();
+    setSelected(null);
+    selectedRef.current = null;
+    const first = perm.findIndex((piece, pos) => piece !== pos);
+    setExample(first < 0 ? null : first);
     setPeek(true);
     if (peekTimer.current) clearTimeout(peekTimer.current);
     peekTimer.current = setTimeout(() => setPeek(false), 2500);
@@ -89,6 +94,7 @@ export function PuzzleGame({
       );
       setSelected(null);
       selectedRef.current = null;
+      setExample(null);
       setMoves(0);
       setPeek(false);
       setSparkles({});
@@ -156,6 +162,7 @@ export function PuzzleGame({
   const onTile = (pos: number) => {
     if (won || peek || perm.length === 0) return;
     const current = selectedRef.current;
+    if (current !== null || pos !== example) setExample(null);
     if (current === null) {
       sfx.tap();
       selectedRef.current = pos;
@@ -274,6 +281,13 @@ export function PuzzleGame({
                     marginTop: -pRow * tileH,
                   }}
                 />
+                {!peek && example !== null && pos === (selected === null ? example : perm[example]) && (
+                  <View pointerEvents="none" testID="puzzle-swap-guide"
+                    style={{ position: "absolute", bottom: 4, right: 4, backgroundColor: colors.gold,
+                      borderRadius: 18, padding: 4 }}>
+                    <Text style={{ fontSize: 18 }}>👆 {selected === null ? 1 : 2}</Text>
+                  </View>
+                )}
                 {sparkles[pos] ? (
                   <SparkleBurst trigger={sparkles[pos]} />
                 ) : null}

@@ -174,6 +174,15 @@ export type UIKey =
   | 'music.same'
   | 'music.different'
   | 'music.replay'
+  | 'activity.undo'
+  | 'activity.skip'
+  | 'activity.quick'
+  | 'activity.full'
+  | 'activity.match'
+  | 'activity.listen'
+  | 'activity.play'
+  | 'activity.showMusic'
+  | 'activity.phonics'
   | 'music.showPitch'
   // ── WinOverlay: labels + per-game messages ─────────────────────
   | 'overlay.next'
@@ -577,6 +586,15 @@ export const EN: Table = {
   'music.slow': 'Slow',
   'music.same': 'Same',
   'music.different': 'Different',
+  'activity.undo': 'Undo',
+  'activity.skip': 'Skip animation',
+  'activity.quick': '3 rounds',
+  'activity.full': 'Full game',
+  'activity.match': 'Matching games',
+  'activity.listen': 'Listening games',
+  'activity.play': 'Play along',
+  'activity.showMusic': 'Show the pattern',
+  'activity.phonics': 'Letter sounds',
   'music.showPitch': 'Show which way the notes went',
   'music.replay': 'Replay',
 
@@ -619,8 +637,8 @@ export const EN: Table = {
   'win.bells': 'Bell master! You played them all back!',
   'win.echobeat': 'Rhythm star! Perfect echo!',
   'win.steadybeat': 'Steady as a drum! Great beat!',
-  'win.fastslow': 'Speed detective! You got them all!',
-  'win.samediff': 'Sharp ears! You heard every difference!',
+  'win.fastslow': 'Great job!',
+  'win.samediff': 'Great job!',
   'musicbox.intro': 'Tap, tap, tap anywhere to play the song!',
   'musicbox.introFree': 'Magic keys! Every tap makes a pretty note!',
   'musicbox.freeplay': 'Magic Keys',

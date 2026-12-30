@@ -2,7 +2,7 @@
 import { renderToString } from "react-dom/server";
 import React from "react";
 import { useLockdown } from "../lockdown";
-import { act, renderHook, render, screen, cleanup } from "@testing-library/react";
+import { act, fireEvent, renderHook, render, screen, cleanup } from "@testing-library/react";
 import { MenuCard } from "../components/MenuCard";
 import { ALL_MENU_CARDS, CardDef } from "../menuCards";
 import { afterEach, expect, test, vi } from "vitest";
@@ -175,4 +175,12 @@ test("unimplemented Word Family links return safely to the menu", () => {
   render(<App />);
   expect(screen.getByTestId("menu-letters")).toBeTruthy();
   expect(screen.queryByTestId("menu-wordfamily")).toBeNull();
+});
+
+test.each(["highlow", "fastslow", "samediff"])("offers a three-turn %s game", route => {
+  window.location.hash = "#/";
+  render(<App />);
+  fireEvent.click(screen.getByTestId("listen-short"));
+  fireEvent.click(screen.getByTestId("menu-" + route));
+  expect(screen.getByTestId(route + "-score").textContent).toContain("0/3");
 });

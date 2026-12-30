@@ -233,6 +233,31 @@ function playClip(text: string, token: number, onEnded?: () => void, language = 
   if (muted || Platform.OS !== 'web' || typeof window === 'undefined') return;
   const spoken = text.replace(/[\u{FE0E}\u{FE0F}\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, '').trim();
   const clip = (language !== 'en' ? VOICE[`${language}|${spoken}`] : undefined) ?? VOICE[spoken];
+  let finished = false;
+  const finish = () => {
+    if (finished || token !== currentToken) return;
+    finished = true;
+    onEnded?.();
+  };
+  let triedSpeech = false;
+  const fallback = () => {
+    if (finished || triedSpeech || muted || token !== currentToken) return;
+    triedSpeech = true;
+    try {
+      if (!window.speechSynthesis) { setTimeout(finish, 0); return; }
+      const u = new SpeechSynthesisUtterance(spoken);
+      u.lang = language === 'ja' ? 'ja-JP' : language === 'cmn' ? 'zh-CN' : language === 'yue' ? 'zh-HK' : 'en-US';
+      u.pitch = 1.12;
+      u.rate = 1;
+      u.onstart = () => {
+        if (token !== currentToken) return;
+        audioUnlocked = true;
+        if (pendingNarration?.texts[0] === text) pendingNarration = null;
+      };
+      u.onend = u.onerror = finish;
+      window.speechSynthesis.speak(u);
+    } catch { setTimeout(finish, 0); }
+  };
   try {
     window.speechSynthesis?.cancel();
     if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
@@ -240,40 +265,32 @@ function playClip(text: string, token: number, onEnded?: () => void, language = 
     if (a) {
       // Whatever plays next (clip OR Web Speech), the previous clip must
       // stop — the fallback path double-played over leftover audio before.
-      a.onended = null;
+      a.onended = a.onerror = null;
       try { a.pause(); } catch { /* ok */ }
     }
     if (clip && a) {
       // Reuse the singleton: swap .src (already unlocked by the first
       // gesture) instead of new Audio() (which would need unlocking again).
       a.volume = 0.85;
+      a.onerror = fallback;
       a.src = `voice/${clip}`;
       a.playbackRate = 1.15;
-      if (onEnded) {
-        a.onended = () => { if (token === currentToken) onEnded(); };
-      }
+      a.onended = finish;
       const p = a.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
+          if (token !== currentToken) return;
           audioUnlocked = true;
           if (pendingNarration?.texts[0] === text) pendingNarration = null;
-        }).catch(() => { /* pre-gesture: caller queued pendingNarration */ });
+        }).catch(error => {
+          // Autoplay denial before the first gesture is handled by unlock.
+          if (error?.name !== 'NotAllowedError' || audioUnlocked) fallback();
+        });
       }
       return;
     }
-    // Web Speech fallback for lines the pre-render pipeline missed.
-    if (!window.speechSynthesis) {
-      if (onEnded && token === currentToken) setTimeout(onEnded, 0);
-      return;
-    }
-    const u = new SpeechSynthesisUtterance(spoken);
-    u.lang = language === 'ja' ? 'ja-JP' : language === 'cmn' ? 'zh-CN' : language === 'yue' ? 'zh-HK' : 'en-US';
-    u.rate = 1.0;
-    u.pitch = 1.12;
-    u.onstart = () => { audioUnlocked = true; if (pendingNarration?.texts[0] === text) pendingNarration = null; };
-    if (onEnded) u.onend = () => { if (token === currentToken) onEnded(); };
-    window.speechSynthesis.speak(u);
-  } catch { /* audio unavailable: stay silent */ }
+  } catch { /* Try device speech below. */ }
+  fallback();
 }
 
 function playSequence(texts: string[], onDone?: () => void, language?: string): void {
@@ -323,7 +340,14 @@ export function sayThen(texts: string[], done: () => void, capMs = 9000): void {
     activeSayThen = fire;
     return;
   }
-  cap = setTimeout(fire, capMs);
+  cap = setTimeout(() => {
+    // A stalled line must not restart over the next question on a
+    // delayed media event or the first gesture after a deep link.
+    if (activeSayThen !== fire) return;
+    activeSayThen = null;
+    stopNarration();
+    fire();
+  }, capMs);
   saySequence(texts, fire);
   if (!fired) {
     activeSayThen = fire;

@@ -15,12 +15,17 @@ function getCtx(): AudioContext | null {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return null;
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return null;
-  if (!ctx) {
-    ctx = new AC();
-    master = ctx.createGain();
-    // Headroom for kids hammering 10 notes/sec — per-note peaks ~0.5.
-    master.gain.value = 0.6;
-    master.connect(ctx.destination);
+  if (!ctx || ctx.state === 'closed') {
+    try {
+      const next = new AC();
+      const gain = next.createGain();
+      gain.gain.value = 0.6;
+      gain.connect(next.destination);
+      ctx = next;
+      master = gain;
+    } catch {
+      return null;
+    }
   }
   return ctx;
 }
@@ -98,7 +103,7 @@ export function playSequence(
   if (!notes.length) { onDone?.(); return () => {}; }
   const muted = isMuted();
   const c = muted ? null : getCtx();
-  if (!muted && (!c || !master)) { onDone?.(); return () => {}; }
+  if (!muted && (Platform.OS !== "web" || typeof window === "undefined")) { onDone?.(); return () => {}; }
   if (c && c.state === 'suspended') void c.resume().catch(() => { /* fine */ });
 
   const beatSec = 60 / bpm;
@@ -192,7 +197,7 @@ export function playDrumSequence(
 ): () => void {
   const muted = isMuted();
   const c = muted ? null : getCtx();
-  if (!muted && (!c || !master)) { onDone?.(); return () => {}; }
+  if (!muted && (Platform.OS !== "web" || typeof window === "undefined")) { onDone?.(); return () => {}; }
   if (c && c.state === 'suspended') void c.resume().catch(() => { /* fine */ });
 
   const startTime = (c ? c.currentTime : 0) + 0.05;
