@@ -301,6 +301,7 @@ export const JA: Table = {
   'musicbox.introFree': 'まほうの けんばん！ タップすると きれいなおとが なるよ！',
   'musicbox.freeplay': 'まほうの けんばん',
   'musicbox.stage': 'ステージ',
+  'musicbox.play': 'つぎの おとを ならす',
   'musicbox.note': 'おんぷ',
   'song.twinkle': 'きらきらぼし',
   'song.mary': 'メリーさんの ひつじ',

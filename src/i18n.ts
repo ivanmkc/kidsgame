@@ -221,6 +221,7 @@ export type UIKey =
   | 'musicbox.introFree'
   | 'musicbox.freeplay'
   | 'musicbox.stage'
+  | 'musicbox.play'
   | 'musicbox.note'
   | 'song.twinkle'
   | 'song.mary'
@@ -623,6 +624,7 @@ export const EN: Table = {
   'musicbox.introFree': 'Magic keys! Every tap makes a pretty note!',
   'musicbox.freeplay': 'Magic Keys',
   'musicbox.stage': 'Stage',
+  'musicbox.play': 'Play next note',
   'musicbox.note': 'Music note',
   'song.twinkle': 'Twinkle Twinkle Little Star',
   'song.mary': 'Mary Had a Little Lamb',

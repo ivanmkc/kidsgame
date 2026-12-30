@@ -300,6 +300,7 @@ export const YUE: Table = {
   'musicbox.introFree': '魔法琴鍵！每撳一下都有好聽嘅音！',
   'musicbox.freeplay': '魔法琴鍵',
   'musicbox.stage': '舞台',
+  'musicbox.play': '彈下一個音符',
   'musicbox.note': '音符',
   'song.twinkle': '一閃一閃小星星',
   'song.mary': '瑪莉有隻小綿羊',

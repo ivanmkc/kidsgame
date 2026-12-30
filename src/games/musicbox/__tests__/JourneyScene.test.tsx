@@ -60,7 +60,7 @@ describe("JourneyScene accessibility", () => {
       clientY: 100,
     });
 
-    const note = screen.getByRole("button", { name: "おんぷ" });
+    const note = screen.getByRole("button", { name: "おんぷ 1" });
     expect(note).toBeDefined();
 
     unmount();
@@ -73,7 +73,7 @@ describe("JourneyScene accessibility", () => {
     const { unmount } = render(<JourneyScene scene={SCENES[0]} lang="en" />);
     const stage = screen.getByLabelText("Stage");
 
-    // Initial single-finger touch down: should get full scroll (48) with 1 note played at full velocity (1)
+    // Initial single-finger touch down: should get full scroll (128) with 1 note played at full velocity (1)
     fireEvent.pointerDown(stage, {
       pointerId: 1,
       clientX: 100,
@@ -82,13 +82,13 @@ describe("JourneyScene accessibility", () => {
 
     expect(springSpy).toHaveBeenCalled();
     const firstScrollConfig = springSpy.mock.calls[0][1];
-    expect(firstScrollConfig.toValue).toBe(48);
+    expect(firstScrollConfig.toValue).toBe(128);
     expect(playNoteSpy).toHaveBeenCalledTimes(1);
     expect(playNoteSpy).toHaveBeenLastCalledWith(expect.any(Number), 1);
 
-    expect(screen.getAllByRole("button", { name: "Music note" })).toHaveLength(
-      1,
-    );
+    expect(
+      screen.getAllByRole("button", { name: /^Music note \d+$/ }),
+    ).toHaveLength(1);
 
     // Second finger touches while first finger is held: fires onPointerDown with active pointers = 2
     fireEvent.pointerDown(stage, {
@@ -98,11 +98,11 @@ describe("JourneyScene accessibility", () => {
     });
 
     const scrollSpringCalls = springSpy.mock.calls.filter(
-      (c) => c[1].friction === 14 && c[1].tension === 50,
+      (c) => c[1].friction === 22 && c[1].tension === 155,
     );
     // Since the second touch is instantaneous (no timer advance), it groups and doesn't scroll again
     expect(scrollSpringCalls).toHaveLength(1);
-    expect(scrollSpringCalls[0][1].toValue).toBe(48);
+    expect(scrollSpringCalls[0][1].toValue).toBe(128);
 
     // Initial tap played 1 note at velocity 1; second tap adds the harmony note for the same chord
     expect(playNoteSpy).toHaveBeenCalledTimes(2);
@@ -110,9 +110,9 @@ describe("JourneyScene accessibility", () => {
     expect(playNoteSpy).toHaveBeenNthCalledWith(2, expect.any(Number), 0.7);
 
     // No second object spawned for the grouped tap
-    expect(screen.getAllByRole("button", { name: "Music note" })).toHaveLength(
-      1,
-    );
+    expect(
+      screen.getAllByRole("button", { name: /^Music note \d+$/ }),
+    ).toHaveLength(1);
 
     unmount();
   });
@@ -133,9 +133,9 @@ describe("JourneyScene accessibility", () => {
 
     expect(playNoteSpy).toHaveBeenCalledTimes(1);
     expect(playNoteSpy).toHaveBeenCalledWith(expect.any(Number), 1);
-    expect(screen.getAllByRole("button", { name: "Music note" })).toHaveLength(
-      1,
-    );
+    expect(
+      screen.getAllByRole("button", { name: /^Music note \d+$/ }),
+    ).toHaveLength(1);
 
     unmount();
   });
@@ -164,17 +164,17 @@ describe("JourneyScene accessibility", () => {
     expect(playNoteSpy).toHaveBeenNthCalledWith(1, 72, 1);
     expect(playNoteSpy).toHaveBeenNthCalledWith(2, 72, 1);
     expect(playNoteSpy).toHaveBeenNthCalledWith(3, 72, 1);
-    expect(screen.getAllByRole("button", { name: "Music note" })).toHaveLength(
-      3,
-    );
+    expect(
+      screen.getAllByRole("button", { name: /^Music note \d+$/ }),
+    ).toHaveLength(3);
 
     const scrollCallsBefore = springSpy.mock.calls.filter(
-      (c) => c[1].friction === 14 && c[1].tension === 50,
+      (c) => c[1].friction === 22 && c[1].tension === 155,
     ).length;
     expect(scrollCallsBefore).toBe(3);
 
     // Tap one of the spawned notes with pointer and click
-    const notes = screen.getAllByRole("button", { name: "Music note" });
+    const notes = screen.getAllByRole("button", { name: /^Music note \d+$/ });
     fireEvent.pointerDown(notes[0], { pointerId: 2 });
     fireEvent.click(notes[0]);
 
@@ -182,13 +182,13 @@ describe("JourneyScene accessibility", () => {
     expect(playNoteSpy).toHaveBeenLastCalledWith(72, 0.5);
 
     // Spawn count should still be 3 (no new objects spawned)
-    expect(screen.getAllByRole("button", { name: "Music note" })).toHaveLength(
-      3,
-    );
+    expect(
+      screen.getAllByRole("button", { name: /^Music note \d+$/ }),
+    ).toHaveLength(3);
 
     // Scroll spring calls count should stay the same (no scroll occurred)
     const scrollCallsAfter = springSpy.mock.calls.filter(
-      (c) => c[1].friction === 14 && c[1].tension === 50,
+      (c) => c[1].friction === 22 && c[1].tension === 155,
     ).length;
     expect(scrollCallsAfter).toBe(scrollCallsBefore);
 
@@ -197,9 +197,9 @@ describe("JourneyScene accessibility", () => {
     fireEvent.pointerUp(stage, { pointerId: 1 });
     vi.advanceTimersByTime(100);
     expect(playNoteSpy).toHaveBeenLastCalledWith(74, 1);
-    expect(screen.getAllByRole("button", { name: "Music note" })).toHaveLength(
-      4,
-    );
+    expect(
+      screen.getAllByRole("button", { name: /^Music note \d+$/ }),
+    ).toHaveLength(4);
 
     unmount();
   });
@@ -223,7 +223,7 @@ describe("JourneyScene accessibility", () => {
     expect(playNoteSpy).toHaveBeenNthCalledWith(1, 72, 1);
     expect(playNoteSpy).toHaveBeenNthCalledWith(2, 72, 1);
 
-    const notes = screen.getAllByRole("button", { name: "Music note" });
+    const notes = screen.getAllByRole("button", { name: /^Music note \d+$/ });
     expect(notes).toHaveLength(2);
 
     // Tap first spawned object (spawned on note 0). Plays note 0 (72) at 0.5 volume, NOT unplayed note 2 (67 or 79)
@@ -263,9 +263,9 @@ describe("JourneyScene accessibility", () => {
       />,
     );
 
-    const button = screen.getByRole("button", { name: "Music note" });
+    const button = screen.getByRole("button", { name: /^Music note \d+$/ });
     expect(button).toBeDefined();
-    expect(button.getAttribute("aria-label")).toBe("Music note");
+    expect(button.getAttribute("aria-label")).toBe("Music note 1");
 
     fireEvent.click(button);
     expect(onTapSpawn).toHaveBeenCalledWith(entry);
@@ -276,7 +276,7 @@ describe("JourneyScene accessibility", () => {
   it("spawns objects directly at touch coordinate without offset initially and during in-flight scrolling", () => {
     let capturedScrollX: Animated.Value | null = null;
     vi.spyOn(Animated, "spring").mockImplementation((value, config) => {
-      if (config.friction === 14 && config.tension === 50) {
+      if (config.friction === 22 && config.tension === 155) {
         capturedScrollX = value as Animated.Value;
       }
       return {
@@ -309,7 +309,7 @@ describe("JourneyScene accessibility", () => {
     fireEvent.pointerUp(stage, { pointerId: 1 });
     vi.advanceTimersByTime(100);
 
-    const notes1 = screen.getAllByRole("button", { name: "Music note" });
+    const notes1 = screen.getAllByRole("button", { name: /^Music note \d+$/ });
     expect(notes1).toHaveLength(1);
     expect(getVisualCenterX(notes1[0])).toBe(200);
 
@@ -326,7 +326,7 @@ describe("JourneyScene accessibility", () => {
     fireEvent.pointerUp(stage, { pointerId: 2 });
     vi.advanceTimersByTime(100);
 
-    const notes2 = screen.getAllByRole("button", { name: "Music note" });
+    const notes2 = screen.getAllByRole("button", { name: /^Music note \d+$/ });
     expect(notes2).toHaveLength(2);
     expect(getVisualCenterX(notes2[1])).toBe(200);
     expect(getVisualCenterX(notes2[0])).toBe(184);
@@ -343,7 +343,7 @@ describe("JourneyScene accessibility", () => {
     fireEvent.pointerUp(stage, { pointerId: 3 });
     vi.advanceTimersByTime(100);
 
-    const notes3 = screen.getAllByRole("button", { name: "Music note" });
+    const notes3 = screen.getAllByRole("button", { name: /^Music note \d+$/ });
     expect(notes3).toHaveLength(3);
     expect(getVisualCenterX(notes3[2])).toBe(200);
     expect(getVisualCenterX(notes3[1])).toBe(184);
@@ -352,74 +352,44 @@ describe("JourneyScene accessibility", () => {
     unmount();
   });
 
-  it("wraps parallax layers modulo 1280 during extended play so scenery never scrolls off-screen", () => {
-    // At scrollX = 3840 (80 taps * 48px), without modulo the foreground would scroll to
-    // translateX(-3840px), completely past the 2560px container into an empty void.
-    const scrollX = new Animated.Value(3840);
-    const { container, unmount } = render(
+  it("mirrors alternate strips and wraps on a pair boundary", () => {
+    const scrollX = new Animated.Value(14400);
+    const { container } = render(
       <ScrollingWorld scrollX={scrollX} scene={SCENES[0]} />,
     );
-
-    const root = container.firstChild as HTMLElement;
-    expect(root).toBeDefined();
-
-    // Three parallax layers: bg, mid, fg
-    const layers = Array.from(root.children) as HTMLElement[];
-    expect(layers).toHaveLength(3);
-
-    // bg: (3840 * 0.2) % 1280 = 768 -> translateX(-768px)
-    expect(layers[0].style.transform).toBe("translateX(-768px)");
-    // mid: (3840 * 0.5) % 1280 = 640 -> translateX(-640px)
-    expect(layers[1].style.transform).toBe("translateX(-640px)");
-    // fg: 3840 % 1280 = 0 -> translateX(-0px) or translateX(0px)
-    expect(layers[2].style.transform).toMatch(/^translateX\(-?0px\)$/);
-
-    unmount();
-
-    // After 300 taps (scrollX = 14400), background sky would be at -2880px without modulo
-    // and scrolled completely off the 2560px container into an empty void.
-    const extendedScrollX = new Animated.Value(14400);
-    const { container: extContainer, unmount: extUnmount } = render(
-      <ScrollingWorld scrollX={extendedScrollX} scene={SCENES[0]} />,
-    );
-    const extLayers = Array.from(
-      (extContainer.firstChild as HTMLElement).children,
+    const layers = Array.from(
+      container.firstElementChild!.children,
     ) as HTMLElement[];
-    // bg: (14400 * 0.2) % 1280 = 2880 % 1280 = 320 -> translateX(-320px)
-    expect(extLayers[0].style.transform).toBe("translateX(-320px)");
-    // mid: (14400 * 0.5) % 1280 = 7200 % 1280 = 800 -> translateX(-800px)
-    expect(extLayers[1].style.transform).toBe("translateX(-800px)");
-    // fg: 14400 % 1280 = 320 -> translateX(-320px)
-    expect(extLayers[2].style.transform).toBe("translateX(-320px)");
-
-    extUnmount();
-  });
-
-  it("renders three image strips per layer spanning 3840px to prevent gaps on wide screens", () => {
-    const scrollX = new Animated.Value(1279);
-    const { container, unmount } = render(
-      <ScrollingWorld scrollX={scrollX} scene={SCENES[0]} />,
-    );
-
-    const root = container.firstChild as HTMLElement;
-    const layers = Array.from(root.children) as HTMLElement[];
     expect(layers).toHaveLength(3);
-
-    for (const layer of layers) {
-      expect(layer.style.width).toBe("3840px");
-      expect(layer.children).toHaveLength(3);
-    }
-
-    // Right before wrap on 1x layer (translateX = -1279px), layer span extends to 2561px,
-    // comfortably covering an iPad Pro 12.9" (1366px) or any viewport up to 2560px.
-    const fgLayer = layers[2];
-    expect(fgLayer.style.transform).toBe("translateX(-1279px)");
-    const fgWidth = parseFloat(fgLayer.style.width);
-    const rightmostPixel = fgWidth - 1279;
-    expect(rightmostPixel).toBeGreaterThanOrEqual(1366);
-
-    unmount();
+    layers.forEach((layer, index) => {
+      const offset = (14400 * [0.2, 0.5, 1][index]) % 2560;
+      expect(layer.style.transform).toBe("translateX(-" + offset + "px)");
+      expect(parseFloat(layer.style.width)).toBeGreaterThanOrEqual(
+        2560 + window.innerWidth,
+      );
+      expect((layer.children[1] as HTMLElement).style.transform).toContain(
+        "scaleX(-1)",
+      );
+    });
   });
+
+  it.each([true, false])(
+    "counts seven rapid single taps and welcomes a bird on eight (free play %s)",
+    (freePlay) => {
+      render(<JourneyScene scene={SCENES[0]} lang="en" freePlay={freePlay} />);
+      const stage = screen.getByLabelText("Stage");
+      const play = screen.getByRole("button", { name: "Play next note" });
+      for (let i = 1; i <= 7; i++) {
+        fireEvent.pointerDown(stage, { pointerId: 1 });
+        fireEvent.pointerUp(stage, { pointerId: 1 });
+        expect(screen.getAllByTestId("lit-star")).toHaveLength(i);
+      }
+      expect(screen.getAllByTestId("star-link")).toHaveLength(7);
+      fireEvent.click(play);
+      expect(screen.getAllByTestId("flight-bird")).toHaveLength(1);
+      expect(screen.getAllByTestId("lit-star")).toHaveLength(1);
+    },
+  );
 
   it("plays diatonic harmony on multi-touch without chromatic sharps", () => {
     // Twinkle notes: 0: C(60), 1: C(60), 2: G(67), 3: G(67), 4: A(69), 5: A(69)
@@ -527,9 +497,9 @@ describe("JourneyScene accessibility", () => {
     expect(simultaneousMidis).toEqual([72, 76, 79]);
 
     // 2 initial taps + 1 grouped tap = 3 spawned objects
-    expect(screen.getAllByRole("button", { name: "Music note" })).toHaveLength(
-      3,
-    );
+    expect(
+      screen.getAllByRole("button", { name: /^Music note \d+$/ }),
+    ).toHaveLength(3);
 
     // Release all 3 fingers
     fireEvent.pointerUp(stage, { pointerId: 1 });

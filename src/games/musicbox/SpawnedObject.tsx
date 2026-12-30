@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Animated, Image, Pressable, StyleSheet } from "react-native";
 import { MUSICBOX_IMAGES } from "../../assets/images";
 import { t } from "../../i18n";
@@ -10,6 +16,8 @@ export interface SpawnEntry {
   x: number;
   y: number;
   scrollAtSpawn: number;
+  hop?: { dx: number; dy: number };
+  origin?: { x: number; y: number; scroll: number };
   spriteKey: string;
   sceneId: string;
   big: boolean;
@@ -33,7 +41,26 @@ const IDLE_CONFIGS: Record<SpawnZone, { dy: number; dur: number }> = {
   ground: { dy: 3, dur: 3000 },
 };
 
-export function SpawnedObject({ entry, scrollX, onTapSpawn, lang }: Props) {
+export const SpawnedObject = React.memo(function SpawnedObject({
+  entry,
+  scrollX,
+  onTapSpawn,
+  lang,
+}: Props) {
+  const [ready, setReady] = useState(!entry.origin);
+  const hopIn = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!entry.hop) return;
+    hopIn.setValue(0);
+    const hop = Animated.timing(hopIn, {
+      toValue: 1,
+      duration: 220,
+      useNativeDriver: true,
+    });
+    hop.start();
+    return () => hop.stop();
+  }, [entry.hop, hopIn]);
+
   const spawnIn = useRef(new Animated.Value(0)).current;
   const idle = useRef(new Animated.Value(0)).current;
   const wiggle = useRef(new Animated.Value(0)).current;
@@ -42,6 +69,7 @@ export function SpawnedObject({ entry, scrollX, onTapSpawn, lang }: Props) {
   const cfg = IDLE_CONFIGS[entry.zone];
 
   useEffect(() => {
+    const enableReplay = setTimeout(() => setReady(true), 320);
     const springAnim = Animated.spring(spawnIn, {
       toValue: 1,
       friction: 5,
@@ -71,20 +99,26 @@ export function SpawnedObject({ entry, scrollX, onTapSpawn, lang }: Props) {
     });
 
     return () => {
+      clearTimeout(enableReplay);
       springAnim.stop();
       loopAnim.stop();
     };
   }, [spawnIn, idle, cfg.dur]);
 
   const speed = ZONE_PARALLAX_SPEEDS[entry.zone];
-  const worldTranslateX = useMemo(
-    () =>
-      Animated.multiply(
-        Animated.add(Animated.multiply(scrollX, -1), entry.scrollAtSpawn),
+  const worldTranslateX = useMemo(() => {
+    const { origin, scrollAtSpawn, x } = entry;
+    if (!origin || origin.scroll >= scrollAtSpawn) {
+      return Animated.multiply(
+        Animated.add(Animated.multiply(scrollX, -1), scrollAtSpawn),
         speed,
-      ),
-    [scrollX, entry.scrollAtSpawn, speed],
-  );
+      );
+    }
+    return scrollX.interpolate({
+      inputRange: [origin.scroll, scrollAtSpawn, scrollAtSpawn + 100],
+      outputRange: [origin.x - x, 0, -100 * speed],
+    });
+  }, [scrollX, entry, speed]);
 
   const handlePress = useCallback(() => {
     wiggle.setValue(0);
@@ -102,6 +136,7 @@ export function SpawnedObject({ entry, scrollX, onTapSpawn, lang }: Props) {
 
   return (
     <Animated.View
+      pointerEvents={ready ? "auto" : "none"}
       onPointerDown={(e) => e.stopPropagation()}
       style={[
         styles.spawn,
@@ -115,7 +150,30 @@ export function SpawnedObject({ entry, scrollX, onTapSpawn, lang }: Props) {
             outputRange: [0, 1, 1],
           }),
           transform: [
-            { translateX: worldTranslateX },
+            {
+              translateX: entry.hop
+                ? Animated.add(
+                    worldTranslateX,
+                    hopIn.interpolate({
+                      inputRange: [0, 1],
+                      outputRange: [-entry.hop.dx, 0],
+                    }),
+                  )
+                : worldTranslateX,
+            },
+            {
+              translateY: hopIn.interpolate({
+                inputRange: [0, 1],
+                outputRange: [-(entry.hop?.dy ?? 0), 0],
+              }),
+            },
+            {
+              scaleY: wiggle.interpolate({
+                inputRange: [0, 0.25, 0.5, 0.75, 1],
+                outputRange: [1, 0.7, 1, 0.7, 1],
+                extrapolate: "clamp",
+              }),
+            },
             {
               scale: Animated.add(
                 spawnIn.interpolate({
@@ -129,10 +187,16 @@ export function SpawnedObject({ entry, scrollX, onTapSpawn, lang }: Props) {
               ),
             },
             {
-              translateY: idle.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, -cfg.dy],
-              }),
+              translateY: Animated.add(
+                wiggle.interpolate({
+                  inputRange: [0, 0.45, 1],
+                  outputRange: [0, -36, 0],
+                }),
+                idle.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, -cfg.dy],
+                }),
+              ),
             },
             {
               rotate: Animated.add(
@@ -161,7 +225,7 @@ export function SpawnedObject({ entry, scrollX, onTapSpawn, lang }: Props) {
         onPress={handlePress}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={t(lang, "musicbox.note")}
+        accessibilityLabel={t(lang, "musicbox.note") + " " + entry.id}
       >
         <Image
           source={src}
@@ -171,7 +235,7 @@ export function SpawnedObject({ entry, scrollX, onTapSpawn, lang }: Props) {
       </Pressable>
     </Animated.View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   spawn: {

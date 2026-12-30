@@ -28,7 +28,7 @@ describe('ScrollingWorld parallax layers resizeMode', () => {
       return style.backgroundImage && style.backgroundImage !== 'none';
     });
 
-    expect(bgDivs.length).toBe(9);
+    expect(bgDivs.length).toBe(12);
     for (const div of bgDivs) {
       const style = window.getComputedStyle(div);
       expect(style.backgroundSize).toBe('cover');

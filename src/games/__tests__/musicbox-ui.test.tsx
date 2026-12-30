@@ -84,7 +84,7 @@ describe('musicbox spawned object parallax scrolling', () => {
     const { unmount: unmountSky } = render(
       <SpawnedObject entry={createEntry('sky', 0)} scrollX={scrollX} lang="en" />,
     );
-    const skyNote = screen.getByRole('button', { name: 'Music note' });
+    const skyNote = screen.getByRole('button', { name: 'Music note 1' });
     expect(getTranslateX(skyNote)).toBeCloseTo(-20);
     unmountSky();
 
@@ -92,7 +92,7 @@ describe('musicbox spawned object parallax scrolling', () => {
     const { unmount: unmountMid } = render(
       <SpawnedObject entry={createEntry('mid', 0)} scrollX={scrollX} lang="en" />,
     );
-    const midNote = screen.getByRole('button', { name: 'Music note' });
+    const midNote = screen.getByRole('button', { name: 'Music note 1' });
     expect(getTranslateX(midNote)).toBeCloseTo(-50);
     unmountMid();
 
@@ -100,7 +100,7 @@ describe('musicbox spawned object parallax scrolling', () => {
     const { unmount: unmountGround } = render(
       <SpawnedObject entry={createEntry('ground', 0)} scrollX={scrollX} lang="en" />,
     );
-    const groundNote = screen.getByRole('button', { name: 'Music note' });
+    const groundNote = screen.getByRole('button', { name: 'Music note 1' });
     expect(getTranslateX(groundNote)).toBeCloseTo(-100);
     unmountGround();
   });
@@ -113,7 +113,7 @@ describe('musicbox spawned object parallax scrolling', () => {
       const { unmount } = render(
         <SpawnedObject entry={createEntry(zone, 64)} scrollX={scrollX} lang="en" />,
       );
-      const note = screen.getByRole('button', { name: 'Music note' });
+      const note = screen.getByRole('button', { name: 'Music note 1' });
       expect(getTranslateX(note)).toBeCloseTo(0);
       unmount();
     }
@@ -137,7 +137,7 @@ describe('musicbox spawned object parallax scrolling', () => {
     const { unmount } = render(
       <SpawnedObject entry={createEntry('sky')} scrollX={new Animated.Value(0)} lang="en" />,
     );
-    const note = screen.getByRole('button', { name: 'Music note' });
+    const note = screen.getByRole('button', { name: 'Music note 1' });
 
     fireEvent.click(note);
     expect(startCallback).toBeDefined();

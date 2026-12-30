@@ -300,6 +300,7 @@ export const CMN: Table = {
   'musicbox.introFree': '魔法琴键！每点一下都有好听的音！',
   'musicbox.freeplay': '魔法琴键',
   'musicbox.stage': '舞台',
+  'musicbox.play': '播放下一个音符',
   'musicbox.note': '音符',
   'song.twinkle': '小星星',
   'song.mary': '玛丽有只小羊羔',
