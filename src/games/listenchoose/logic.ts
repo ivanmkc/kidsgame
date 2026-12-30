@@ -56,7 +56,7 @@ export function listenChooseLayout(
   height: number,
   numChoices: number = 2,
 ): ListenChooseLayout {
-  const shortH = height < 500;
+  const shortH = height < 700 || width < 352;
   if (shortH) {
     const gap = 10;
     const maxCardByWidth =

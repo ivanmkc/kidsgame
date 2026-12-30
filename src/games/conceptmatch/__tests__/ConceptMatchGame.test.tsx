@@ -14,6 +14,9 @@ import { ConceptMatchGame } from "../ConceptMatchGame";
 import { LangContext } from "../../../components/GameShell";
 import * as logic from "../logic";
 
+// Exercise the speech synthesis fallback even for lines with recorded audio.
+vi.mock("../../../voiceLookup", () => ({ voiceClip: () => undefined }));
+
 vi.mock("../../../sound", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../../sound")>();
   return {

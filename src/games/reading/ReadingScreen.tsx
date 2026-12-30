@@ -21,7 +21,7 @@ export function ReadingScreen({ lang, letterCount, onHome, mode, board }: Readin
   const { state, replay, restart } = controller;
   const { width, height } = useWindowDimensions();
   const doors = mode === 'doors';
-  const compact = height < 510;
+  const compact = height < 510 || (!doors && height < 700);
   return <GameShell lang={lang} title={t(lang, doors ? 'card.phonicsdoors.title' : 'card.missingletter.title')}
     subtitle={t(lang, 'reading.english')} onBack={onHome}
     right={<ScoreChip label={`★ ${state.solved} / ${ROUNDS}`} testID="reading-score" />}>

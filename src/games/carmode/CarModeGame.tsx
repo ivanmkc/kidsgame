@@ -13,7 +13,7 @@ import { GameShell, ScoreChip } from "../../components/GameShell";
 import { Confetti } from "../../components/Confetti";
 import { Lang, useLangEpoch } from "../../lang";
 import { t, UIKey } from "../../i18n";
-import { saySequence, sayThen, sfx, stopNarration } from "../../sound";
+import { isMuted, saySequence, sayThen, sfx, stopNarration } from "../../sound";
 import { playSequence, primeMusic, SeqNote, stopSequence } from "../../music";
 import { colors, fonts, shadows } from "../../theme";
 import { PACK_ORDER, PackId, Round } from "./packs";
@@ -454,6 +454,11 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
             accessibilityRole="button"
             testID="carmode-tap"
           >
+            {hasStarted && round && isMuted() && (
+              <Text testID="carmode-caption" style={styles.caption}>
+                {(isReveal ? round.reveal : round.prompt).join(" ")}
+              </Text>
+            )}
             <Animated.View
               testID={boopFlash ? "carmode-boop-flash" : undefined}
               style={[
@@ -550,6 +555,17 @@ const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
     justifyContent: "center",
+  },
+  caption: {
+    maxWidth: "94%",
+    backgroundColor: colors.paper,
+    color: colors.ink,
+    fontFamily: fonts.body,
+    fontSize: 18,
+    textAlign: "center",
+    padding: 10,
+    borderRadius: 14,
+    marginBottom: 12,
   },
   bigButton: {
     backgroundColor: "rgba(255,255,255,0.77)",

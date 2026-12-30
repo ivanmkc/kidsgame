@@ -174,6 +174,8 @@ export const CMN: Table = {
   'spell.hearAgain': '🔊 点一下再听一次',
   'shell.spell.sub': '按顺序点汉字拼出词语',
   'shell.listenchoose.title': '听音选图',
+  'shell.letters.match': '点击相同的字母',
+  'shell.listenchoose.match': '读一读，点击对应的图片',
   'shell.listenchoose.sub': '听单词，点击对应的图片',
   'listenchoose.play': '开始',
   'listenchoose.captions': '字幕',

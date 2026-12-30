@@ -19,7 +19,7 @@ import { Difficulty } from "../../difficulty";
 import { Lang, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
-import { sayThen, sfx, stopNarration, useSay } from "../../sound";
+import { isMuted, sayThen, sfx, stopNarration, useSay } from "../../sound";
 import { colors, fonts, shadows } from "../../theme";
 import { Word, getLevelConfig } from "./data";
 import {
@@ -54,7 +54,7 @@ export function ListenChooseGame({
   const [started, setStarted] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const speakEpochRef = useRef(0);
-  const [captions, setCaptions] = useState(false);
+  const [captions, setCaptions] = useState(isMuted);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const [state, setGameState] = useState<GameState>(() =>
     initGameState(rngRef.current, difficulty, lang, learning.due()),
@@ -83,9 +83,9 @@ export function ListenChooseGame({
     state.currentRound.choices.length,
   );
 
-  useSay(!started ? t(lang, "card.listenchoose.blurb") : null);
+  useSay(!started ? t(lang, captions ? "shell.listenchoose.match" : "card.listenchoose.blurb") : null);
 
-  useWinLine(state.won, t(lang, "win.soundsWords"));
+  useWinLine(state.won, t(lang, captions ? "win.oddone" : "win.soundsWords"));
 
   useEffect(() => {
     return () => {
@@ -179,6 +179,7 @@ export function ListenChooseGame({
     if (isCorrect) {
       lockedRef.current = true;
       clearWrongTimer();
+      if (captions) learning.hint();
       learning.finish(state.currentRound.target.icon);
       sfx.good();
       setWobbleIcon(null);
@@ -245,7 +246,7 @@ export function ListenChooseGame({
   return (
     <GameShell
       title={t(lang, "shell.listenchoose.title")}
-      subtitle={t(lang, "shell.listenchoose.sub")}
+      subtitle={t(lang, captions ? "shell.listenchoose.match" : "shell.listenchoose.sub")}
       onBack={handleHome}
       lang={lang}
       right={
@@ -271,7 +272,7 @@ export function ListenChooseGame({
               {t(lang, "shell.listenchoose.title")}
             </Text>
             <Text style={styles.startBlurb}>
-              {t(lang, "card.listenchoose.blurb")}
+              {t(lang, captions ? "shell.listenchoose.match" : "card.listenchoose.blurb")}
             </Text>
             <Pressable
               onPress={onPlay}
@@ -285,7 +286,7 @@ export function ListenChooseGame({
               ]}
             >
               <Text style={styles.playButtonText}>
-                {t(lang, "listenchoose.play")}
+                <Text>▶ </Text>{t(lang, "listenchoose.play")}
               </Text>
             </Pressable>
             <Pressable
@@ -404,7 +405,7 @@ export function ListenChooseGame({
       </ScrollView>
       <WinOverlay
         visible={state.won}
-        message={t(lang, "win.soundsWords")}
+        message={t(lang, captions ? "win.oddone" : "win.soundsWords")}
         nextLabel={t(lang, "overlay.playAgain")}
         onNext={() => {
           if (!isValid()) return;
@@ -611,6 +612,8 @@ const styles = StyleSheet.create({
     color: "#FFF",
   },
   captionsToggle: {
+    minHeight: 44,
+    justifyContent: "center",
     backgroundColor: colors.paper,
     borderRadius: 16,
     borderWidth: 2,
@@ -624,6 +627,8 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   captionsToggleMini: {
+    minHeight: 44,
+    justifyContent: "center",
     backgroundColor: colors.paper,
     borderRadius: 12,
     borderWidth: 1.5,

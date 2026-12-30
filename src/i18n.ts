@@ -99,6 +99,7 @@ export type UIKey =
   | 'shell.spell.sub'
   | 'spell.hearAgain'
   | 'shell.listenchoose.title'
+  | 'shell.letters.match' | 'shell.listenchoose.match'
   | 'shell.listenchoose.sub'
   | 'listenchoose.play'
   | 'listenchoose.captions'
@@ -507,6 +508,8 @@ export const EN: Table = {
   'spell.hearAgain': '🔊 Tap to hear again',
   'shell.spell.sub': 'Tap the letters in order to spell the word',
   'shell.listenchoose.title': 'Listen and Choose',
+  'shell.letters.match': 'Tap the matching letter',
+  'shell.listenchoose.match': 'Read the word and tap its picture',
   'shell.listenchoose.sub': 'Hear the word, tap the picture',
   'listenchoose.play': 'Play',
   'listenchoose.captions': 'Captions',

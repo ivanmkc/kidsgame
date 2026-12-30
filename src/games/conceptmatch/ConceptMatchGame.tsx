@@ -9,7 +9,7 @@ import { useMemoryLogic } from "../../components/useMemoryLogic";
 import { t, UIKey } from "../../i18n";
 import { Lang, useLangEpoch } from "../../lang";
 import { makeRng } from "../../rng";
-import { say, sfx, useSay } from "../../sound";
+import { isMuted, say, sfx, useSay } from "../../sound";
 import { colors, fonts } from "../../theme";
 import { Difficulty } from "../../difficulty";
 import {
@@ -49,7 +49,7 @@ export function ConceptMatchGame({
 
   useLangEpoch(lang);
 
-  const [captions, setCaptions] = useState(false);
+  const [captions, setCaptions] = useState(isMuted);
   const [roundKey, setRoundKey] = useState(0);
   const [board, setBoard] = useState<ConceptMatchCard[]>(() =>
     buildBoard(
@@ -66,7 +66,10 @@ export function ConceptMatchGame({
     useMemoryLogic({
       board,
       isMatch,
-      onRecall: correct => learning.finish("", correct),
+      onRecall: correct => {
+        if (captions && hasCaptionableCards(board)) learning.hint();
+        learning.finish("", correct);
+      },
       onMatch: () => {
         sfx.good();
       },
@@ -355,6 +358,7 @@ function renderCardFace(
 
 const styles = StyleSheet.create({
   captionsToggle: {
+    minHeight: 44,
     backgroundColor: "rgba(255,255,255,0.6)",
     borderRadius: 999,
     paddingHorizontal: 12,

@@ -60,6 +60,9 @@ function setViewport(width: number, height: number) {
   window.dispatchEvent(new Event("resize"));
 }
 
+// Exercise the speech synthesis fallback even for lines with recorded audio.
+vi.mock("../../../voiceLookup", () => ({ voiceClip: () => undefined }));
+
 vi.mock("react-native", async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
   const ActualPressable =

@@ -21,6 +21,7 @@ vi.mock("../../../sound", () => {
   const say = vi.fn();
   return {
     say,
+    isMuted: () => false,
     useSay: vi.fn((text: string | null) => {
       React.useEffect(() => {
         if (text) say(text);

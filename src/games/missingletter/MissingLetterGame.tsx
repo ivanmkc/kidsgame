@@ -10,8 +10,9 @@ function Letters({ state, choose, rewardDone, height, width, reducedMotion }: Re
   const { phase, round, wrongIndex } = state;
   const solved = phase === 'reward' || phase === 'won';
   const progress = useRef(new Animated.Value(0)).current;
-  const compact = height < 510;
-  const size = Math.max(90, Math.min(235, height*.30, width*.58));
+  const compact = height < 700;
+  const horizontal = height < 510 && width >= 430;
+  const size = Math.max(90, Math.min(compact ? 108 : 235, height*.30, width*.58));
   const cell = compact ? 52 : 76;
   useEffect(() => {
     if (!solved || reducedMotion) { progress.setValue(1); return; }
@@ -21,7 +22,7 @@ function Letters({ state, choose, rewardDone, height, width, reducedMotion }: Re
     return () => animation.stop();
   }, [progress, solved, reducedMotion]);
 
-  return <View style={{ flexDirection: compact ? 'row' : 'column', alignItems: 'center', gap: compact ? 14 : 6 }}>
+  return <View style={{ flexDirection: horizontal ? 'row' : 'column', alignItems: 'center', gap: compact ? 14 : 6 }}>
     {phase === 'reward'
       ? <ReadingReward key={round.id} roundId={round.id} size={size} reducedMotion={reducedMotion} onComplete={rewardDone} />
       : <Monster index={round.id % 3} size={size} />}

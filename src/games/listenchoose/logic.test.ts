@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { LANGS } from "../../lang";
 import { t } from "../../i18n";
@@ -26,6 +27,19 @@ import {
 } from "./logic";
 
 describe("Level data", () => {
+  it("only deals pictures shipped in the two web sprite maps", () => {
+    const maps = ["icons", "rhyme"]
+      .map(name => readFileSync("src/assets/images/" + name + ".ts", "utf8"))
+      .join("\n");
+    for (const word of getLevelConfig(3, "en").words) {
+      const available = ["spotit", "rhyme"].some(folder => {
+        const path = "assets/game/" + folder + "/" + word.icon + ".png";
+        return existsSync(path) && maps.includes(word.icon + ": require('../../../" + path + "')");
+      });
+      expect(available, word.icon).toBe(true);
+    }
+  });
+
   it("loads Level 1, 2, and 3 word IDs from levels.json", () => {
     expect(LEVEL_1_WORD_IDS).toEqual(levelsData.level1);
     expect(LEVEL_2_WORD_IDS).toEqual(levelsData.level2);
@@ -657,12 +671,18 @@ describe("listenChooseLayout", () => {
     expect(portrait390.cardHeight).toBe(170);
     expect(portrait390.cardImageSize).toBe(96);
     expect(portrait390.gap).toBe(20);
+  });
+
+  it("keeps both pictures in view on short portrait phones", () => {
+    const small = listenChooseLayout(320, 568, 2);
+    expect(2 * small.cardWidth + small.gap).toBeLessThanOrEqual(320 - 32);
+    expect(small.cardHeight).toBe(120);
 
     const portrait375 = listenChooseLayout(375, 667, 4);
-    expect(portrait375.shortH).toBe(false);
-    expect(portrait375.speakerSize).toBe(88);
-    expect(portrait375.cardWidth).toBe(150);
-    expect(portrait375.cardHeight).toBe(170);
+    expect(portrait375.shortH).toBe(true);
+    expect(portrait375.speakerSize).toBe(56);
+    expect(4 * portrait375.cardWidth + 3 * portrait375.gap).toBeLessThanOrEqual(375 - 32);
+    expect(portrait375.cardHeight).toBe(120);
   });
 
   it("preserves standard dimensions on tablets (1024x768)", () => {

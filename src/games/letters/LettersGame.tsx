@@ -17,7 +17,7 @@ import { Lang, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
-import { say, sfx, stopNarration, useSay } from "../../sound";
+import { isMuted, say, sfx, stopNarration, useSay } from "../../sound";
 import {
   LetterRound,
   lettersLayout,
@@ -52,7 +52,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
   const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [started, setStarted] = useState(false);
-  const [captions, setCaptions] = useState(false);
+  const [captions, setCaptions] = useState(isMuted);
   const [misses, setMisses] = useState(0);
 
   const [roundIdx, setRoundIdx] = useState(0);
@@ -75,7 +75,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
     won && !isFinishing,
     t(lang, tier === "kana" ? "win.lettersKana" : "win.letters"),
   );
-  useSay(!started ? t(lang, "card.letters.blurb") : null);
+  useSay(!started ? t(lang, captions ? "shell.letters.match" : "card.letters.blurb") : null);
   const elapsed = useElapsed(showTimer && !won && !isFinishing, timerKey);
   const { width, height } = useWindowDimensions();
 
@@ -101,7 +101,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
     }
     lockedRef.current = false;
     setRound(makeLetterRound(rngRef.current, tier, tileCount, undefined, lang, learning.due()));
-    setCaptions(false);
+    setCaptions(isMuted());
     setMisses(0);
     setCorrectIdx(null);
     setIsFinishing(false);
@@ -256,7 +256,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
     <GameShell
       title={title}
       subtitle={
-        tier === "sound"
+        captions ? t(lang, "shell.letters.match") : tier === "sound"
           ? t(lang, "shell.letters.subSound")
           : t(lang, "shell.letters.subTap")
       }
@@ -291,7 +291,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
               {title}
             </Text>
             <Text style={[styles.startBlurb, shortH && styles.startBlurbShort]}>
-              {t(lang, "card.letters.blurb")}
+              {t(lang, captions ? "shell.letters.match" : "card.letters.blurb")}
             </Text>
             <Pressable
               onPress={() => setStarted(true)}
@@ -311,7 +311,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                   shortH && styles.playButtonTextShort,
                 ]}
               >
-                {t(lang, "listenchoose.play")}
+                <Text>▶ </Text>{t(lang, "listenchoose.play")}
               </Text>
             </Pressable>
             <Pressable
@@ -497,6 +497,8 @@ const styles = StyleSheet.create({
     color: "#FFF",
   },
   captionsToggle: {
+    minHeight: 44,
+    justifyContent: "center",
     backgroundColor: colors.paper,
     paddingHorizontal: 24,
     paddingVertical: 12,
@@ -510,6 +512,8 @@ const styles = StyleSheet.create({
     color: colors.inkSoft,
   },
   captionsToggleMini: {
+    minHeight: 44,
+    justifyContent: "center",
     backgroundColor: colors.paper,
     borderRadius: 12,
     borderWidth: 1.5,

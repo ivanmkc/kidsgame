@@ -174,6 +174,8 @@ export const YUE: Table = {
   'spell.hearAgain': '🔊 撳一下再聽一次',
   'shell.spell.sub': '順住次序撳字，砌返個詞語',
   'shell.listenchoose.title': '聽音揀圖',
+  'shell.letters.match': '撳相同嘅字母',
+  'shell.listenchoose.match': '睇吓個詞，撳啱嘅圖畫',
   'shell.listenchoose.sub': '聽單詞，撳啱嘅圖畫',
   'listenchoose.play': '開始',
   'listenchoose.captions': '字幕',

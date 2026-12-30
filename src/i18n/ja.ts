@@ -175,6 +175,8 @@ export const JA: Table = {
   'spell.hearAgain': '🔊 タップでもういちどきく',
   'shell.spell.sub': 'もじを じゅんばんに タップして ことばを つくろう',
   'shell.listenchoose.title': 'きいてえらぼう',
+  'shell.letters.match': 'おなじ もじを タップ',
+  'shell.listenchoose.match': 'ことばを よんで えを タップ',
   'shell.listenchoose.sub': 'ことばを きいて えを タップ！',
   'listenchoose.play': 'あそぶ',
   'listenchoose.captions': 'もじ',
