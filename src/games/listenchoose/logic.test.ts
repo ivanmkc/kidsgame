@@ -350,6 +350,10 @@ describe("updateGameState", () => {
     expect(state.level).toBe(1);
     state = updateGameState(state, state.currentRound.target.icon, rng);
     expect(state.streak).toBe(4);
+    expect(state.independent).toBe(3);
+    expect(state.level).toBe(1);
+    state = updateGameState(state, state.currentRound.target.icon, rng);
+    expect(state.independent).toBe(4);
     expect(state.level).toBe(2);
   });
 
@@ -583,8 +587,8 @@ describe("game state with non-English languages", () => {
       expect(config2.words).toHaveLength(19);
       expect(config2.words.length).toBeGreaterThan(config1.words.length);
 
-      // Level 3 adds 12 new translated words (previously added 1)
-      expect(config3.words).toHaveLength(31);
+      // Level 3 includes the entire translated sticker collection.
+      expect(config3.words).toHaveLength(WORDS.length);
       expect(config3.words.length).toBeGreaterThan(config2.words.length);
 
       // Previously unused translated words are present
@@ -603,7 +607,7 @@ describe("game state with non-English languages", () => {
     }
   });
 
-  it("ensures all 31 words in WORDS are available in Level 3 for non-English languages", () => {
+  it("ensures all words in WORDS are available in Level 3 for non-English languages", () => {
     const allWordsIcons = WORDS.map((w) => w.icon).sort();
     for (const lang of ["ja", "cmn", "yue"] as const) {
       const config3 = getLevelConfig(3, lang);

@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -20,10 +21,11 @@ import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { sayThen, sfx, stopNarration, useSay } from "../../sound";
 import { colors, fonts, shadows } from "../../theme";
-import { Word } from "./data";
+import { Word, getLevelConfig } from "./data";
 import {
   GameState,
   ListenChooseLayout,
+  generateRound,
   getWordText,
   initGameState,
   listenChooseLayout,
@@ -47,6 +49,7 @@ export function ListenChooseGame({
   difficulty = "easy",
   lang = "en",
 }: Props) {
+  const learning = useLearning();
   const { epoch, isValid } = useLangEpoch(lang);
   const [started, setStarted] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -54,7 +57,7 @@ export function ListenChooseGame({
   const [captions, setCaptions] = useState(false);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const [state, setGameState] = useState<GameState>(() =>
-    initGameState(rngRef.current, difficulty, lang),
+    initGameState(rngRef.current, difficulty, lang, learning.due()),
   );
   const [wobbleIcon, setWobbleIcon] = useState<string | null>(null);
   const [correctIcon, setCorrectIcon] = useState<string | null>(null);
@@ -103,9 +106,38 @@ export function ListenChooseGame({
     setWobbleIcon(null);
     setCorrectIcon(null);
     setCelebrate(false);
-    setStarted(false);
     setIsSpeaking(false);
-    setGameState(initGameState(rngRef.current, difficulty, lang));
+
+    if (!started) {
+      setGameState(initGameState(rngRef.current, difficulty, lang, learning.due()));
+      return;
+    }
+
+    if (state.won) {
+      return;
+    }
+
+    const config = getLevelConfig(state.level, lang);
+    const nextRound = generateRound(
+      rngRef.current,
+      config.words,
+      config.numChoices,
+      undefined,
+      config.prioritizeRhymes,
+    );
+    setGameState((prev) => ({
+      ...prev,
+      currentRound: nextRound,
+      wrongGuesses: 0,
+      highlightCorrect: false,
+    }));
+
+    const currentSpeakEpoch = ++speakEpochRef.current;
+    setIsSpeaking(true);
+    sayThen([getWordText(nextRound.target, lang)], () => {
+      if (!isValid()) return;
+      if (speakEpochRef.current === currentSpeakEpoch) setIsSpeaking(false);
+    });
   }, [epoch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onPlay = () => {
@@ -147,6 +179,7 @@ export function ListenChooseGame({
     if (isCorrect) {
       lockedRef.current = true;
       clearWrongTimer();
+      learning.finish(state.currentRound.target.icon);
       sfx.good();
       setWobbleIcon(null);
       setCorrectIcon(choice.icon);
@@ -162,6 +195,7 @@ export function ListenChooseGame({
           rngRef.current,
           difficulty,
           lang,
+          learning.due(),
         );
         lockedRef.current = next.won;
         setGameState(next);
@@ -178,6 +212,7 @@ export function ListenChooseGame({
         }
       }, 800);
     } else {
+      learning.miss();
       sfx.wrong();
       wrongPickRef.current = choice.icon;
       setWobbleIcon(choice.icon);
@@ -374,7 +409,7 @@ export function ListenChooseGame({
         onNext={() => {
           if (!isValid()) return;
           lockedRef.current = false;
-          const next = initGameState(rngRef.current, difficulty, lang);
+          const next = initGameState(rngRef.current, difficulty, lang, learning.due());
           setGameState(next);
           if (!isValid()) return;
           const currentSpeakEpoch = ++speakEpochRef.current;

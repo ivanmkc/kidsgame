@@ -99,6 +99,16 @@ describe("MemoryGame", () => {
     vi.restoreAllMocks();
   });
 
+  it.each([
+    ["easy", 4, "en"], ["medium", 6, "ja"], ["hard", 8, "cmn"], ["easy", 4, "yue"],
+  ] as const)("shows the %s board with %i pairs in %s", (difficulty, n, lang) => {
+    render(<MemoryGame onHome={vi.fn()} difficulty={difficulty} lang={lang} />);
+    expect(screen.getAllByTestId(/^memory-card-/)).toHaveLength(n * 2);
+    expect(screen.getByText(t(lang, "shell.memory.sub", { n }))).toBeDefined();
+    expect(screen.getByTestId("memory-moves").textContent).toContain(t(lang, "memory.moves", { n: 0 }));
+    expect(!!screen.queryByTestId("memory-timer")).toBe(difficulty !== "easy");
+  });
+
   it("renders memory cards on board and tracks moves on card flips", async () => {
     const onHome = vi.fn();
     render(<MemoryGame onHome={onHome} difficulty="easy" lang="en" />);
@@ -129,7 +139,7 @@ describe("MemoryGame", () => {
 
     // Score / moves should be updated
     const movesText = screen.getByTestId("memory-moves");
-    expect(movesText.textContent).toContain("1");
+    expect(movesText.textContent).toContain(t("en", "memory.moves", { n: 1 }));
   });
 
   it("plays tap sound and speaks vocabulary word when card is flipped", async () => {

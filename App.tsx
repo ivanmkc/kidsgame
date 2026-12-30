@@ -1,3 +1,5 @@
+import { Learning, useBook } from './src/curriculum/learning';
+import { CURRICULUM_PATH } from './src/curriculum/path';
 import { Baloo2_600SemiBold, Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
 import { Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
 import { useFonts } from 'expo-font';
@@ -19,12 +21,18 @@ import { UI_IMAGES } from './src/assets/images';
 import { track } from './src/analytics';
 import { Lang, LANGS, loadLang, nextLang, saveLang } from './src/lang';
 import { t } from './src/i18n';
+import { PhonicsDoorsGame } from './src/games/phonicsdoors/PhonicsDoorsGame';
+import { MissingLetterGame } from './src/games/missingletter/MissingLetterGame';
+import { ReadingLengthPicker } from './src/games/reading/ReadingLengthPicker';
+import { loadReadingLetterCount, saveReadingLetterCount } from './src/games/reading/settings';
+import type { LetterCount } from './src/games/reading/types';
 import { LettersGame } from './src/games/letters/LettersGame';
 import { NumbersGame } from './src/games/numbers/NumbersGame';
 import { SoundsGame } from './src/games/sounds/SoundsGame';
 import { RhymeGame } from './src/games/rhymegame/RhymeGame';
 import { CountGame } from './src/games/count/CountGame';
 import { CompareGame } from './src/games/compare/CompareGame';
+import { BalanceGame } from './src/games/balance/BalanceGame';
 import { SumsGame } from './src/games/sums/SumsGame';
 import { SpellGame } from './src/games/spell/SpellGame';
 import { ListenChooseGame } from './src/games/listenchoose/ListenChooseGame';
@@ -56,7 +64,7 @@ import { SpotItGame } from './src/games/spotit/SpotItGame';
 import { ConceptMatchGame } from './src/games/conceptmatch/ConceptMatchGame';
 import { previewFor } from './src/components/MenuPreviews';
 import { KGB_BUILD } from './src/assets/build';
-import { DifficultyFilter, difficultyOf, loadFilter, nextFilter, saveFilter } from './src/difficulty';
+import { DifficultyFilter, loadFilter, nextFilter, saveFilter } from './src/difficulty';
 import { useTwoPlayer } from './src/multiplayer';
 import { isMuted, say, setMuted, sfx, setSpeechLang, stopNarration } from './src/sound';
 import { routeParts, useRoute } from './src/nav';
@@ -66,6 +74,7 @@ import { AdultGate } from './src/components/AdultGate';
 import { LockdownSettings } from './src/components/LockdownSettings';
 import {
   ESCAPE_SHIPPED,
+  READING_ENABLED,
   GAME_CARDS,
   MUSIC_CARDS,
   NUMBER_CARDS,
@@ -119,6 +128,7 @@ export default function App() {
     Nunito_600SemiBold,
     Nunito_700Bold,
   });
+  const [readingCount, setReadingCount] = useState(loadReadingLetterCount);
   const [filter, setFilter] = useState<DifficultyFilter>(() => loadFilter());
   const [lang, setLang] = useState<Lang>(() => loadLang());
   useEffect(() => { setSpeechLang(lang); }, [lang]);
@@ -134,20 +144,29 @@ export default function App() {
     setLang(l); saveLang(l); setSpeechLang(l); sfx.tap(); track('lang', { mode: l });
   };
   const [twoPlayer, setTwoPlayer] = useTwoPlayer();
-  const difficulty = difficultyOf(filter);
   const [route, navigate] = useRoute();
   // nav.navigate/popstate cancel the previous screen's narration synchronously
   // (before React commits) — see src/nav.ts. Doing it here in an after-mount
   // effect races the child's mount-effect say() and silences round 1.
   useEffect(() => { track('view'); }, [route]);
   const parts = routeParts(route);
-  const KNOWN = ['menu', 'spotit', 'diff', 'hidden', 'memory', 'shadow', 'oddone', 'rules', 'puzzle', 'sticker', 'story', 'letters', 'numbers', 'sounds', 'rhyme', 'spell', 'listenchoose', 'count', 'compare', 'sums', 'bingo', 'musicbox', 'escape', 'carmode', 'highlow', 'bells', 'echobeat', 'steadybeat', 'fastslow', 'samediff', 'cm-numdots', 'cm-numhan', 'cm-shapes', 'cm-animals', 'cm-picword', 'cm-picspeak', 'cm-colors', 'cm-letters', 'cm-mixed'];
+  const KNOWN = [...(READING_ENABLED ? ['phonicsdoors', 'missingletter'] : []), 'menu', 'spotit', 'diff', 'hidden', 'memory', 'shadow', 'oddone', 'rules', 'puzzle', 'sticker', 'story', 'letters', 'numbers', 'sounds', 'rhyme', 'spell', 'listenchoose', 'count', 'compare', 'balance', 'sums', 'bingo', 'musicbox', 'escape', 'carmode', 'highlow', 'bells', 'echobeat', 'steadybeat', 'fastslow', 'samediff', 'cm-numdots', 'cm-numhan', 'cm-shapes', 'cm-animals', 'cm-picword', 'cm-picspeak', 'cm-colors', 'cm-letters', 'cm-mixed'];
   // A stale/mistyped hash must never strand a kid on a blank page — nor
   // must a link to a game this deploy holds back.
   const knownScreen = KNOWN.includes(parts.screen) && (parts.screen !== 'escape' || ESCAPE_SHIPPED) ? parts.screen : 'menu';
   const screen = (knownScreen !== 'menu' && lockdown.isGameHidden(knownScreen)) ? 'menu' : knownScreen;
+  const { learning, key, player, ready, switchPlayer } = useBook(route, screen, lang, filter);
+  const difficulty = learning.level;
+  const [suggestion, setSuggestion] = useState<string>();
+  if (!ready) return null;
   const param = parts.param;
-  const goHome = () => navigate('menu');
+  const goHome = () => {
+    const next = screen === 'story' ? 'listenchoose'
+      : screen === 'musicbox' || screen === 'sticker' || screen === 'carmode'
+        ? CURRICULUM_PATH[screen] : undefined;
+    setSuggestion(next);
+    navigate('menu');
+  };
   const pickFilter = (f: DifficultyFilter) => { setFilter(f); saveFilter(f); sfx.tap(); };
 
   // fontsLoaded intentionally does NOT gate rendering: on slow networks the
@@ -157,6 +176,9 @@ export default function App() {
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
       <LangContext.Provider value={{ lang, onCycle: cycleLangLocked }}>
+      <Learning.Provider key={screen === 'menu' ? 'menu' : key} value={learning}>
+      {screen === 'phonicsdoors' && <PhonicsDoorsGame key={`doors-${readingCount}`} onHome={goHome} lang={lang} letterCount={readingCount} />}
+      {screen === 'missingletter' && <MissingLetterGame key={`missing-${readingCount}`} onHome={goHome} lang={lang} letterCount={readingCount} />}
       {screen === 'letters' && <LettersGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'numbers' && <NumbersGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'sounds' && <SoundsGame onHome={goHome} difficulty={difficulty} lang={lang} />}
@@ -165,9 +187,11 @@ export default function App() {
       {screen === 'listenchoose' && <ListenChooseGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'count' && <CountGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'compare' && <CompareGame onHome={goHome} difficulty={difficulty} lang={lang} />}
+      {screen === 'balance' && <BalanceGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'sums' && <SumsGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'menu' && (
-        <Menu filter={filter} onPickFilter={pickFilter} onNavigate={navigate} twoPlayer={twoPlayer} onToggleTwoPlayer={setTwoPlayer} lang={lang} onCycleLang={cycleLangLocked} lockdown={lockdown} />
+        <Menu readingCount={readingCount} onReadingCount={n => { setReadingCount(n); saveReadingLetterCount(n); }}
+          suggestion={suggestion} player={player} switchPlayer={() => { setSuggestion(undefined); switchPlayer(); }} filter={filter} onPickFilter={pickFilter} onNavigate={navigate} twoPlayer={twoPlayer} onToggleTwoPlayer={setTwoPlayer} lang={lang} onCycleLang={cycleLangLocked} lockdown={lockdown} />
       )}
       {screen === 'spotit' && <SpotItGame onHome={goHome} difficulty={difficulty} twoPlayerEnabled={twoPlayer} lang={lang} />}
       {screen === 'diff' && (
@@ -268,15 +292,23 @@ export default function App() {
       {screen === 'cm-colors' && <ConceptMatchGame deck="color-word" onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'cm-letters' && <ConceptMatchGame deck="letters" onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'cm-mixed' && <ConceptMatchGame deck="mixed" onHome={goHome} difficulty={difficulty} lang={lang} />}
+      </Learning.Provider>
       </LangContext.Provider>
     </SafeAreaView>
   );
 }
 
 function Menu({
+  readingCount, onReadingCount,
+  suggestion, player, switchPlayer,
   filter, onPickFilter, onNavigate, twoPlayer, onToggleTwoPlayer, lang, onCycleLang, lockdown,
 }: {
   lang: Lang;
+  readingCount: LetterCount;
+  onReadingCount: (n: LetterCount) => void;
+  suggestion?: string;
+  player: number;
+  switchPlayer: () => void;
   onCycleLang: () => void;
   filter: DifficultyFilter;
   onPickFilter: (f: DifficultyFilter) => void;
@@ -292,6 +324,7 @@ function Menu({
   const visWords = visibleCards(WORD_CARDS, lockdown.state.hiddenGames);
   const visNumbers = visibleCards(NUMBER_CARDS, lockdown.state.hiddenGames);
   const visMusic = visibleCards(MUSIC_CARDS, lockdown.state.hiddenGames);
+  const next = [...visWords, ...visGames, ...visMusic, ...visNumbers].find(g => g.route === suggestion);
   const toggleMute = () => {
     const m = !muted;
     setMuted(m);
@@ -313,6 +346,11 @@ function Menu({
             <View style={{ alignItems: isLandscape ? 'flex-start' : 'center', flexShrink: 1, minWidth: 0, maxWidth: '100%' }}>
               <Text style={styles.heading}>{t(lang, 'menu.heading')}</Text>
               <View style={styles.diffRow}>
+                <Pressable testID="player-cycle" accessibilityRole="button"
+                  accessibilityLabel={t(lang, 'menu.player', { n: player + 1 })}
+                  style={[styles.diffChip, styles.soundChip]} onPress={switchPlayer}>
+                  <Text style={styles.diffText}>{player ? '🐼 2' : '🐰 1'}</Text>
+                </Pressable>
                 <FilterCycleChip filter={filter} onCycle={() => onPickFilter(nextFilter(filter))} verbose lang={lang} />
                 <Pressable
                   onPress={lockdown.allowedLangs.length > 1 ? onCycleLang : undefined}
@@ -353,6 +391,10 @@ function Menu({
             </View>
           </View>
         </Reveal>
+        {next && <Pressable testID="suggested-game" accessibilityRole="button"
+          style={[styles.diffChip, { backgroundColor: next.color }]} onPress={() => onNavigate(next.route)}>
+          <Text style={styles.diffText}>🚀 {t(lang, `card.${next.key}.title` as const)}</Text>
+        </Pressable>}
         {visGames.length > 0 && (
         <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
           {visGames.map((g, i) => (
@@ -364,6 +406,8 @@ function Menu({
         )}
         {visWords.length > 0 && (<>
         <Reveal delay={200}><Text style={styles.sectionHead}>{t(lang, 'menu.word')}</Text></Reveal>
+        {visWords.some(g => g.key === 'phonicsdoors' || g.key === 'missingletter') &&
+          <ReadingLengthPicker value={readingCount} onChange={onReadingCount} lang={lang} />}
         <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
           {visWords.map((g, i) => (
             <Reveal key={g.route} delay={160 + i * 80}>

@@ -13,10 +13,20 @@ export const CURRICULUM_PATH: Partial<Record<CardKey, CardKey>> = {
   spell: "bingo",
   bingo: "story",
 
+  "cm-letters": "letters",
+  "cm-picword": "spell",
+  "cm-picspeak": "listenchoose",
+  "cm-animals": "sounds",
+  "cm-colors": "bingo",
+
   // Numeracy
+  "cm-numdots": "numbers",
+  "cm-numhan": "numbers",
+  "cm-shapes": "count",
   numbers: "count",
   count: "compare",
-  compare: "sums",
+  compare: "balance",
+  balance: "sums",
 
   // Music and Rhythm
   musicbox: "bells",

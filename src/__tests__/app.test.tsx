@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { renderToString } from "react-dom/server";
 import React from "react";
-import { render, screen, cleanup } from "@testing-library/react";
+import { useLockdown } from "../lockdown";
+import { act, renderHook, render, screen, cleanup } from "@testing-library/react";
 import { MenuCard } from "../components/MenuCard";
 import { CardDef } from "../menuCards";
 import { afterEach, expect, test, vi } from "vitest";
@@ -29,6 +30,10 @@ vi.stubGlobal(
     json: () => Promise.resolve({}),
   }),
 );
+
+// Load the full asset registry once, after installing the browser stubs.
+// This keeps module loading outside the first routing test's timeout.
+const { default: App } = await import("../../App");
 
 test("MenuCard shows beta badge only for beta cards", () => {
   const betaCard: CardDef = {
@@ -111,7 +116,6 @@ test.each([
   "App routes to ConceptMatchGame for %s",
   async (route) => {
     window.location.hash = `#/${route}`;
-    const { default: App } = await import("../../App");
     render(<App />);
     expect(screen.getByTestId("concept-board")).toBeTruthy();
   },
@@ -121,7 +125,37 @@ test.each([
 test("App passes difficulty filter to CarModeGame", async () => {
   window.localStorage.setItem("kgb.filter.v1", "easy");
   window.location.hash = "#/carmode";
-  const { default: App } = await import("../../App");
   render(<App />);
   expect(screen.getByTestId("carmode-score").textContent).toContain("1/3");
 }, 15000);
+test("App routes to BalanceGame for balance", async () => {
+  window.location.hash = "#/balance";
+  render(<App />);
+  expect(screen.getByText("Number Balance")).toBeTruthy();
+});
+
+test.each(["phonicsdoors", "missingletter"])("opens %s with the saved reading length", route => {
+  window.localStorage.setItem("kgb.reading.letters.v1", "2");
+  window.localStorage.setItem("kgb.filter.v1", "hard");
+  window.location.hash = `#/${route}`;
+  render(<App />);
+  const word = screen.getByTestId(route === "phonicsdoors" ? "door-0" : "reading-word");
+  expect(word.textContent).toHaveLength(2);
+  expect(screen.getByTestId("reading-score").textContent).toContain("0 / 6");
+});
+
+test("hidden reading games cannot open via a deep link or expose the length control", () => {
+  const { result } = renderHook(useLockdown);
+  act(() => result.current.setHiddenGames(["phonicsdoors", "missingletter"]));
+  window.location.hash = "#/phonicsdoors";
+  render(<App />);
+  expect(screen.getByTestId("menu-letters")).toBeTruthy();
+  expect(screen.queryByTestId("reading-round")).toBeNull();
+  expect(screen.queryByTestId("reading-count-1")).toBeNull();
+  expect(screen.queryByTestId("menu-missingletter")).toBeNull();
+  expect(screen.queryByTestId("menu-phonicsdoors")).toBeNull();
+  act(() => result.current.setHiddenGames(["phonicsdoors"]));
+  expect(screen.getByTestId("reading-count-1")).toBeTruthy();
+  expect(screen.getByTestId("menu-missingletter")).toBeTruthy();
+  act(() => result.current.setHiddenGames([]));
+});

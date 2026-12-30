@@ -3,6 +3,14 @@
 import { writeFileSync } from "fs";
 import { describe, expect, it } from "vitest";
 import { LANGS, numberWord, HAN_NUMERALS } from "../../lang";
+import { CATEGORY_TEXT } from "../../curriculum/iconCategories";
+import { WORDS, wordFor } from "../../curriculum/words";
+import { rulesIntroLine, rulesRecallLine } from "../rules/logic";
+import { exercises } from "../../curriculum/bridges";
+import { t, UIKey } from "../../i18n";
+import { ANIMALS } from "../conceptmatch/logic";
+import { speechLines as rules } from "../rules/logic";
+import { speechLines as reading } from "../reading/logic";
 import { speechLines as letters } from "../letters/logic";
 import { speechLines as numbers } from "../numbers/logic";
 import { speechLines as sounds } from "../sounds/logic";
@@ -33,6 +41,14 @@ describe("speech line dump", () => {
       ...new Set([
         ...numberLines,
         ...HAN_NUMERALS,
+        ...rules(),
+        ...LANGS.flatMap(({ id }) => [
+          t(id, "shell.balance.sub"), t(id, "balance.praise"),
+          ...ANIMALS.map(animal => t(id, `sound.${animal}` as UIKey)),
+          ...["numbers", "compare", "count", "letters", "bingo"].flatMap(screen =>
+            exercises(screen, id).flatMap(exercise => exercise.voice)),
+        ]),
+        ...reading(),
         ...letters(),
         ...numbers(),
         ...sounds(),
@@ -57,7 +73,20 @@ describe("speech line dump", () => {
     ].sort();
     expect(all.length).toBeGreaterThan(100);
     if (process.env.KGB_DUMP === "1") {
-      writeFileSync("tools/speech_lines.json", JSON.stringify(all, null, 1));
+      writeFileSync("tools/reading_speech_lines.json", JSON.stringify(reading(), null, 1));
+      // Discovery includes dynamic feedback still using browser speech.
+      // Never overwrite the shipped inventory with unsynthesized candidates.
+      writeFileSync("tools/speech_candidates.json", JSON.stringify(all, null, 1));
+      const required = Object.fromEntries(LANGS.map(({ id }) => [id, [
+        ...Object.values(CATEGORY_TEXT).flatMap(c => [t(id, c.tap), t(id, c.not)]),
+        rulesIntroLine(id),
+        ...Array.from({ length: 10 }, (_, i) => rulesRecallLine(i + 1, id)),
+        t(id, "shell.bells.sub"),
+        ...WORDS.filter(w => ["train", "grapes", "bread", "carrot", "teddy"].includes(w.icon))
+          .map(w => wordFor(w, id).text),
+        ...(id === "en" ? reading() : []),
+      ]]));
+      writeFileSync("tools/learning_speech.json", JSON.stringify(required, null, 1));
     }
   });
 });

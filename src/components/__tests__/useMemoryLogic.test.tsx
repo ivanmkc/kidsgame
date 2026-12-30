@@ -25,6 +25,27 @@ describe('useMemoryLogic', () => {
     { key: 3, matchId: 'banana' },
   ];
 
+  it('scores only known partners and clears recall on reset', () => {
+    const onRecall = vi.fn();
+    const { result } = renderHook(() => useMemoryLogic({
+      board: sampleBoard, isMatch: (a, b) => a.matchId === b.matchId, onRecall,
+    }));
+    const turn = (a: number, b: number) => act(() => {
+      result.current.onFlip(sampleBoard[a]);
+      result.current.onFlip(sampleBoard[b]);
+      vi.advanceTimersByTime(800);
+    });
+    turn(0, 2);
+    expect(onRecall).not.toHaveBeenCalled();
+    turn(1, 3);
+    expect(onRecall).toHaveBeenLastCalledWith(false);
+    turn(0, 1);
+    expect(onRecall).toHaveBeenLastCalledWith(true);
+    act(() => { result.current.reset(); });
+    turn(0, 1);
+    expect(onRecall).toHaveBeenCalledTimes(2);
+  });
+
   it('flips a single card without incrementing moves', () => {
     const { result } = renderHook(() =>
       useMemoryLogic({

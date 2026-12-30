@@ -107,10 +107,12 @@ export function pickTwoCritters(rng: Rng): [string, string] {
   return [pool[0], pool[1]];
 }
 
-export function makeSumsRound(rng: Rng, d: Difficulty): SumsRound {
+export function makeSumsRound(rng: Rng, d: Difficulty, review?: string): SumsRound {
   const { maxSum } = sumsSettings(d);
   // sum in [2..maxSum]; a,b >= 1 with a + b = sum
-  const sum = 2 + randInt(rng, maxSum - 1);
+  const target = Number(review);
+  const sum = Number.isInteger(target) && target >= 2 && target <= maxSum
+    ? target : 2 + randInt(rng, maxSum - 1);
   const a = 1 + randInt(rng, sum - 1);
   const b = sum - a;
   const [icon, bIcon] = pickTwoCritters(rng);

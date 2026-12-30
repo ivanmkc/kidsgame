@@ -726,7 +726,8 @@ describe("HighLowGame UI", () => {
     const goodSpy = vi.spyOn(sfx, "good");
     const winSpy = vi.spyOn(sfx, "win");
 
-    render(<HighLowGame onHome={() => {}} difficulty="easy" lang="en" />);
+    const onHome = vi.fn();
+    render(<HighLowGame onHome={onHome} difficulty="easy" lang="en" />);
 
     // Play 7 rounds to reach the final round (easy requires 8 rounds)
     for (let i = 0; i < 7; i++) {
@@ -795,6 +796,10 @@ describe("HighLowGame UI", () => {
     fireEvent.click(screen.getByTestId("play-again"));
     expect(screen.queryByTestId("win-overlay")).toBeNull();
     expect(screen.getByTestId("melody-dot-0")).toBeDefined();
+
+    expect(screen.getByTestId("highlow-score").textContent).toContain("0/8");
+    fireEvent.click(screen.getByTestId("back-button"));
+    expect(onHome).toHaveBeenCalledTimes(1);
 
     vi.useRealTimers();
   });

@@ -31,7 +31,12 @@
       "soccer",
       "rainbow",
       "star",
-      "gift"
+      "gift",
+      "grapes",
+      "carrot",
+      "bread",
+      "train",
+      "teddy"
     ]
   },
   "diff": [
@@ -5823,10 +5828,10 @@
               "label": "Climb the net baskets",
               "next": "aa",
               "hot": {
-                "x": 36,
-                "y": 72,
-                "w": 174,
-                "h": 181
+                "x": 28,
+                "y": 61,
+                "w": 217,
+                "h": 633
               },
               "video": "story-video/night_a_0.mp4",
               "t": {
@@ -6047,10 +6052,10 @@
               "label": "Slip under the curtain",
               "next": "m3",
               "hot": {
-                "x": 317,
-                "y": 102,
-                "w": 170,
-                "h": 407
+                "x": 162,
+                "y": 77,
+                "w": 319,
+                "h": 396
               },
               "video": "story-video/night_bb_0.mp4",
               "t": {
@@ -6149,10 +6154,10 @@
               "label": "Skid across tiles",
               "next": "end_soy_barrel",
               "hot": {
-                "x": 1041,
-                "y": 338,
-                "w": 206,
-                "h": 184
+                "x": 821,
+                "y": 327,
+                "w": 453,
+                "h": 389
               },
               "video": "story-video/night_m2_1.mp4",
               "t": {
@@ -7270,10 +7275,10 @@
               "label": "Wave to the snowmen",
               "next": "end_snow_stall",
               "hot": {
-                "x": 915,
-                "y": 470,
-                "w": 365,
-                "h": 208
+                "x": 921,
+                "y": 317,
+                "w": 355,
+                "h": 327
               },
               "video": "story-video/sky_m1_1.mp4",
               "t": {

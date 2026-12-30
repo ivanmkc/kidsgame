@@ -3,9 +3,10 @@ import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { OddOneGame } from "../OddOneGame";
+import * as difficultyModule from "../../../difficulty";
 import * as logic from "../logic";
 import { say, sfx, stopNarration } from "../../../sound";
-import { CATEGORY_TEXT } from "../../iconCategories";
+import { CATEGORY_TEXT } from "../../../curriculum/iconCategories";
 import { CURRICULUM } from "../../../curriculum/content";
 import { Lang, LANGS } from "../../../lang";
 import { LangContext } from "../../../components/GameShell";
@@ -158,6 +159,45 @@ describe("OddOneGame", () => {
           `[data-testid="oddone-question-${round2.baseCategory}"]`,
         ),
       ).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("prevents tapping the question prompt during the celebration delay from interrupting narration", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <OddOneGame onHome={() => {}} difficulty="easy" lang="en" />,
+      );
+
+      vi.mocked(say).mockClear();
+      vi.mocked(sfx.tap).mockClear();
+
+      const correctBtn = container.querySelector(
+        '[data-testid$="-odd"]',
+      ) as HTMLElement;
+
+      const promptBtn = container.querySelector(
+        '[data-testid^="oddone-question-"]',
+      ) as HTMLElement;
+
+      act(() => {
+        fireEvent.click(correctBtn);
+        // immediately tap the question prompt
+        fireEvent.click(promptBtn);
+      });
+
+      // sfx.tap and say(prompt) shouldn't be called from the prompt click
+      expect(sfx.tap).not.toHaveBeenCalled();
+
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+
+      // Still not called
+      expect(sfx.tap).not.toHaveBeenCalled();
+
     } finally {
       vi.useRealTimers();
     }
@@ -1023,5 +1063,30 @@ describe("OddOneGame", () => {
     });
 
     expect(stopNarration).toHaveBeenCalledTimes(1);
+  });
+
+  it("resets and unlocks input on Play Again after winning", () => {
+    vi.useFakeTimers();
+    try {
+      const settings = difficultyModule.settingsFor("easy");
+      vi.spyOn(difficultyModule, "settingsFor").mockReturnValue({
+        ...settings,
+        spotitRounds: 1,
+        timer: false,
+      });
+      const { getByTestId } = render(
+        <OddOneGame onHome={() => {}} difficulty="easy" lang="en" />,
+      );
+      fireEvent.click(getByTestId(/-odd$/));
+      expect(sfx.good).toHaveBeenCalledTimes(1);
+      act(() => { vi.advanceTimersByTime(600); }); // Finish the round.
+      act(() => { vi.advanceTimersByTime(700); }); // Arm Play Again.
+      fireEvent.click(getByTestId("play-again"));
+      expect(getByTestId("oddone-score").textContent).toContain("0/1");
+      fireEvent.click(getByTestId(/-odd$/));
+      expect(sfx.good).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

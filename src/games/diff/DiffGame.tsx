@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import { say, sfx } from "../../sound";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -56,12 +57,11 @@ function DiffRound({
   onBackToPicker,
   lang = "en",
 }: Props) {
+  const learning = useLearning();
   useLangEpoch(lang);
   const visible = manifest.diff.filter((d) => inFilter(d.level, filter));
   const scene = manifest.diff.find((d) => d.id === sceneId) ?? null;
-  // With the 🎨 All filter, play each scene at ITS OWN badge difficulty —
-  // flattening to medium hid the easy-mode hint/no-timer design entirely.
-  const effDifficulty =
+  const effDifficulty = learning.active ? difficulty :
     filter === "all" && scene?.level ? scene.level : difficulty;
   const [found, setFound] = useState<string[]>([]);
   const [ready, setReady] = useState(false);
@@ -230,6 +230,8 @@ function DiffRound({
 
   const onHit = (id: string) => {
     if (won) return;
+    if (found.includes(id)) return;
+    learning.finish(id, true, false);
     sfx.good();
     setFound((f) => (f.includes(id) ? f : [...f, id]));
     setHintRegion(null);
@@ -276,6 +278,7 @@ function DiffRound({
       if (!best) best = r; // fallback: at least contains the target
     }
     if (!best) return;
+    if (best) learning.hint(target.id);
     setHintRegion(best);
     if (hintTimer.current) clearTimeout(hintTimer.current);
     hintTimer.current = setTimeout(() => setHintRegion(null), 3200);
@@ -296,7 +299,7 @@ function DiffRound({
           foundIds={found}
           hintRegion={hintRegion}
           onHit={onHit}
-          onMiss={() => {}}
+          onMiss={() => { if (!won) learning.miss(); }}
           testIDPrefix="left"
           lang={lang}
           disabled={won}
@@ -314,7 +317,7 @@ function DiffRound({
           foundIds={found}
           hintRegion={hintRegion}
           onHit={onHit}
-          onMiss={() => {}}
+          onMiss={() => { if (!won) learning.miss(); }}
           testIDPrefix="right"
           lang={lang}
           disabled={won}

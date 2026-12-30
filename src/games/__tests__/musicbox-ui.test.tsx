@@ -168,13 +168,13 @@ describe('JourneyScene pointer down handling', () => {
 
   it('falls back to native event x and y coordinates when offsetX and locationX are missing', () => {
     const scene = SCENES[0];
-    
+
     render(
       <JourneyScene scene={scene} freePlay={true} lang="en" />
     );
 
     const stage = screen.getByTestId('musicbox-stage');
-    
+
     const playNoteSpy = vi.spyOn(music, 'playNote');
 
     stage.addEventListener('pointerdown', (e) => {

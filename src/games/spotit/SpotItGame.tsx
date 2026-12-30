@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useMemo, useRef, useState, useEffect } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { GameShell, ScoreChip } from "../../components/GameShell";
@@ -80,6 +81,7 @@ function SpotItSolo({
   locked: boolean;
   lang: Lang;
 }) {
+  const learning = useLearning();
   const order = orderForDifficulty(difficulty);
   const cardCount = order + 1;
   const deck = useMemo(() => buildDeck(order), [order]);
@@ -96,6 +98,7 @@ function SpotItSolo({
   const [matchEnd, setMatchEnd] = useState(false);
   const [wrongFlash, setWrongFlash] = useState<number | null>(null);
   const [showHint, setShowHint] = useState(false);
+  const [activity, setActivity] = useState(0);
   const wrongCountRef = useRef(0);
   const wrongTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const winTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -118,14 +121,17 @@ function SpotItSolo({
   useEffect(() => {
     setShowHint(false);
     wrongCountRef.current = 0;
-    if (locked || won) return;
+  }, [roundKey, locked, won, difficulty]);
+  useEffect(() => {
+    if (locked || won || showHint) return;
     const delay = soloHintDelayMs(difficulty);
     if (!Number.isFinite(delay)) return;
     const t = setTimeout(() => {
+      learning.hint();
       setShowHint(true);
     }, delay);
     return () => clearTimeout(t);
-  }, [roundKey, locked, won, difficulty]);
+  }, [roundKey, locked, won, difficulty, activity, showHint]);
   const showTimer = settingsFor(difficulty).timer;
   const elapsed = useElapsed(showTimer && !won && !locked, timerKey);
   const mmss = fmtTime(elapsed);
@@ -161,8 +167,11 @@ function SpotItSolo({
           winTimerRef.current = null;
         }, 900);
       }
+      learning.finish();
       sfx.good();
     } else {
+      setActivity(n => n + 1);
+      learning.miss();
       sfx.wrong();
       setWrongFlash(symbol);
       if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
@@ -172,6 +181,7 @@ function SpotItSolo({
       }, 450);
       wrongCountRef.current += 1;
       if (shouldShowSoloHintOnWrong(wrongCountRef.current)) {
+        learning.hint();
         setShowHint(true);
       }
     }
@@ -267,7 +277,7 @@ function SpotItSolo({
             : t(lang, "win.spotit")
         }
         onNext={reset}
-        nextLabel={t(lang, "overlay.nextRound")}
+        nextLabel={t(lang, "overlay.playAgain")}
         onHome={onHome}
         lang={lang}
       />

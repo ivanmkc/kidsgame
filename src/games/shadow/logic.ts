@@ -1,7 +1,7 @@
 import { Lang } from "../../lang";
 import { Rng, shuffle } from "../../rng";
 import { WORDS, wordFor } from '../../curriculum/content';
-import { sameCategory } from "../iconCategories";
+import { sameCategory } from "../../curriculum/iconCategories";
 
 // Spoken prompt for Shadow Match across all four languages.
 // English preserves the exact pre-rendered clip string; non-English modes
@@ -33,16 +33,9 @@ export interface ShadowDifficulty {
   transform: boolean; // rotate/mirror the shadow
 }
 
-// Icons whose SILHOUETTES are the same shape, so nothing in the shadow can
-// tell them apart — the pig and the panda are both a round head with two
-// small rounded ears, scoring 0.93 IoU against each other with no rotation
-// at all, where the 99th percentile across all 930 icon pairs is 0.89. They
-// are in the same category, so they would otherwise meet on every tier.
-// Measured (and re-checked when the art regenerates) by
-// tools/shadow_confusability.py.
+// Reserve exclusions for silhouette pairs at or above 0.85 IoU, measured by
+// tools/shadow_confusability.py. The full-body sprites need no exclusions.
 export const SHADOW_TWINS: Record<string, string[]> = {
-  pig: ["panda"],
-  panda: ["pig"],
 };
 
 export function makeShadowRound(

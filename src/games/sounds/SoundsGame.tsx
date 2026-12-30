@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Image,
@@ -38,6 +39,7 @@ interface Props {
 // First Sounds (EN) / First Words (JA/cmn/yue): kids hear a phonic cue or
 // a spoken word, then tap the matching sticker.
 export function SoundsGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const soundSettings = settingsForSounds(difficulty);
   const { rounds: roundsToWin, tiles: tileCount } = soundSettings;
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
@@ -48,7 +50,7 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
   const [roundIdx, setRoundIdx] = useState(0);
   const [isFinishing, setIsFinishing] = useState(false);
   const [round, setRound] = useState<SoundsRound>(() =>
-    makeSoundsRound(rngRef.current, manifest.spotit.icons, lang, tileCount),
+    makeSoundsRound(rngRef.current, manifest.spotit.icons, lang, tileCount, undefined, learning.due()),
   );
   const [wrongIdx, setWrongIdx] = useState<number | null>(null);
   const [correctIdx, setCorrectIdx] = useState<number | null>(null);
@@ -63,7 +65,7 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
     setWrongIdx(null);
     setCorrectIdx(null);
     setRound(
-      makeSoundsRound(rngRef.current, manifest.spotit.icons, lang, tileCount),
+      makeSoundsRound(rngRef.current, manifest.spotit.icons, lang, tileCount, undefined, learning.due()),
     );
   }
 
@@ -105,6 +107,7 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
     if (won || lockedRef.current) return;
     if (round.tiles[i].isAnswer) {
       lockedRef.current = true;
+      learning.finish(round.target.icon);
       sfx.good();
       setWrongIdx(null);
       setCorrectIdx(i);
@@ -126,11 +129,13 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
               lang,
               tileCount,
               round.tiles[i].icon,
+              learning.due(),
             ),
           );
         }
       });
     } else {
+      learning.miss();
       sfx.wrong();
       setWrongIdx(i);
       if (wrongTimerRef.current) clearTimeout(wrongTimerRef.current);
@@ -159,7 +164,7 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
     setRoundIdx(0);
     setRound(
-      makeSoundsRound(rngRef.current, manifest.spotit.icons, lang, tileCount),
+      makeSoundsRound(rngRef.current, manifest.spotit.icons, lang, tileCount, undefined, learning.due()),
     );
     setWrongIdx(null);
     setCorrectIdx(null);

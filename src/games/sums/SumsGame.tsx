@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -9,12 +10,12 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { SPOTIT_ICONS } from "../../assets/images";
-import { spriteLT } from "../quizround/logic";
+import { spriteLT } from "../../layout";
 import { GameShell, ScoreChip } from "../../components/GameShell";
 import { TimerRing, useElapsed } from "../../components/TimerRing";
 import { WinOverlay } from "../../components/WinOverlay";
 import { Difficulty, settingsFor } from "../../difficulty";
-import { Lang, numberWord, useLangEpoch } from "../../lang";
+import { Lang, numberWord, hanNumeral } from "../../lang";
 import { t } from "../../i18n";
 import { Position } from "../count/logic";
 import { makeRng } from "../../rng";
@@ -41,11 +42,13 @@ interface Props {
  * Little Sums — a critters, then b more slide in. Kid picks the total.
  */
 export function SumsGame({ onHome, difficulty, lang }: Props) {
-  useLangEpoch(lang);
+  const learning = useLearning();
+  const [han, setHan] = useState(difficulty === "hard");
+  const numeral = (n: number) => han && lang !== "en" ? hanNumeral(n) : String(n);
   const { rounds: roundsToWin } = sumsSettings(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const [round, setRound] = useState<SumsRound>(() =>
-    makeSumsRound(rngRef.current, difficulty),
+    makeSumsRound(rngRef.current, difficulty, learning.due()),
   );
   const [roundNo, setRoundNo] = useState(0);
   const [tapped, setTapped] = useState<number[]>(() =>
@@ -142,6 +145,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
       clearTimeout(wrongVoiceTimer.current);
       wrongVoiceTimer.current = null;
     }
+    learning.hint();
     tappedRef.current = next;
     setTapped(next);
     const count = next.filter((x) => x > 0).length;
@@ -169,6 +173,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
         clearTimeout(wrongVoiceTimer.current);
         wrongVoiceTimer.current = null;
       }
+      learning.finish(String(round.sum));
       sfx.good();
       const nextScore = score + 1;
       setScore(nextScore);
@@ -177,7 +182,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
         lockedRef.current = false;
         setCorrectPick(null);
         if (nextScore < roundsToWin) {
-          const next = makeSumsRound(rngRef.current, difficulty);
+          const next = makeSumsRound(rngRef.current, difficulty, learning.due());
           setRound(next);
           resetTapped(next.sum);
           setSolved(false);
@@ -188,6 +193,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
         }
       });
     } else {
+      learning.miss();
       sfx.wrong();
       wrongPickRef.current = v;
       setWrongPick(v);
@@ -214,7 +220,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
     clearWrongTimer();
     setTimerKey((k) => k + 1);
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
-    const next = makeSumsRound(rngRef.current, difficulty);
+    const next = makeSumsRound(rngRef.current, difficulty, learning.due());
     setRound(next);
     setRoundNo((n) => n + 1);
     resetTapped(next.sum);
@@ -241,6 +247,15 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
       lang={lang}
       right={
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+          {lang !== "en" && (
+            <Pressable testID="sums-script" accessibilityRole="button"
+              accessibilityLabel={t(lang, "button.switchScript")}
+              onPress={() => { sfx.tap(); setHan(value => !value); }}
+              style={{ minHeight: 44, minWidth: 48, justifyContent: "center", alignItems: "center",
+                backgroundColor: han ? colors.gold : colors.card, borderRadius: 12 }}>
+              <Text style={{ fontFamily: fonts.display }}>{han ? "一二三" : "123"}</Text>
+            </Pressable>
+          )}
           {showTimer ? (
             <TimerRing
               elapsed={elapsed}
@@ -311,7 +326,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
             ]}
           >
             <Text style={styles.equationText}>
-              {round.a} + {round.b} = {solved ? round.sum : "?"}
+              {numeral(round.a)} + {numeral(round.b)} = {solved ? numeral(round.sum) : "?"}
             </Text>
           </Pressable>
           <View
@@ -334,7 +349,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.choiceText}>{c}</Text>
+                <Text style={styles.choiceText}>{numeral(c)}</Text>
               </Pressable>
             ))}
           </View>

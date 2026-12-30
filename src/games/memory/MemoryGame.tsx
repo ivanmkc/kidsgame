@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, Image, StyleSheet, Text, View } from "react-native";
 import { SPOTIT_ICONS } from "../../assets/images";
@@ -36,6 +37,7 @@ export function MemoryGame({
   twoPlayerEnabled,
   lang = "en",
 }: Props) {
+  const learning = useLearning();
   const { isValid } = useLangEpoch(lang);
   const settings = settingsFor(difficulty);
   const pairs = settings.memoryPairs;
@@ -77,6 +79,7 @@ export function MemoryGame({
         );
       }
     },
+    onRecall: correct => learning.finish("", correct),
     onMismatch: () => {
       if (duel) sfx.wrong();
     },

@@ -27,23 +27,50 @@ export function setMuted(m: boolean): void {
 }
 
 type Name = 'tap' | 'good' | 'wrong' | 'flip' | 'win' | 'boing' | 'thunder';
-const cache: Partial<Record<Name, HTMLAudioElement>> = {};
+
+// SFX pool: iOS Safari blocks un-primed audio elements from playing outside
+// a user gesture. We pre-create a fixed pool of HTMLAudioElements, prime them
+// with silent audio on the first user gesture alongside narration, and cycle
+// through them. Idle elements are preferred so rapid taps overlap.
+const SFX_POOL_SIZE = 6;
+let sfxPool: HTMLAudioElement[] | null = null;
+let sfxIndex = 0;
+
+function getSfxPool(): HTMLAudioElement[] {
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || !window.Audio) return [];
+  if (!sfxPool) {
+    sfxPool = [];
+    for (let i = 0; i < SFX_POOL_SIZE; i++) {
+      const a = new window.Audio();
+      a.preload = 'auto';
+      sfxPool.push(a);
+    }
+  }
+  return sfxPool;
+}
+
+if (Platform.OS === 'web' && typeof window !== 'undefined' && window.Audio) {
+  getSfxPool();
+}
 
 function play(name: Name, volume = 0.5): void {
   if (muted || Platform.OS !== 'web' || typeof window === 'undefined' || !window.Audio) return;
   try {
-    // sfx/ resolves against the page URL, so it works at / and /kidsgame/
-    let a = cache[name];
-    if (!a) {
-      a = new window.Audio(`sfx/${name}.mp3`);
-      a.preload = 'auto';
-      cache[name] = a;
+    const pool = getSfxPool();
+    if (!pool.length) return;
+    const node = pool[sfxIndex];
+    sfxIndex = (sfxIndex + 1) % pool.length;
+    const src = `sfx/${name}.mp3`;
+    if (!node.src.endsWith(src)) {
+      node.src = src;
+    } else {
+      node.currentTime = 0;
     }
-    // cloneNode so rapid taps overlap instead of restarting
-    const node = a.cloneNode(true) as HTMLAudioElement;
     node.volume = volume;
-    void node.play().catch(() => { /* pre-gesture play: ignore */ });
-  } catch { /* audio unavailable: stay silent */ }
+    void node.play()?.catch?.(() => { /* pre-gesture play: ignore */ });
+  } catch {
+    return;
+  }
 }
 
 export const sfx = {
@@ -101,6 +128,7 @@ function getNarration(): HTMLAudioElement | null {
 // replay it the moment the kid first touches the screen.
 let audioUnlocked = false;
 interface PendingNarration {
+  language?: string;
   texts: string[];
   onDone?: () => void;
 }
@@ -119,6 +147,15 @@ function primeUnlock(): void {
     const p = a.play();
     if (p && typeof p.then === 'function') p.catch(() => { /* fine */ });
   } catch { /* fine */ }
+  for (const s of getSfxPool()) {
+    try {
+      s.src = SILENT_WAV;
+      const p = s.play();
+      if (p && typeof p.then === 'function') p.catch(() => { /* fine */ });
+    } catch {
+      continue;
+    }
+  }
 }
 
 if (Platform.OS === 'web' && typeof window !== 'undefined') {
@@ -141,7 +178,7 @@ if (Platform.OS === 'web' && typeof window !== 'undefined') {
       // the intervening stopNarration/say bumps the token and this stale
       // queue must NOT speak on the wrong screen.
       const t = ++currentToken;
-      setTimeout(() => { if (t === currentToken) playSequence(p.texts, p.onDone); }, 0);
+      setTimeout(() => { if (t === currentToken) playSequence(p.texts, p.onDone, p.language); }, 0);
     }
   };
   window.addEventListener('pointerdown', onFirstGesture, true);
@@ -192,10 +229,10 @@ export function stopNarration(): void {
   fadeStop(a);
 }
 
-function playClip(text: string, token: number, onEnded?: () => void): void {
+function playClip(text: string, token: number, onEnded?: () => void, language = speechLang): void {
   if (muted || Platform.OS !== 'web' || typeof window === 'undefined') return;
   const spoken = text.replace(/[\u{FE0E}\u{FE0F}\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, '').trim();
-  const clip = (speechLang !== 'en' ? VOICE[`${speechLang}|${spoken}`] : undefined) ?? VOICE[spoken];
+  const clip = (language !== 'en' ? VOICE[`${language}|${spoken}`] : undefined) ?? VOICE[spoken];
   try {
     window.speechSynthesis?.cancel();
     if (fadeTimer) { clearTimeout(fadeTimer); fadeTimer = null; }
@@ -230,7 +267,7 @@ function playClip(text: string, token: number, onEnded?: () => void): void {
       return;
     }
     const u = new SpeechSynthesisUtterance(spoken);
-    u.lang = speechLang === 'ja' ? 'ja-JP' : speechLang === 'cmn' ? 'zh-CN' : speechLang === 'yue' ? 'zh-HK' : 'en-US';
+    u.lang = language === 'ja' ? 'ja-JP' : language === 'cmn' ? 'zh-CN' : language === 'yue' ? 'zh-HK' : 'en-US';
     u.rate = 1.0;
     u.pitch = 1.12;
     u.onstart = () => { audioUnlocked = true; if (pendingNarration?.texts[0] === text) pendingNarration = null; };
@@ -239,7 +276,7 @@ function playClip(text: string, token: number, onEnded?: () => void): void {
   } catch { /* audio unavailable: stay silent */ }
 }
 
-function playSequence(texts: string[], onDone?: () => void): void {
+function playSequence(texts: string[], onDone?: () => void, language?: string): void {
   const rest = texts.filter(Boolean);
   if (!rest.length) { onDone?.(); return; }
   currentToken++;
@@ -247,21 +284,21 @@ function playSequence(texts: string[], onDone?: () => void): void {
   const step = (i: number) => {
     if (myToken !== currentToken) return;
     if (i >= rest.length) { onDone?.(); return; }
-    playClip(rest[i], myToken, () => step(i + 1));
+    playClip(rest[i], myToken, () => step(i + 1), language);
   };
   step(0);
 }
 
 /** Speak several lines in order (story text, then the spoken choice menu).
  *  Any new say()/saySequence()/stopNarration() supersedes the queue. */
-export function saySequence(texts: string[], onDone?: () => void): void {
+export function saySequence(texts: string[], onDone?: () => void, language?: string): void {
   cancelPendingSayThen();
   const rest = texts.filter(Boolean);
   if (!rest.length) { onDone?.(); return; }
   if (!audioUnlocked && Platform.OS === 'web' && typeof window !== 'undefined' && !muted) {
-    pendingNarration = { texts: rest.slice(), onDone };
+    pendingNarration = { texts: rest.slice(), onDone, language };
   }
-  playSequence(rest, onDone);
+  playSequence(rest, onDone, language);
 }
 
 /** Speak lines, then run `done` exactly once — for round advances that

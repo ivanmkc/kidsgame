@@ -1,6 +1,6 @@
-"""Spot It icon sprites: 31 stickers, chroma-keyed to transparent RGBA.
+"""Spot It icon sprites: shared stickers, chroma-keyed to transparent RGBA.
 
-Order MUST match the game's symbol indices (src/games/spotit/logic.ts).
+The first 31 entries MUST match the game's symbol indices (src/games/spotit/logic.ts).
 """
 
 from __future__ import annotations
@@ -13,14 +13,14 @@ from .nbp import generate
 
 # index-aligned with the emoji list the game logic was built on
 ICONS = [
-    ("dog", "a happy puppy dog face"),
-    ("cat", "a cute cat face"),
-    ("lion", "a friendly lion face with a fluffy mane"),
-    ("frog", "a smiling green frog face"),
-    ("panda", "a panda bear face"),
-    ("fox", "an orange fox face"),
-    ("monkey", "a cheeky monkey face"),
-    ("pig", "a pink pig face"),
+    ("dog", "a puppy standing side-on with its wagging tail up and a floppy ear"),
+    ("cat", "a sitting orange cat with a long upright tail and pointed ears"),
+    ("lion", "a lion standing side-on with a big mane and tufted tail"),
+    ("frog", "a green frog squatting front-on with webbed feet and bent hind legs"),
+    ("panda", "a sitting panda with its arms and feet outstretched"),
+    ("fox", "a side-on orange fox with a bushy tail and pointed ears"),
+    ("monkey", "a seated monkey with arms out and a long curled tail"),
+    ("pig", "a side-on pink pig with four legs, a round snout and curly tail"),
     ("rabbit", "a white rabbit face with long ears"),
     ("koala", "a grey koala face"),
     ("unicorn", "a magical unicorn head with rainbow mane"),
@@ -29,9 +29,9 @@ ICONS = [
     ("fish", "a colorful tropical fish"),
     ("butterfly", "a butterfly with orange wings"),
     ("ladybug", "a red ladybug with black dots"),
-    ("blossom", "a pink cherry blossom flower"),
+    ("blossom", "a pink cherry blossom flower with five distinct petals and a long stem with two leaves"),
     ("sunflower", "a bright yellow sunflower"),
-    ("apple", "a shiny red apple"),
+    ("apple", "a red apple with a tall stem and one leaf angled to the side"),
     ("banana", "a yellow banana"),
     ("strawberry", "a red strawberry"),
     ("pizza", "a slice of cheese pizza"),
@@ -43,7 +43,13 @@ ICONS = [
     ("soccer", "a black and white soccer ball"),
     ("rainbow", "a rainbow with two small clouds"),
     ("star", "a golden five-pointed star with a smiling face, classic star shape with correct proportions (as tall as it is wide)"),
-    ("gift", "a wrapped gift box with a bow"),
+    ("gift", "a tall wrapped gift box with a big bow and two trailing ribbons"),
+    # Supplemental stickers do not participate in the order-5 Spot It deck.
+    ("grapes", "a bunch of purple grapes"),
+    ("carrot", "an orange carrot with a green leafy top"),
+    ("bread", "a long loaf of crusty bread"),
+    ("train", "a cheerful little steam train engine"),
+    ("teddy", "a soft brown teddy bear toy with a red bow and stitched paws"),
 ]
 
 def _touches_edge(img, tol: int = 6) -> bool:

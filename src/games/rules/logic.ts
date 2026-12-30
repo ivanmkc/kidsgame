@@ -1,13 +1,17 @@
-import { Lang } from "../../lang";
+import { Lang, LANGS } from "../../lang";
 import { Rng, shuffle } from "../../rng";
 import { WORDS, wordFor } from "../../curriculum/content";
-import { CATEGORY_CONFLICTS, CATEGORY_TEXT } from "../iconCategories";
+import {
+  ambiguousFiller,
+  CATEGORY_CONFLICTS,
+  CATEGORY_TEXT,
+} from "../../curriculum/iconCategories";
 import { CURRICULUM } from "../../curriculum/content";
-import { t } from "../../i18n";
+import { t, UIKey } from "../../i18n";
 
 export interface Rule {
   category: string;
-  label: string; // "Tap all the ANIMALS!"
+  labelKey: UIKey;
 }
 
 export interface RulesRound {
@@ -22,7 +26,7 @@ export function makeRules(rng: Rng, count: number): Rule[] {
   const cats = shuffle(rng, Object.keys(CATEGORY_TEXT));
   return Array.from({ length: count }, (_, i) => {
     const category = cats[i % cats.length];
-    return { category, label: CATEGORY_TEXT[category].tap };
+    return { category, labelKey: CATEGORY_TEXT[category].tap };
   });
 }
 
@@ -44,7 +48,8 @@ export function makeRulesRound(
   const outCat = icons.filter(
     (i) =>
       !CURRICULUM.categories[rule.category].includes(i) &&
-      !confusable.includes(i),
+      !confusable.includes(i) &&
+      !ambiguousFiller(rule.category, i),
   );
   const matchCount = Math.min(2 + Math.floor(rng() * 2), inCat.length); // 2-3 matches
   const matches = shuffle(rng, inCat).slice(0, matchCount);
@@ -111,6 +116,14 @@ export function rulesIntroLine(lang: Lang = "en"): string {
 /** Localized spoken memory check line for RulesGame recall rounds. */
 export function rulesRecallLine(ruleNumber: number, lang: Lang = "en"): string {
   return `${t(lang, "rules.memoryCheck")} ${t(lang, "rules.doAgain", { n: ruleNumber })}`;
+}
+
+export function speechLines(): string[] {
+  return LANGS.flatMap(({ id }) => [
+    rulesIntroLine(id),
+    ...Object.values(CATEGORY_TEXT).map(category => t(id, category.tap)),
+    ...Array.from({ length: 10 }, (_, i) => rulesRecallLine(i + 1, id)),
+  ]);
 }
 
 export interface RulesLayout {

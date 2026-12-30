@@ -850,8 +850,8 @@ describe("conceptmatch/logic", () => {
         }
       });
 
-      it("translates all 5 animal sounds across all 4 languages without English fallback", () => {
-        expect(ANIMALS).toHaveLength(5);
+      it("translates all 8 animal sounds across all 4 languages without English fallback", () => {
+        expect(ANIMALS).toHaveLength(8);
         for (const animal of ANIMALS) {
           const en = t("en", `sound.${animal}` as UIKey);
           const ja = t("ja", `sound.${animal}` as UIKey);
@@ -888,10 +888,10 @@ describe("conceptmatch/logic", () => {
         expect(board1).not.toEqual(board2);
       });
 
-      it("caps at 5 pairs when requested pairs exceeds pool size", () => {
+      it("caps at 8 pairs when requested pairs exceeds pool size", () => {
         const rng = makeRng(42);
         const board = buildBoard(rng, "animals-sounds", "en", 10);
-        expect(board).toHaveLength(10);
+        expect(board).toHaveLength(16);
       });
     });
 
@@ -912,24 +912,15 @@ describe("conceptmatch/logic", () => {
         expect(displays.size).toBeGreaterThan(1);
       });
 
-      it("contains a mixture of letters, vocabulary, and color pairs", () => {
-        const rng = makeRng(77);
-        const board = buildBoard(rng, "mixed", "en", 6);
-
-        // Check that pairs belong to at least 2 distinct decks
-        const hasLetter = board.some((c) => ALPHABET.includes(c.conceptId));
-        const hasColor = board.some((c) =>
-          COLORS.some((color) => color.id === c.conceptId),
-        );
-        const hasWord = board.some((c) =>
-          ALL_WORDS.some((w) => w.icon === c.conceptId),
-        );
-
-        // For 6 pairs across 4 subdecks, at least 2 of these categories must be present
-        const categoriesPresent = [hasLetter, hasColor, hasWord].filter(
-          Boolean,
-        ).length;
-        expect(categoriesPresent).toBeGreaterThanOrEqual(2);
+      it("draws one pair from each source before repeating a deck", () => {
+        for (let seed = 1; seed <= 30; seed++) {
+          const board = buildBoard(makeRng(seed), "mixed", "en", 8);
+          expect(new Set(board.map(card => card.conceptId)).size).toBe(8);
+          for (const suffix of ["upper", "audio", "color", "han", "dots", "shape", "sound"]) {
+            expect(board.filter(card => card.key.endsWith("-" + suffix))).toHaveLength(1);
+          }
+          expect(board.filter(card => card.key.endsWith("-word"))).toHaveLength(2);
+        }
       });
 
       it("produces exactly 2 matching cards for each conceptId", () => {
@@ -1450,8 +1441,12 @@ describe("conceptmatch/logic", () => {
     });
 
     it("updates color and word cards while preserving letters in mixed deck", () => {
-      const board = buildBoard(makeRng(42), "mixed", "en", 6);
-      const updated = updateBoardLang(board, "mixed", "ja");
+      const board = (["letters", "color-word", "picture-word", "animals-sounds",
+        "numerals-han", "numerals-dots", "shapes-objects"] as const)
+        .flatMap(deck => buildBoard(makeRng(42), deck, "ja", 2));
+      const english = updateBoardLang(board, "mixed", "en")!;
+      const updated = updateBoardLang(english, "mixed", "ja");
+      expect(updated).toEqual(board);
       if (!updated) throw new Error("null");
       expect(updated).toHaveLength(board.length);
 
@@ -1467,7 +1462,7 @@ describe("conceptmatch/logic", () => {
           if (card.display.type === "text") {
             expect(card.display.text).toBe(expectedWord);
           }
-        } else if (WORDS.some((w) => w.icon === card.conceptId)) {
+        } else if (!card.key.endsWith("-sound") && WORDS.some((w) => w.icon === card.conceptId)) {
           const entry = WORDS.find((w) => w.icon === card.conceptId)!;
           const expectedWord = wordFor(entry, "ja").text;
           expect(card.speech).toBe(expectedWord);
@@ -1486,10 +1481,10 @@ describe("conceptmatch/logic", () => {
       expect(pairsForDifficulty("hard", "shapes-objects")).toBe(4);
     });
 
-    it("scales animals-sounds deck scaled down for medium (2 for easy, 4 for medium, 5 for hard)", () => {
+    it("scales animals-sounds deck scaled down for medium (2 for easy, 6 for medium, 8 for hard)", () => {
       expect(pairsForDifficulty("easy", "animals-sounds")).toBe(2);
-      expect(pairsForDifficulty("medium", "animals-sounds")).toBe(4);
-      expect(pairsForDifficulty("hard", "animals-sounds")).toBe(5);
+      expect(pairsForDifficulty("medium", "animals-sounds")).toBe(6);
+      expect(pairsForDifficulty("hard", "animals-sounds")).toBe(8);
     });
 
     it("scales numerals-dots deck (2 for easy, 6 for medium, 8 for hard, capped at 9)", () => {
@@ -1517,7 +1512,7 @@ describe("conceptmatch/logic", () => {
     it("defaults to medium rules when difficulty is omitted", () => {
       expect(pairsForDifficulty()).toBe(6);
       expect(pairsForDifficulty(undefined, "shapes-objects")).toBe(3);
-      expect(pairsForDifficulty(undefined, "animals-sounds")).toBe(4);
+      expect(pairsForDifficulty(undefined, "animals-sounds")).toBe(6);
       expect(pairsForDifficulty(undefined, "letters")).toBe(6);
     });
 

@@ -199,14 +199,22 @@ describe('asset manifest: every image require resolves', () => {
 });
 
 describe('asset manifest: spot it icons', () => {
-  it('has 31 unique icons matching the deck symbol space', () => {
-    expect(manifest.spotit.icons).toHaveLength(SYMBOLS.length);
-    expect(new Set(manifest.spotit.icons).size).toBe(SYMBOLS.length);
+  it('keeps the Spot It symbol indices stable when the sticker catalog grows', () => {
+    const icons = manifest.spotit.icons;
+    expect(new Set(icons).size).toBe(icons.length);
+    expect(icons.slice(0, SYMBOLS.length)).toEqual([
+      'dog', 'cat', 'lion', 'frog', 'panda', 'fox', 'monkey',
+      'pig', 'rabbit', 'koala', 'unicorn', 'octopus', 'crab', 'fish',
+      'butterfly', 'ladybug', 'blossom', 'sunflower', 'apple', 'banana', 'strawberry',
+      'pizza', 'icecream', 'balloon', 'car', 'plane', 'rocket', 'soccer',
+      'rainbow', 'star', 'gift',
+    ]);
   });
 
-  it('every icon sprite exists on disk', () => {
+  it('every icon and its shadow exist on disk', () => {
     for (const name of manifest.spotit.icons) {
       expect(existsSync(join(ASSETS, 'spotit', `${name}.png`)), name).toBe(true);
+      expect(existsSync(join(ASSETS, 'spotit', `${name}_shadow.png`)), name).toBe(true);
     }
   });
 });

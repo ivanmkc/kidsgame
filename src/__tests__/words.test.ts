@@ -78,7 +78,7 @@ describe("WORDS", () => {
     expect(pig?.rhymeKey).toBe("ig");
   });
 
-  it("assigns accurate Mandarin rhyme finals distinguishing -ie, -yu, -u, and excludes singleton car", () => {
+  it("keeps Mandarin -ie, -yu and -u distinct and pairs car with train on -e", () => {
     const crab = WORDS.find((w) => w.icon === "crab");
     const butterfly = WORDS.find((w) => w.icon === "butterfly");
     const fish = WORDS.find((w) => w.icon === "fish");
@@ -86,6 +86,7 @@ describe("WORDS", () => {
     const pig = WORDS.find((w) => w.icon === "pig");
     const gift = WORDS.find((w) => w.icon === "gift");
     const car = WORDS.find((w) => w.icon === "car");
+    const train = WORDS.find((w) => w.icon === "train");
 
     expect(crab?.cmnRhyme).toBe("ie");
     expect(butterfly?.cmnRhyme).toBe("ie");
@@ -93,7 +94,8 @@ describe("WORDS", () => {
     expect(octopus?.cmnRhyme).toBe("yu");
     expect(pig?.cmnRhyme).toBe("u");
     expect(gift?.cmnRhyme).toBe("u");
-    expect(car?.cmnRhyme).toBeUndefined();
+    expect(car?.cmnRhyme).toBe("e");
+    expect(train?.cmnRhyme).toBe("e");
   });
 
   it("differentiates short-a in apple from short-o in octopus", () => {

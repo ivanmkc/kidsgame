@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -37,6 +38,7 @@ interface Props {
 }
 
 export function BingoGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const { isValid } = useLangEpoch(lang);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const settings = settingsForBingo(difficulty, lang);
@@ -117,6 +119,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
     if (marked[cellIdx]) return;
     if (cellIdx === call.answerIdx) {
       lockedRef.current = true;
+      learning.finish();
       sfx.good();
       const next = [...marked];
       next[cellIdx] = true;
@@ -139,6 +142,7 @@ export function BingoGame({ onHome, difficulty, lang }: Props) {
         });
       }
     } else {
+      learning.miss();
       sfx.wrong();
       setWrongIdx(cellIdx);
       if (wrongTimer.current) clearTimeout(wrongTimer.current);

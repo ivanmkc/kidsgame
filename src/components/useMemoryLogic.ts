@@ -11,6 +11,7 @@ export interface UseMemoryLogicOptions<T extends { key: number | string }> {
   isMatch: (a: T, b: T) => boolean;
   onMatch?: (cardA: T, cardB: T, scorer?: PlayerIx, isLastPair?: boolean) => void;
   onMismatch?: () => void;
+  onRecall?: (correct: boolean) => void;
   onTurnChange?: (nextTurn: PlayerIx) => void;
   onFlipCard?: (card: T) => void;
   duel?: boolean;
@@ -36,6 +37,7 @@ export function useMemoryLogic<T extends { key: number | string }>({
   isMatch,
   onMatch,
   onMismatch,
+  onRecall,
   onTurnChange,
   onFlipCard,
   duel = false,
@@ -55,6 +57,7 @@ export function useMemoryLogic<T extends { key: number | string }>({
   const duelStateRef = useRef<DuelState>(duelState);
   duelStateRef.current = duelState;
 
+  const seen = useRef(new Set<T['key']>());
   const [moves, setMoves] = useState(0);
   const lockRef = useRef(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -81,6 +84,7 @@ export function useMemoryLogic<T extends { key: number | string }>({
     setMatched([]);
     matchedByRef.current = {} as Record<T['key'], PlayerIx>;
     setMatchedBy({} as Record<T['key'], PlayerIx>);
+    seen.current.clear();
     setMoves(0);
     const next = starter ?? nextStarter(duelStateRef.current);
     const nextDuel = duelInit(next);
@@ -110,7 +114,15 @@ export function useMemoryLogic<T extends { key: number | string }>({
           throw new Error(`Cards ${String(next[0])} or ${String(next[1])} not found on board`);
         }
 
-        if (isMatch(cardA, cardB)) {
+        const matchedPair = isMatch(cardA, cardB);
+        // Only score recall if the partner was already visible on a prior turn.
+        // Discovering an unknown pair provides no evidence either way.
+        if (!duel && onRecall && board.some(other =>
+          other.key !== cardA.key && seen.current.has(other.key) && isMatch(cardA, other)
+        )) onRecall(matchedPair);
+        seen.current.add(cardA.key);
+        seen.current.add(cardB.key);
+        if (matchedPair) {
           const nextMatched = [...matchedRef.current, cardA.key, cardB.key];
           matchedRef.current = nextMatched;
           setMatched(nextMatched);
@@ -151,7 +163,7 @@ export function useMemoryLogic<T extends { key: number | string }>({
         }
       }
     },
-    [board, disabled, duel, isMatch, onMatch, onMismatch, onTurnChange, onFlipCard],
+    [board, disabled, duel, isMatch, onMatch, onMismatch, onRecall, onTurnChange, onFlipCard],
   );
 
   return {

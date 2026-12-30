@@ -15,7 +15,8 @@ describe("CURRICULUM_PATH", () => {
   it("maps numeracy strand progressions", () => {
     expect(CURRICULUM_PATH["numbers"]).toBe("count");
     expect(CURRICULUM_PATH["count"]).toBe("compare");
-    expect(CURRICULUM_PATH["compare"]).toBe("sums");
+    expect(CURRICULUM_PATH["compare"]).toBe("balance");
+    expect(CURRICULUM_PATH["balance"]).toBe("sums");
   });
 
   it("maps music strand progressions", () => {

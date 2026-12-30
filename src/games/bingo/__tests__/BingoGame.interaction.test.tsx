@@ -41,29 +41,26 @@ test("tapping an incorrect tile after a correct one does not cancel the round ad
   let correctCell = cells.find((c) => c.getAttribute("aria-label") === icon);
   let incorrectCell = cells.find((c) => c.getAttribute("aria-label") !== icon);
 
+  // Confirmations can finish synchronously for words with no cached audio.
+  // Control the end of playback independently of the randomly selected tile.
+  const confirmation = vi.spyOn(sound, "sayThen").mockImplementation(() => {});
+  const stop = vi.spyOn(sound, "stopNarration");
   // Tap correct
   await act(async () => {
     fireEvent.click(correctCell!);
   });
 
+  stop.mockClear();
   // IMMEDIATELY tap incorrect
   await act(async () => {
     fireEvent.click(incorrectCell!);
   });
 
-  // Wait for round advance logic
+  expect(stop).not.toHaveBeenCalled();
+  expect(confirmation).toHaveBeenCalledTimes(1);
+  expect(screen.getByTestId("bingo-prompt").getAttribute("aria-label")).toBe(initialPrompt);
   await act(async () => {
-    vi.advanceTimersByTime(100);
-  });
-
-  prompt = screen.getByTestId("bingo-prompt");
-  // At 100ms, the game should still be waiting for the confirmation audio to finish,
-  // rather than having been prematurely canceled by the incorrect tap.
-  expect(prompt.getAttribute("aria-label")).toBe(initialPrompt);
-
-  // After the full duration (9s fallback in test env), it should advance properly.
-  await act(async () => {
-    vi.advanceTimersByTime(9000);
+    confirmation.mock.calls[0][1]();
   });
 
   prompt = screen.getByTestId("bingo-prompt");

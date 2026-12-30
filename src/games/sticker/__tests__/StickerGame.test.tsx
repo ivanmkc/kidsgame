@@ -974,7 +974,7 @@ describe('StickerGame', () => {
     vi.useRealTimers();
   });
 
-  it('disables magic button for other stickers once one is magicked', async () => {
+  it('allows magic button on new stickers to overwrite an existing magicked backdrop', async () => {
     vi.spyOn(magic, 'resolvePublicImageUrl').mockReturnValue('https://example.com/image.png');
     vi.spyOn(magic, 'publicUrlReachable').mockResolvedValue(true);
     vi.spyOn(magic, 'callMagic').mockImplementation(async (args) => ({
@@ -1015,19 +1015,19 @@ describe('StickerGame', () => {
 
     const magicBtn2 = await screen.findByTestId('magic-btn-2');
 
-    // Magic button on second sticker is disabled because one sticker is already baked
-    expect(capturedPressableProps['magic-btn-2']?.disabled).toBe(true);
-    expect(magicBtn2.getAttribute('aria-disabled')).toBe('true');
+    // Magic button on second sticker is ENABLED
+    expect(capturedPressableProps['magic-btn-2']?.disabled).toBe(false);
+    expect(magicBtn2.getAttribute('aria-disabled')).toBeNull();
 
-    // Attempting to tap the disabled magic button does not trigger magic or un-bake the first sticker
+    // Tapping the magic button on the second sticker overwrites the backdrop
     await act(async () => {
       fireEvent.click(magicBtn2);
     });
 
-    expect(magic.callMagic).toHaveBeenCalledTimes(1);
+    expect(magic.callMagic).toHaveBeenCalledTimes(2);
     expect(screen.getByTestId('magic-backdrop')).not.toBeNull();
-    expect(screen.queryByTestId('sticker-placed-1')).toBeNull();
-    expect(screen.getByTestId('sticker-placed-2')).not.toBeNull();
+    expect(screen.queryByTestId('sticker-placed-1')).toBeNull(); // Still gone
+    expect(screen.queryByTestId('sticker-placed-2')).toBeNull(); // Now gone too, baked into backdrop
 
     unmount();
   });
@@ -1284,6 +1284,52 @@ describe('StickerGame', () => {
 
     expect(newTop).toBeCloseTo(14, 1);
     expect(newLeft).toBeCloseTo(14, 1);
+
+    unmount();
+  });
+
+  it('commits drag progress when interrupted by a pinch gesture', () => {
+    const { unmount } = render(
+      <StickerGame sceneId="d-farm" onHome={noop} onPickScene={noop} onBackToPicker={noop} lang="en" />
+    );
+    const trayBtn = screen.getAllByRole('button').find(b => b.getAttribute('data-testid')?.startsWith('sticker-tray-'));
+    if (trayBtn) {
+      act(() => { fireEvent.click(trayBtn); });
+    }
+
+    const placed = screen.getByTestId('sticker-placed-1');
+    expect(placed).toBeDefined();
+
+    const initialLeft = placed.style.left;
+    const initialTop = placed.style.top;
+
+    const t1 = { pageX: 50, pageY: 50, clientX: 50, clientY: 50, identifier: 0, target: placed };
+    const t2 = { pageX: 100, pageY: 100, clientX: 100, clientY: 100, identifier: 1, target: placed };
+
+    act(() => {
+      // Start drag with one finger
+      fireEvent.touchStart(placed, { touches: [t1], changedTouches: [t1] });
+      // Move 100px
+      fireEvent.touchMove(placed, {
+        touches: [{ ...t1, pageX: 150, pageY: 150 }],
+        changedTouches: [{ ...t1, pageX: 150, pageY: 150 }]
+      });
+      // Add second finger (pinch start)
+      fireEvent.touchStart(placed, {
+        touches: [{ ...t1, pageX: 150, pageY: 150 }, t2],
+        changedTouches: [t2]
+      });
+      fireEvent.touchMove(placed, {
+        touches: [{ ...t1, pageX: 150, pageY: 150 }, t2],
+        changedTouches: [t2]
+      });
+      // Release fingers
+      fireEvent.touchEnd(placed, { touches: [], changedTouches: [{ ...t1, pageX: 150, pageY: 150 }, t2] });
+    });
+
+    const newLeft = placed.style.left;
+    const newTop = placed.style.top;
+    expect(newLeft !== initialLeft || newTop !== initialTop).toBe(true);
 
     unmount();
   });

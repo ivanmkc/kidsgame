@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -12,7 +13,7 @@ import { GameShell, ScoreChip } from "../../components/GameShell";
 import { WinOverlay } from "../../components/WinOverlay";
 import { SparkleBurst } from "../../components/Sparkles";
 import { Difficulty } from "../../difficulty";
-import { Lang } from "../../lang";
+import { Lang, useLangEpoch } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
@@ -37,8 +38,12 @@ interface Props {
 }
 
 export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const { height } = useWindowDimensions();
   const { circleSize, gap } = steadyBeatLayout(height);
+  useLangEpoch(lang);
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const total = roundsToWin(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const [round, setRound] = useState<SteadyBeatRound>(() =>
@@ -106,7 +111,7 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
           setFlash(false);
           setListenBeat(null);
           setPhase("tap");
-          say(t(lang, "music.yourTurn" as never));
+          say(t(langRef.current, "music.yourTurn" as never));
           const tapBeatMs = 60000 / r.bpm;
           setStartMs(performance.now() + tapBeatMs);
           pulseAnim.setValue(0);
@@ -127,12 +132,12 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
         listenPulse.setValue(1);
       };
     },
-    [lang, listenPulse, pulseAnim],
+    [listenPulse, pulseAnim],
   );
 
   useEffect(() => {
     if (!won) {
-      say(t(lang, "shell.steadybeat.sub"));
+      say(t(langRef.current, "shell.steadybeat.sub"));
       tapTimesRef.current = [];
       setTapTimesMs([]);
       setHits(0);
@@ -143,7 +148,7 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
         pulseAnim.stopAnimation();
       };
     }
-  }, [lang, round, won]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [round, won]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (phase !== "tap") return;
@@ -156,6 +161,7 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
       setPhase("result");
       const threshold = passThreshold(difficulty);
       if (result.hits / result.total >= threshold) {
+        learning.finish();
         sfx.good();
         setSparkKey((k) => k + 1);
         const nextScore = score + 1;
@@ -171,6 +177,7 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
           }, 1200);
         }
       } else {
+        learning.finish("", false);
         sfx.wrong();
         transitionTimerRef.current = setTimeout(
           () => setRound(makeSteadyBeatRound(rngRef.current, difficulty)),

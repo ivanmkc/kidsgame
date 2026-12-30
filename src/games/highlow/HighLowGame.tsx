@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -38,6 +39,7 @@ interface Props {
 }
 
 export function HighLowGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const { epoch, isValid } = useLangEpoch(lang);
   const { width, height } = useWindowDimensions();
   const layout = highLowLayout(width, height);
@@ -219,6 +221,7 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
     if (isCorrect(round, picked)) {
       lockedRef.current = true;
       clearWrongTimer();
+      learning.finish();
       sfx.good();
       setSparkKey((k) => k + 1);
       const nextScore = nextScoreValue(score);
@@ -250,6 +253,7 @@ export function HighLowGame({ onHome, difficulty, lang }: Props) {
         }, 1000);
       }
     } else {
+      learning.miss();
       sfx.wrong();
       lockedRef.current = true;
       wrongPickRef.current = picked;

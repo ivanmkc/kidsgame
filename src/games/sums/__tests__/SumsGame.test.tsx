@@ -56,6 +56,19 @@ describe("SumsGame fast-tap", () => {
     vi.restoreAllMocks();
   });
 
+  it.each(["ja", "cmn", "yue"] as const)("reskins the same sum and choices in %s", lang => {
+    const view = render(<SumsGame lang={lang} difficulty="easy" onHome={() => {}} />);
+    const equation = screen.getByTestId("sums-equation");
+    const answer = view.container.querySelector('[data-testid^="sums-choice-"][data-testid$="-answer"]')!;
+    const original = equation.textContent;
+    expect(original).toMatch(/[0-9]/);
+    fireEvent.click(screen.getByTestId("sums-script"));
+    expect(equation.textContent).toMatch(/[一二三四五]/);
+    expect(answer.textContent).toMatch(/[一二三四五]/);
+    fireEvent.click(screen.getByTestId("sums-script"));
+    expect(equation.textContent).toBe(original);
+  });
+
   it("allows immediate tap of correct choice after wrong answer while ignoring repeated wrong taps", () => {
     let sayThenCb: (() => void) | undefined;
     vi.spyOn(sound, "sayThen").mockImplementation((_texts, cb) => {

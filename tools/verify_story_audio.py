@@ -131,6 +131,23 @@ def main() -> int:
                         if key not in voice or not (VOICE_DIR / voice[key]).exists():
                             missing.append(("speechLines", "-", lang, sp[:60]))
 
+    # Preserve every previously shipped game line. New requirements carry
+    # their locale so Cantonese and Mandarin are checked independently.
+    required = json.loads((ROOT / "tools/learning_speech.json").read_text())
+    for lang, prompts in required.items():
+        for prompt in prompts:
+            sp = spoken(prompt)
+            key = sp if lang == "en" else f"{lang}|{sp}"
+            if key not in voice or not (VOICE_DIR / voice[key]).is_file():
+                missing.append(("learning", "-", lang, sp[:60]))
+
+    candidates = json.loads((ROOT / "tools/speech_candidates.json").read_text())
+    pending = {spoken(line) for line in candidates if spoken(line) and not any(
+        prefix + spoken(line) in voice for prefix in ("", "ja|", "cmn|", "yue|"))}
+    print(f"speech candidates without a recording in any language: {len(pending)}")
+    if "--list-pending" in sys.argv:
+        for line in sorted(pending):
+            print("  PENDING", line)
     print(f"coverage: {len(missing)} missing clips")
     for m_ in missing[:40]:
         print("  MISSING", m_)
@@ -144,6 +161,10 @@ def main() -> int:
                 for t in ts:
                     sp = spoken(t)
                     story_keys.add(sp if lang == "en" else f"{lang}|{sp}")
+    try:
+        from mutagen.mp3 import MP3
+    except ImportError:
+        MP3 = None
     for key in sorted(story_keys):
         clip = voice.get(key)
         if not clip or not (VOICE_DIR / clip).exists():
@@ -155,11 +176,12 @@ def main() -> int:
         if expect < 1.2:
             continue
         try:
-            dur = float(subprocess.run(
+            dur = MP3(VOICE_DIR / clip).info.length if MP3 else float(subprocess.run(
                 ["ffprobe", "-v", "quiet", "-show_entries", "format=duration",
                  "-of", "csv=p=0", str(VOICE_DIR / clip)],
                 capture_output=True, text=True, timeout=20).stdout.strip())
         except Exception:
+            trunc.append((key[:60], "unreadable", round(expect, 1)))
             continue
         if dur < 0.4 * expect:
             trunc.append((key[:60], round(dur, 1), round(expect, 1)))

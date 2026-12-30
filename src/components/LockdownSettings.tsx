@@ -1,3 +1,4 @@
+import { useLearning } from "../curriculum/learning";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import {
   Pressable,
@@ -30,6 +31,7 @@ export function LockdownSettings({
 }: Props) {
   const langCtx = useContext(LangContext);
   const lang = langCtx?.lang ?? "en";
+  const learning = useLearning();
   const sections = buildGameSections(lang);
   const [langWarning, setLangWarning] = useState(false);
   const warningTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -72,6 +74,7 @@ export function LockdownSettings({
             <View key={section.title} style={styles.section}>
               <Text style={styles.sectionTitle}>{section.title}</Text>
               {section.games.map((game) => {
+                const progress = learning.report(game.id);
                 const hidden = hiddenGames.includes(game.id);
                 return (
                   <Pressable
@@ -87,6 +90,12 @@ export function LockdownSettings({
                       style={[styles.rowLabel, hidden && styles.rowLabelOff]}
                     >
                       {game.label}
+                      {progress && <Text style={{ fontSize: 14 }}>
+                        {"\n"}{t(lang, "learning.summary", {
+                          n: progress.independent, total: progress.completed,
+                          level: t(lang, `filter.${progress.level}`),
+                        })}
+                      </Text>}
                     </Text>
                     <View pointerEvents="none">
                       <Switch

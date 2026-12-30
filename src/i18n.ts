@@ -13,7 +13,18 @@ import { YUE } from './i18n/yue';
 // English strings must be byte-identical to what they were before this
 // module existed — English mode is the untouched baseline.
 export type UIKey =
+  | 'card.phonicsdoors.title'
+  | 'card.phonicsdoors.blurb'
+  | 'card.missingletter.title'
+  | 'card.missingletter.blurb'
+  | 'reading.length'
+  | 'reading.scope'
+  | 'reading.english'
+  | 'reading.unmute'
+  | 'reading.again'
+  | 'reading.win'
   // ── Menu chrome ────────────────────────────────────────────────
+  | 'learning.summary' | 'menu.player' | 'overlay.practice'
   | 'menu.heading' | 'menu.word' | 'menu.number' | 'menu.grownups'
   | 'menu.section.games' | 'menu.section.word' | 'menu.section.number' | 'menu.section.music'
   | 'badge.beta' | 'menu.play'
@@ -34,46 +45,30 @@ export type UIKey =
   | 'install.iosHelp'
   | 'share.copied'
   // ── Difficulty filter chip ─────────────────────────────────────
+  | 'detail.pairs' | 'detail.rounds' | 'detail.tiles' | 'detail.targets'
   | 'filter.all' | 'filter.easy' | 'filter.medium' | 'filter.hard'
   | 'filter.allLevels' | 'filter.easyLevels' | 'filter.mediumLevels' | 'filter.hardLevels'
   // ── Menu game cards: titles + blurbs ───────────────────────────
-  | 'card.spotit.title'   | 'card.spotit.blurb'
-  | 'card.diff.title'     | 'card.diff.blurb'
-  | 'card.hidden.title'   | 'card.hidden.blurb'
-  | 'card.memory.title'   | 'card.memory.blurb'
-  | 'card.puzzle.title'   | 'card.puzzle.blurb'
-  | 'card.shadow.title'   | 'card.shadow.blurb'
-  | 'card.oddone.title'   | 'card.oddone.blurb'
-  | 'card.rules.title'    | 'card.rules.blurb'
-  | 'card.rules.banner'
-  | 'card.sticker.title'  | 'card.sticker.blurb'
-  | 'card.story.title'    | 'card.story.blurb'
-  | 'card.letters.title'  | 'card.letters.blurb'
-  | 'card.sounds.title'   | 'card.sounds.blurb'
-  | 'card.rhyme.title'    | 'card.rhyme.blurb'
-  | 'card.wordfamily.title' | 'card.wordfamily.blurb'
+  | 'card.spotit.title'   | 'card.spotit.blurb' | 'card.diff.title'     | 'card.diff.blurb'
+  | 'card.hidden.title'   | 'card.hidden.blurb' | 'card.memory.title'   | 'card.memory.blurb'
+  | 'card.puzzle.title'   | 'card.puzzle.blurb' | 'card.shadow.title'   | 'card.shadow.blurb'
+  | 'card.oddone.title'   | 'card.oddone.blurb' | 'card.rules.title'    | 'card.rules.blurb' | 'card.rules.banner'
+  | 'card.sticker.title'  | 'card.sticker.blurb' | 'card.story.title'    | 'card.story.blurb'
+  | 'card.letters.title'  | 'card.letters.blurb' | 'card.sounds.title'   | 'card.sounds.blurb'
+  | 'card.rhyme.title'    | 'card.rhyme.blurb' | 'card.wordfamily.title' | 'card.wordfamily.blurb'
   | 'card.spell.title'    | 'card.spell.blurb'
-  | 'card.listenchoose.title' | 'card.listenchoose.blurb'
-  | 'card.count.title'    | 'card.count.blurb'
-  | 'card.numbers.title'  | 'card.numbers.blurb'
-  | 'card.compare.title'  | 'card.compare.blurb'
+  | 'card.listenchoose.title' | 'card.listenchoose.blurb' | 'card.count.title'    | 'card.count.blurb'
+  | 'card.numbers.title'  | 'card.numbers.blurb' | 'card.compare.title'  | 'card.compare.blurb'
+  | 'card.balance.title'  | 'card.balance.blurb'
   | 'card.sums.title'     | 'card.sums.blurb'
-  | 'card.musicbox.title' | 'card.musicbox.blurb'
-  | 'card.bingo.title'    | 'card.bingo.blurb'
-  | 'card.carmode.title'  | 'card.carmode.blurb'
-  | 'card.escape.title'   | 'card.escape.blurb'
-  | 'card.highlow.title'  | 'card.highlow.blurb'
-  | 'card.bells.title'    | 'card.bells.blurb'
-  | 'card.echobeat.title' | 'card.echobeat.blurb'
-  | 'card.steadybeat.title' | 'card.steadybeat.blurb'
-  | 'card.fastslow.title' | 'card.fastslow.blurb'
-  | 'card.samediff.title' | 'card.samediff.blurb'
-  | 'card.cm-numdots.title' | 'card.cm-numdots.blurb'
-  | 'card.cm-numhan.title'  | 'card.cm-numhan.blurb'
-  | 'card.cm-shapes.title'  | 'card.cm-shapes.blurb'
-  | 'card.cm-animals.title' | 'card.cm-animals.blurb'
-  | 'card.cm-picword.title' | 'card.cm-picword.blurb'
-  | 'card.cm-picspeak.title' | 'card.cm-picspeak.blurb'
+  | 'card.musicbox.title' | 'card.musicbox.blurb' | 'card.bingo.title'    | 'card.bingo.blurb'
+  | 'card.carmode.title'  | 'card.carmode.blurb' | 'card.escape.title'   | 'card.escape.blurb'
+  | 'card.highlow.title'  | 'card.highlow.blurb' | 'card.bells.title'    | 'card.bells.blurb'
+  | 'card.echobeat.title' | 'card.echobeat.blurb' | 'card.steadybeat.title' | 'card.steadybeat.blurb'
+  | 'card.fastslow.title' | 'card.fastslow.blurb' | 'card.samediff.title' | 'card.samediff.blurb'
+  | 'card.cm-numdots.title' | 'card.cm-numdots.blurb' | 'card.cm-numhan.title'  | 'card.cm-numhan.blurb'
+  | 'card.cm-shapes.title'  | 'card.cm-shapes.blurb' | 'card.cm-animals.title' | 'card.cm-animals.blurb'
+  | 'card.cm-picword.title' | 'card.cm-picword.blurb' | 'card.cm-picspeak.title' | 'card.cm-picspeak.blurb'
   | 'card.cm-colors.title' | 'card.cm-colors.blurb'
   | 'card.cm-letters.title' | 'card.cm-letters.blurb'
   | 'card.cm-mixed.title' | 'card.cm-mixed.blurb'
@@ -116,6 +111,9 @@ export type UIKey =
   | 'shell.compare.title'
   | 'shell.compare.subMore'
   | 'shell.compare.subFewer'
+  | 'shell.balance.title'
+  | 'shell.balance.sub'
+  | 'balance.praise'
   | 'shell.sums.title'
   | 'shell.sums.sub'
   | 'shell.spotit.title'
@@ -208,6 +206,7 @@ export type UIKey =
   | 'win.spell'
   | 'win.count'
   | 'win.compare'
+  | 'win.balance'
   | 'win.sums'
   | 'win.bingo'
   | 'win.musicbox'
@@ -241,6 +240,7 @@ export type UIKey =
   | 'oddone.not.things'
   | 'rules.memoryCheck' | 'rules.ruleNumber' | 'rules.doAgain'
   | 'rules.remind' | 'rules.progress'
+  | 'rules.tap.animals' | 'rules.tap.nature' | 'rules.tap.food' | 'rules.tap.things'
   | 'puzzle.peek' | 'puzzle.peekA11y' | 'puzzle.hint' | 'puzzle.tileA11y'
   | 'sticker.clear' | 'sticker.magicFizzled' | 'sticker.magicPending'
   | 'sticker.magicLong' | 'sticker.a11yClear' | 'sticker.a11yAdd'
@@ -267,7 +267,7 @@ export type UIKey =
   | 'sticker.character.astronaut' | 'sticker.character.chef' | 'sticker.character.pirate' | 'sticker.character.cowgirl'
   | 'sticker.character.robot' | 'sticker.character.vet'
   | 'memory.moves' | 'memory.cardFaceDown' | 'memory.foundPair'
-  | 'rhyme.ask' | 'rhyme.confirm' | 'rhyme.comingSoon'
+  | 'rhyme.ask' | 'sounds.ask' | 'rhyme.confirm' | 'rhyme.comingSoon'
   | 'letters.find' | 'letters.sound' | 'letters.findKana'
   | 'numbers.findNumber' | 'numbers.find'
   | 'bingo.prompt' | 'bingo.promptPhonics' | 'bingo.confirmPhonics'
@@ -297,6 +297,7 @@ export type UIKey =
   | 'shape.circle' | 'shape.square' | 'shape.triangle' | 'shape.star'
   // ── Animals & Sounds ───────────────────────────────────────────
   | 'sound.dog' | 'sound.cat' | 'sound.lion' | 'sound.frog' | 'sound.pig'
+  | 'sound.fox' | 'sound.rabbit' | 'sound.panda'
   // ── Diff scene names ─────────────────────────────────────────────
   | 'diff.scene.farm' | 'diff.scene.ocean' | 'diff.scene.princess' | 'diff.scene.unicorn'
   | 'diff.scene.dinos' | 'diff.scene.beach' | 'diff.scene.snow' | 'diff.scene.aquarium'
@@ -327,6 +328,9 @@ export type Table = Record<UIKey, string>;
 // the app before i18n existed. Do not "improve" copy here; if wording
 // changes, update it everywhere at once.
 export const EN: Table = {
+  'learning.summary': '{n}/{total} completed independently · Auto {level}',
+  'menu.player': 'Switch player (player {n})',
+  'overlay.practice': 'Practice',
   'menu.heading': 'Kids Game Box',
   'menu.word': 'Word Games 🔤',
   'menu.number': 'Number Games 🔢',
@@ -357,11 +361,15 @@ export const EN: Table = {
   'install.iosHint': 'Add to home screen',
   'install.iosHelp': 'Tap Share ↑ then “Add to Home Screen”',
   'share.copied': 'Link copied!',
+  'detail.pairs': '{n} pairs',
+  'detail.rounds': '{n} rounds',
+  'detail.tiles': '{n} tiles',
+  'detail.targets': 'Find {n}',
   'filter.all': 'All',
   'filter.easy': 'Easy',
   'filter.medium': 'Medium',
   'filter.hard': 'Hard',
-  'filter.allLevels': 'All levels',
+  'filter.allLevels': 'All · Auto',
   'filter.easyLevels': 'Easy levels',
   'filter.mediumLevels': 'Medium levels',
   'filter.hardLevels': 'Hard levels',
@@ -387,6 +395,16 @@ export const EN: Table = {
   'card.sticker.blurb': 'Decorate scenes with silly stickers!',
   'card.story.title': 'Story Path',
   'card.story.blurb': 'Pick what happens next in the tale!',
+  'card.phonicsdoors.title': 'Knock Knock Phonics',
+  'card.phonicsdoors.blurb': 'Listen and tap the matching door.',
+  'card.missingletter.title': 'Monster’s Missing Letter',
+  'card.missingletter.blurb': 'Listen and fill the blank.',
+  'reading.length': 'Reading letters',
+  'reading.scope': 'Choose a length for English phonics games.',
+  'reading.english': 'English phonics',
+  'reading.unmute': 'Turn sound on',
+  'reading.again': 'Hear again',
+  'reading.win': 'You found six friends!',
   'card.letters.title': 'Letter Hunt',
   'card.letters.blurb': 'Find the letter — quick, before it hides!',
   'card.sounds.title': 'First Sounds',
@@ -405,6 +423,8 @@ export const EN: Table = {
   'card.numbers.blurb': 'Find the number — one, two, three!',
   'card.compare.title': 'More or Less',
   'card.compare.blurb': 'Which side has more treats?',
+  'card.balance.title': 'Number Balance',
+  'card.balance.blurb': 'Decompose numbers and balance parts into a whole',
   'card.sums.title': 'Little Sums',
   'card.sums.blurb': 'One more hops in — how many now?',
   'card.musicbox.title': 'Music Box',
@@ -489,6 +509,8 @@ export const EN: Table = {
   'shell.compare.title': 'More or Less',
   'shell.compare.subMore': 'Tap the side with more',
   'shell.compare.subFewer': 'Tap the side with fewer',
+  'shell.balance.title': 'Number Balance',
+  'shell.balance.sub': 'Find the missing part!',
   'shell.sums.title': 'Little Sums',
   'shell.sums.sub': 'See them add up, then tell me the total',
   'shell.spotit.title': 'Spot It!',
@@ -587,6 +609,7 @@ export const EN: Table = {
   'win.spell': 'Great spelling! You built {n} words!',
   'win.count': 'Amazing counter! You got them all!',
   'win.compare': 'Sharp eyes! You compared like a champ!',
+  'win.balance': 'Amazing! You balanced the numbers!',
   'win.sums': 'Sum superstar! You added them all!',
   'win.bingo': 'BINGO! You got a line!',
   'win.musicbox': 'Beautiful music! You played the whole song!',
@@ -626,6 +649,10 @@ export const EN: Table = {
   'rules.doAgain': 'Do Rule #{n} again — remember it? 🤔',
   'rules.remind': '💡 Remind me!',
   'rules.progress': 'Found {found} of {total}',
+  'rules.tap.animals': 'Tap all the ANIMALS! 🐾',
+  'rules.tap.nature': 'Tap the FLOWERS, RAINBOWS & STARS! 🌸',
+  'rules.tap.food': 'Tap all the YUMMY FOOD! 🍎',
+  'rules.tap.things': 'Tap the TOYS, VEHICLES & PRESENTS! 🚗',
   'puzzle.peek': '🖼️ Peek',
   'puzzle.peekA11y': 'Peek at the finished picture',
   'puzzle.hint': 'Tap one piece, then tap another to swap them!',
@@ -681,6 +708,7 @@ export const EN: Table = {
   // Rhyme game prompts: EN interpolates {word} into the full sentence;
   // non-EN pairs this fixed question clip with the target word clip.
   'rhyme.ask': 'Which one rhymes with {word}?',
+  'sounds.ask': '',
   'rhyme.confirm': 'They rhyme!',
   'rhyme.comingSoon': 'More rhymes coming soon! 🎶',
   'letters.find': 'Find the letter {letter}!',
@@ -724,6 +752,7 @@ export const EN: Table = {
   'color.pink': 'pink', 'color.brown': 'brown', 'color.gray': 'gray',
   'shape.circle': 'circle', 'shape.square': 'square', 'shape.triangle': 'triangle', 'shape.star': 'star',
   'sound.dog': 'woof', 'sound.cat': 'meow', 'sound.lion': 'roar', 'sound.frog': 'ribbit', 'sound.pig': 'oink',
+  'sound.fox': 'yip', 'sound.rabbit': 'thump', 'sound.panda': 'squeak',
 
   // Diff scene names
   'diff.scene.farm': 'Farm', 'diff.scene.ocean': 'Ocean',
@@ -780,6 +809,7 @@ export const EN: Table = {
   'gate.word.blanket': 'blanket',
   'gate.word.crystal': 'crystal',
   'gate.word.feather': 'feather',
+  'balance.praise': 'That\'s right!',
 };
 
 const TABLES: Record<Lang, Table> = { en: EN, ja: JA, cmn: CMN, yue: YUE };

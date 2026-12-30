@@ -1,4 +1,5 @@
 import React from 'react';
+import { Monster } from '../games/reading/Monster';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { SCENE_IMAGES, SCENE_THUMBS, SPOTIT_ICONS, SPOTIT_SHADOWS } from '../assets/images';
 import { t } from '../i18n';
@@ -7,6 +8,22 @@ import { DiffScene, baseImage, manifest } from '../manifest';
 import { colors, fonts } from '../theme';
 
 export function previewFor(key: string, lang: Lang): React.ReactNode {
+  if (key === 'monster') return (
+    <View style={[styles.iconRow, { backgroundColor: '#ebe5ff' }]}>
+      <Monster size={90} index={0} />
+      <Text style={{ fontSize: 34, fontFamily: fonts.display, color: colors.ink }}>c_t</Text>
+    </View>
+  );
+  if (key === 'doors') return (
+    <View style={styles.iconRow}>
+      {['m', 's', 't'].map((label, i) =>
+        <View key={label} style={{ backgroundColor: [colors.teal, colors.red, colors.purple][i],
+          width: 48, height: 70, borderTopLeftRadius: 24, borderTopRightRadius: 24,
+          alignItems: 'center', justifyContent: 'center' }}>
+          <Text style={{ fontSize: 32, fontFamily: fonts.display, color: colors.card }}>{label}</Text>
+        </View>)}
+    </View>
+  );
   if (key === 'icons0') return <SpotItPreview />;
   if (key === 'icons8') return <MemoryPreview />;
   if (key === 'icons13') return <ShadowPreview />;

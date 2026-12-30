@@ -162,40 +162,28 @@ describe("shadow match", () => {
     }
   });
 
-  it("never offers an icon whose silhouette is the same shape as the answer", async () => {
-    // The pig and the panda cast the same shadow — a round head with two
-    // small rounded ears (IoU 0.93, measured by
-    // tools/shadow_confusability.py). Whichever is the answer, the other
-    // cannot be on the board: nothing in the shadow separates them.
+  it("allows full-body pig and panda together and honors future silhouette exclusions", async () => {
     const { makeShadowRound, SHADOW_TWINS } = await import("../shadow/logic");
-    const diffs = [
-      { choices: 3, categoryDistractors: false, transform: false },
-      { choices: 4, categoryDistractors: true, transform: true },
-      { choices: 5, categoryDistractors: true, transform: true },
-    ];
-    let sawTwinAnswer = false;
-    for (let seed = 1; seed <= 600; seed++) {
-      for (const d of diffs) {
-        const r = makeShadowRound(
-          makeRng(seed * d.choices),
-          manifest.spotit.icons,
-          d,
-        );
-        expect(r.options).toHaveLength(d.choices);
-        expect(r.options).toContain(r.answer);
-        const twins = SHADOW_TWINS[r.answer] ?? [];
-        if (twins.length) sawTwinAnswer = true;
-        for (const twin of twins) expect(r.options).not.toContain(twin);
+    const d = { choices: 2, categoryDistractors: true, transform: true };
+    const pair = ["pig", "panda"];
+    expect(makeShadowRound(() => 0, pair, d).options.sort()).toEqual(["panda", "pig"]);
+    SHADOW_TWINS.pig = ["panda"];
+    try {
+      for (const categoryDistractors of [false, true]) {
+        const r = makeShadowRound(() => 0, [...pair, "car"], { ...d, categoryDistractors });
+        expect(r.answer).toBe("pig");
+        expect(r.options.sort()).toEqual(["car", "pig"]);
       }
+    } finally {
+      delete SHADOW_TWINS.pig;
     }
-    expect(sawTwinAnswer).toBe(true); // the guard was actually exercised
   });
 });
 
 describe("odd one out (which does not belong)", () => {
   it("n-1 same-category items + one intruder at oddIndex", async () => {
     const { makeOddOneRound } = await import("../oddone/logic");
-    const { categoryOf } = await import("../iconCategories");
+    const { categoryOf } = await import("../../curriculum/iconCategories");
     const { CURRICULUM } = await import("../../curriculum/content");
     for (let seed = 1; seed <= 40; seed++) {
       for (const n of [4, 6, 9]) {
@@ -232,7 +220,7 @@ describe("odd one out (which does not belong)", () => {
     // food?", a kid who counts the butterfly as nature or seafood as food
     // has nowhere to go, so the intruder must not come from there either.
     const { makeOddOneRound } = await import("../oddone/logic");
-    const { CATEGORY_CONFLICTS } = await import("../iconCategories");
+    const { CATEGORY_CONFLICTS } = await import("../../curriculum/iconCategories");
     const seenConflictedBases = new Set<string>();
     for (let seed = 1; seed <= 400; seed++) {
       for (const n of [4, 6, 9]) {
@@ -262,7 +250,7 @@ describe("odd one out (which does not belong)", () => {
   });
 
   it("every category the round builder can pick has a spoken question in all four langs", async () => {
-    const { CATEGORY_TEXT } = await import("../iconCategories");
+    const { CATEGORY_TEXT } = await import("../../curriculum/iconCategories");
     const { CURRICULUM } = await import("../../curriculum/content");
     const { t } = await import("../../i18n");
     // The generic "Which one does not belong?" fallback tells a kid nothing

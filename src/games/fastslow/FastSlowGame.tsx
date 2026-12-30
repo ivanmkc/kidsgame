@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -39,6 +40,7 @@ interface Props {
 const LISTEN_DELAY_MS = 1000;
 
 export function FastSlowGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const { epoch, isValid } = useLangEpoch(lang);
   useLayoutEffect(() => {
     primeMusic();
@@ -57,6 +59,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
   const feedbackSpeechRef = useRef<string[] | null>(null);
   const notePulseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const notePulse = useRef(new Animated.Value(1)).current;
+  const [notesPlayed, setNotesPlayed] = useState(0);
   const [activeNote, setActiveNote] = useState<number | null>(null);
   const [history, setHistory] = useState<("fast" | "slow")[]>([]);
   const [round, setRound] = useState<FastSlowRound>(() =>
@@ -86,6 +89,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
       notePulseTimerRef.current = null;
     }
     setActiveNote(null);
+    setNotesPlayed(0);
     notePulse.stopAnimation();
     notePulse.setValue(1);
   }, [notePulse]);
@@ -101,6 +105,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
         r.bpm,
         (index) => {
           if (roundEpochRef.current === epoch) {
+            setNotesPlayed(index + 1);
             setActiveNote(index);
             notePulse.stopAnimation();
             notePulse.setValue(1.3);
@@ -157,6 +162,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
   useEffect(() => {
     if (epoch === 0 || won) return;
     clearWrongTimer();
+    if (phase === "pick") lockedRef.current = false;
     if (phase === "listen") {
       if (listenTimerRef.current) {
         clearTimeout(listenTimerRef.current);
@@ -212,6 +218,7 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
     if (isCorrect(round, picked)) {
       lockedRef.current = true;
       clearWrongTimer();
+      learning.finish();
       sfx.good();
       setSparkKey((k) => k + 1);
       const next = nextScoreValue(score);
@@ -232,6 +239,8 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
         }, 1000);
       }
     } else {
+      lockedRef.current = true;
+      learning.miss();
       sfx.wrong();
       wrongPickRef.current = picked;
       setWrongPick(picked);
@@ -244,7 +253,6 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
       wrongTimerRef.current = setTimeout(() => {
         wrongTimerRef.current = null;
         if (roundEpochRef.current !== currentEpoch) return;
-        lockedRef.current = true;
         wrongPickRef.current = null;
         setWrongPick(null);
         setInstructionalTempo(trueSpeed);
@@ -365,6 +373,15 @@ export function FastSlowGame({ onHome, difficulty, lang }: Props) {
             >
               🎶
             </Animated.Text>
+            <View style={styles.melodyDots} accessible={false}>
+              {round.notes.map((_, i) => (
+                <View
+                  key={i}
+                  testID={`melody-dot-${i}`}
+                  style={[styles.melodyDot, i < notesPlayed && styles.melodyDotFilled]}
+                />
+              ))}
+            </View>
             {instructionalTempo ? (
               <Text
                 testID="fastslow-instructional-tempo"
@@ -501,8 +518,8 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 3,
     borderColor: colors.gold,
-    paddingVertical: 32,
-    paddingHorizontal: 40,
+    paddingVertical: 20,
+    paddingHorizontal: 28,
     alignItems: "center",
     gap: 12,
   },
@@ -510,6 +527,12 @@ const styles = StyleSheet.create({
     borderColor: "#E8874F",
     ...shadows.glowGold,
   },
+  melodyDots: { flexDirection: "row", gap: 10 },
+  melodyDot: {
+    width: 14, height: 14, borderRadius: 7, borderWidth: 2,
+    borderColor: colors.ink, backgroundColor: "transparent",
+  },
+  melodyDotFilled: { backgroundColor: colors.gold },
   listenEmoji: { fontSize: 56 },
   listenText: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
   instructionalText: {

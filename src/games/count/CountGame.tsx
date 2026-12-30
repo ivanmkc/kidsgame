@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -21,14 +22,14 @@ import { say, sayThen, sfx, stopNarration } from "../../sound";
 import {
   CountRound,
   applyTap,
+  countLayout,
   countSettings,
   critterLabel,
   applyPickAnswer,
   makeCountRound,
   STAGE_PADDING,
-  stageCritterSize,
 } from "./logic";
-import { spriteLT } from "../quizround/logic";
+import { spriteLT } from "../../layout";
 import { useWinLine } from "../winlines";
 
 interface Props {
@@ -43,11 +44,13 @@ interface Props {
  * answer buttons are just glyphs to match the ones they hear.
  */
 export function CountGame({ onHome, difficulty, lang }: Props) {
-  useLangEpoch(lang);
+  const learning = useLearning();
+  const { epoch, isValid } = useLangEpoch(lang);
+  const pendingAdvance = useRef<(() => void) | null>(null);
   const { rounds: roundsToWin } = countSettings(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const [round, setRound] = useState<CountRound>(() =>
-    makeCountRound(rngRef.current, difficulty),
+    makeCountRound(rngRef.current, difficulty, undefined, undefined, learning.due()),
   );
   const [roundNo, setRoundNo] = useState(0);
   const [tapped, setTapped] = useState<number[]>(() =>
@@ -70,12 +73,27 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
 
   useEffect(() => stopNarration, []);
 
+  // Finish accepted moves once even when a language change interrupts praise.
+  // Retry speech has no game state to advance and can be dropped entirely.
+  const speakAndAdvance = (lines: string[], advance: () => void) => {
+    pendingAdvance.current = advance;
+    sayThen(lines, () => {
+      if (!isValid() || pendingAdvance.current !== advance) return;
+      pendingAdvance.current = null;
+      advance();
+    });
+  };
+
   // Keyed on the round OBJECT so a repeat number still re-narrates.
   useEffect(() => {
     setWrongPick(null);
     lockedRef.current = false;
     setLocked(false);
-    if (!won) {
+    if (epoch > 0 && pendingAdvance.current) {
+      const advance = pendingAdvance.current;
+      pendingAdvance.current = null;
+      advance();
+    } else if (!won) {
       if (phase === "quiz") {
         say(t(lang, "shell.count.prompt"));
       } else if (phase === "count") {
@@ -88,7 +106,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
       lockedRef.current = false;
       setLocked(false);
     };
-  }, [round, phase, lang, won]);
+  }, [round, phase, lang, won, epoch]);
 
   const tapCritter = (i: number) => {
     if (won || phase !== "count") return;
@@ -103,13 +121,17 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
       // Chain the phase switch on speech completion so the "How many?"
       // prompt (fired by the phase-change useEffect) doesn't cut the last
       // count word mid-syllable.
-      sayThen([line], () => setPhase("quiz"));
+      speakAndAdvance([line], () => setPhase("quiz"));
     } else {
       say(line);
     }
   };
 
   const pickAnswer = (v: number) => {
+    if (!won && phase === "quiz" && !lockedRef.current) {
+      if (v === round.answer) learning.finish(String(round.n));
+      else learning.miss();
+    }
     applyPickAnswer(
       v,
       {
@@ -124,7 +146,11 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
       {
         sfx,
         say,
-        sayThen,
+        sayThen: v === round.answer ? speakAndAdvance : (lines, repeat) => {
+          sayThen(lines, () => {
+            if (isValid() && !lockedRef.current) repeat();
+          });
+        },
         setTimeout: (fn, ms) => {
           const id = globalThis.setTimeout(fn, ms);
           wrongTimeoutsRef.current.push(id);
@@ -135,7 +161,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
           wrongTimeoutsRef.current = [];
         },
         makeNextRound: () =>
-          makeCountRound(rngRef.current, difficulty, round.icon, round.n),
+          makeCountRound(rngRef.current, difficulty, round.icon, round.n, learning.due()),
         setScore,
         setRoundNo,
         setLocked: (l: boolean) => {
@@ -156,7 +182,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
     lockedRef.current = false;
     setLocked(false);
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
-    const nr = makeCountRound(rngRef.current, difficulty);
+    const nr = makeCountRound(rngRef.current, difficulty, undefined, undefined, learning.due());
     setRound(nr);
     setRoundNo((r) => r + 1);
     setTapped(Array.from({ length: nr.n }, () => 0));
@@ -167,9 +193,11 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
   };
 
   const { width, height } = useWindowDimensions();
-  const stageW = Math.min(width - 32, 560);
-  const stageH = Math.max(120, Math.min(height - 84 - 180, stageW * 0.85));
-  const critterSize = stageCritterSize(round.n, stageW, stageH);
+  const { isLandscape, stageW, stageH, critterSize } = countLayout(
+    width,
+    height,
+    round.n,
+  );
   const promptText = t(lang, "shell.count.prompt");
 
   return (
@@ -196,7 +224,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
         </View>
       }
     >
-      <View style={styles.board}>
+      <View style={[styles.board, isLandscape && styles.boardLandscape]}>
         <View
           style={[
             styles.stage,
@@ -231,7 +259,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
           })}
         </View>
         {phase === "quiz" ? (
-          <View style={styles.quiz}>
+          <View style={[styles.quiz, isLandscape && styles.quizLandscape]}>
             <Pressable
               disabled={won}
               onPress={() => {
@@ -242,15 +270,28 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
               accessibilityLabel={promptText}
               style={({ pressed }) => [
                 styles.promptCard,
+                isLandscape && styles.promptCardLandscape,
                 shadows.soft,
                 pressed && styles.pressed,
               ]}
               testID="count-prompt"
             >
-              <Text style={styles.promptText}>{promptText}</Text>
+              <Text
+                style={[
+                  styles.promptText,
+                  isLandscape && styles.promptTextLandscape,
+                ]}
+              >
+                {promptText}
+              </Text>
               <Text style={styles.hearHint}>{t(lang, "spell.hearAgain")}</Text>
             </Pressable>
-            <View style={styles.choiceRow}>
+            <View
+              style={[
+                styles.choiceRow,
+                isLandscape && styles.choiceRowLandscape,
+              ]}
+            >
               {round.choices.map((c) => (
                 <Pressable
                   key={c}
@@ -260,6 +301,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
                   accessibilityLabel={String(c)}
                   style={({ pressed }) => [
                     styles.choice,
+                    isLandscape && styles.choiceLandscape,
                     shadows.soft,
                     wrongPick === c && styles.choiceWrong,
                     locked && c === round.answer && styles.choiceCorrect,
@@ -272,9 +314,19 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
             </View>
           </View>
         ) : (
-          <Text style={styles.hint} testID="count-progress">
-            {tapped.filter((x) => x > 0).length} / {round.n}
-          </Text>
+          <View
+            style={[
+              styles.progressWrap,
+              isLandscape && styles.progressWrapLandscape,
+            ]}
+          >
+            <Text
+              style={[styles.hint, isLandscape && styles.hintLandscape]}
+              testID="count-progress"
+            >
+              {tapped.filter((x) => x > 0).length} / {round.n}
+            </Text>
+          </View>
         )}
       </View>
       <WinOverlay
@@ -364,6 +416,10 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: 16,
   },
+  boardLandscape: {
+    flexDirection: "row",
+    gap: 20,
+  },
   stage: {
     backgroundColor: colors.paper,
     borderRadius: 24,
@@ -373,6 +429,11 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   quiz: { alignItems: "center", gap: 12 },
+  quizLandscape: {
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+  },
   promptCard: {
     backgroundColor: colors.gold,
     borderRadius: 18,
@@ -383,11 +444,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 2,
   },
+  promptCardLandscape: {
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+  },
   promptText: {
     fontFamily: fonts.display,
     fontSize: 22,
     color: colors.ink,
     textAlign: "center",
+  },
+  promptTextLandscape: {
+    fontSize: 20,
   },
   hearHint: {
     fontFamily: fonts.bodyReg,
@@ -395,6 +463,7 @@ const styles = StyleSheet.create({
     color: colors.inkSoft,
   },
   choiceRow: { flexDirection: "row", gap: 14 },
+  choiceRowLandscape: { gap: 10 },
   choice: {
     backgroundColor: colors.card,
     borderRadius: 20,
@@ -404,6 +473,11 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     minWidth: 74,
     alignItems: "center",
+  },
+  choiceLandscape: {
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minWidth: 64,
   },
   choiceWrong: {
     borderColor: colors.red,
@@ -415,7 +489,18 @@ const styles = StyleSheet.create({
   },
   choiceText: { fontFamily: fonts.display, fontSize: 34, color: colors.ink },
   pressed: { transform: [{ scale: 0.94 }] },
+  progressWrap: { alignItems: "center" },
+  progressWrapLandscape: {
+    minWidth: 220,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   hint: { fontFamily: fonts.bodyReg, color: colors.inkSoft, fontSize: 14 },
+  hintLandscape: {
+    fontFamily: fonts.display,
+    color: colors.inkSoft,
+    fontSize: 18,
+  },
   badge: {
     position: "absolute",
     right: -4,

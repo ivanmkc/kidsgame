@@ -175,6 +175,7 @@ export function makeLetterRound(
   tileCount: number,
   avoidKey?: string,
   lang: Lang = tier === "kana" ? "ja" : "en",
+  review?: string,
 ): LetterRound {
   if (tier === "kana") {
     const candidates = KANA_POOL.filter((k) => k.kana !== avoidKey);
@@ -186,7 +187,7 @@ export function makeLetterRound(
       tileCount >= 10 && confusableCandidates.length > 0 && rng() < 0.75
         ? confusableCandidates
         : candidates;
-    const target = targetPool[pickIndex(rng, targetPool.length)];
+    const target = KANA_POOL.find(k => k.kana === review) ?? targetPool[pickIndex(rng, targetPool.length)];
 
     const forbidden = new Set(kanaConfusableGroup(target.kana));
     const otherKana = KANA_POOL.filter((k) => k.kana !== target.kana);
@@ -226,7 +227,7 @@ export function makeLetterRound(
 
   if (tier === "sound") {
     const candidates = LETTER_SOUNDS.filter((s) => s.letter !== avoidKey);
-    const target = candidates[pickIndex(rng, candidates.length)];
+    const target = LETTER_SOUNDS.find(s => s.letter === review) ?? candidates[pickIndex(rng, candidates.length)];
     // Distractors: other letters with DIFFERENT sounds so exactly one tile
     // answers "Which letter says X?".
     const others = LETTER_SOUNDS.filter((s) => s.sound !== target.sound);
@@ -251,7 +252,7 @@ export function makeLetterRound(
 
   // upper / mixed
   const upperCands = ALL_LETTERS.filter((L) => L !== avoidKey?.toUpperCase());
-  const targetLetter = upperCands[pickIndex(rng, upperCands.length)];
+  const targetLetter = ALL_LETTERS.find(l => l === review) ?? upperCands[pickIndex(rng, upperCands.length)];
   const useLower = tier === "mixed" && rng() < 0.5;
   const displayed = useLower ? targetLetter.toLowerCase() : targetLetter;
   const key = displayed;

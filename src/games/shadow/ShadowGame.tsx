@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useRef, useState, useEffect } from "react";
 import {
   Image,
@@ -12,7 +13,7 @@ import { GameShell, ScoreChip } from "../../components/GameShell";
 import { TimerRing, useElapsed } from "../../components/TimerRing";
 import { SparkleBurst } from "../../components/Sparkles";
 import { WinOverlay } from "../../components/WinOverlay";
-import { Difficulty, settingsFor } from "../../difficulty";
+import { Difficulty, settingsFor, shadowDifficulty } from "../../difficulty";
 import { Lang } from "../../lang";
 import { t } from "../../i18n";
 import { manifest } from "../../manifest";
@@ -20,7 +21,6 @@ import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
 import { sfx, say, saySequence, stopNarration, useSay } from "../../sound";
 import {
-  ShadowDifficulty,
   makeShadowRound,
   shadowOptionLabel,
   shadowPrompt,
@@ -32,16 +32,8 @@ interface Props {
   lang?: Lang;
 }
 
-function shadowDifficulty(d: Difficulty): ShadowDifficulty {
-  // medium+ turns on mental rotation and confusable same-category options
-  if (d === "hard")
-    return { choices: 5, categoryDistractors: true, transform: true };
-  if (d === "medium")
-    return { choices: 4, categoryDistractors: true, transform: true };
-  return { choices: 3, categoryDistractors: false, transform: false };
-}
-
 export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
+  const learning = useLearning();
   const roundsToWin = settingsFor(difficulty).spotitRounds;
   const diff = shadowDifficulty(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
@@ -89,6 +81,7 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
     if (won || roundClosedRef.current) return;
     if (icon === round.answer) {
       roundClosedRef.current = true;
+      learning.finish();
       sfx.good();
       setCelebrate((c) => c + 1);
       const next = score + 1;
@@ -109,6 +102,7 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
         }, 1000);
       }
     } else {
+      learning.miss();
       sfx.wrong();
       setWrong(icon);
       if (wrongTimeoutRef.current) clearTimeout(wrongTimeoutRef.current);
@@ -135,7 +129,10 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
   }, [difficulty, isChanging]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { width, height } = useWindowDimensions();
-  const shadowSize = Math.min(width - 100, height - 84 - 210, 280);
+  const shadowSize = Math.max(
+    64,
+    Math.min(width - 100, height - 84 - 210, 280),
+  );
   const optionSize = Math.min(
     (Math.min(width, 640) - 32 - (diff.choices - 1) * 14) / diff.choices,
     108,

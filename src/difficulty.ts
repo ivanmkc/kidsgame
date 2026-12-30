@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
-/** Menu filter: 'all' shows every level (round games play medium rules). */
+/** Menu filter: 'all' shows every level and adapts play to the current learner. */
 export type DifficultyFilter = 'all' | Difficulty;
 
 const KEY = 'kgb.filter.v1';
@@ -25,9 +25,9 @@ export function saveFilter(f: DifficultyFilter): void {
   }
 }
 
-/** Round games need a concrete difficulty; 'all' plays as medium. */
-export function difficultyOf(f: DifficultyFilter): Difficulty {
-  return f === 'all' ? 'medium' : f;
+/** A manual level takes precedence over the learner's suggested level. */
+export function difficultyOf(f: DifficultyFilter, suggested: Difficulty = 'easy'): Difficulty {
+  return f === 'all' ? suggested : f;
 }
 
 export interface DifficultySettings {
@@ -54,7 +54,7 @@ export const DIFFICULTIES: Record<Difficulty, DifficultySettings> = {
     spotitRounds: 10, memoryPairs: 4,
     puzzleCols: 3, puzzleRows: 2,
     diffHint: true, timer: false,
-    diffDraw: 3, hiddenDraw: 5,
+    diffDraw: 3, hiddenDraw: 3,
     hiddenHintSecs: 15,
     rulesRounds: 10, rulesTiles: 6, rulesRecallFrom: Infinity,
     duelWins: 3, duelHintSecs: 3,
@@ -64,7 +64,7 @@ export const DIFFICULTIES: Record<Difficulty, DifficultySettings> = {
     spotitRounds: 12, memoryPairs: 6,
     puzzleCols: 3, puzzleRows: 3,
     diffHint: false, timer: true,
-    diffDraw: 4, hiddenDraw: 6,
+    diffDraw: 4, hiddenDraw: 5,
     hiddenHintSecs: 15,
     rulesRounds: 10, rulesTiles: 8, rulesRecallFrom: 6,
     duelWins: 5, duelHintSecs: 4,
@@ -119,4 +119,20 @@ export function nextSceneId<T extends { id: string; level?: Difficulty }>(
 export function nextFilter(f: DifficultyFilter): DifficultyFilter {
   const order = FILTERS.map((x) => x.id);
   return order[(order.indexOf(f) + 1) % order.length];
+}
+
+export function oddSettings(d: Difficulty): { n: number } {
+  // "which one does not belong?" — always categorical; harder = more items
+  if (d === "hard") return { n: 9 };
+  if (d === "medium") return { n: 6 };
+  return { n: 4 };
+}
+
+export function shadowDifficulty(d: Difficulty) {
+  // medium+ turns on mental rotation and confusable same-category options
+  if (d === "hard")
+    return { choices: 5, categoryDistractors: true, transform: true };
+  if (d === "medium")
+    return { choices: 4, categoryDistractors: true, transform: true };
+  return { choices: 3, categoryDistractors: false, transform: false };
 }

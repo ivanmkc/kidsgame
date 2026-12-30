@@ -22,7 +22,7 @@ excluded from the board by the round builder, so they are reported but do
 not fail the gate. Any OTHER pair over the threshold is a new collision —
 usually because the art pipeline regenerated a sprite.
 
-    python3 tools/shadow_confusability.py [--threshold 0.92] [--json out.json]
+    python3 tools/shadow_confusability.py [--threshold 0.85] [--json out.json]
 
 Exits non-zero if an unencoded pair clears the threshold.
 """
@@ -38,7 +38,7 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPRITES = ROOT / "assets" / "game" / "spotit"
-CATEGORIES_TS = ROOT / "src" / "games" / "iconCategories.ts"
+CATEGORIES_TS = ROOT / "src" / "curriculum" / "iconCategories.ts"
 SHADOW_TS = ROOT / "src" / "games" / "shadow" / "logic.ts"
 
 # Mirrors src/games/shadow/logic.ts: rotation is (rng()-0.5)*2*70 rounded,
@@ -56,10 +56,10 @@ MIN_CATEGORY_FOR_HARD = 5
 
 def parse_block(src: str, name: str) -> dict[str, list[str]]:
     """Pull `name: ['a', 'b'],` entries out of a TS record literal."""
-    body = src.split(f"{name}", 1)[1]
+    body = src.split(name, 1)[1].split("};", 1)[0]
     out: dict[str, list[str]] = {}
     for key, items in re.findall(r"(\w+): \[([^\]]*)\]", body):
-        out[key] = re.findall(r"'([^']+)'", items)
+        out[key] = re.findall(r"""['"]([^'"]+)['"]""", items)
     return out
 
 
@@ -115,7 +115,7 @@ def iou(a: np.ndarray, b: np.ndarray) -> float:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--threshold", type=float, default=0.92)
+    ap.add_argument("--threshold", type=float, default=0.85)
     ap.add_argument("--json", type=pathlib.Path)
     ap.add_argument("--top", type=int, default=15)
     args = ap.parse_args()

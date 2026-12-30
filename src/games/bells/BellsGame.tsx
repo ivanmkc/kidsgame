@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -16,7 +17,7 @@ import { Lang } from "../../lang";
 import { t } from "../../i18n";
 import { makeRng } from "../../rng";
 import { colors, fonts, shadows } from "../../theme";
-import { sfx } from "../../sound";
+import { sayThen, sfx, stopNarration } from "../../sound";
 import { playNote, playSequence, SeqNote, stopSequence } from "../../music";
 import { useWinLine } from "../winlines";
 import {
@@ -36,10 +37,12 @@ interface Props {
 }
 
 export function BellsGame({ onHome, difficulty, lang }: Props) {
+  const learning = useLearning();
   const total = roundsToWin(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const demoTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const glowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [round, setRound] = useState<BellsRound>(() =>
     makeBellsRound(rngRef.current, difficulty),
   );
@@ -88,18 +91,40 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
   );
 
   useEffect(() => {
-    if (!won) {
-      flashingRef.current = false;
-      tappedRef.current = [];
-      setTapped([]);
+    return () => {
+      if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    // A language change can interrupt the intro, but never the celebration.
+    if (won || transitionTimer.current !== null) return;
+    let playing = true;
+
+    setPhase("listen");
+    setWrongFlash(false);
+    flashingRef.current = false;
+    if (glowTimer.current) clearTimeout(glowTimer.current);
+    setGlowIdx(null);
+    tappedRef.current = [];
+    setTapped([]);
+
+    if (score === 0) {
+      sayThen([t(lang, "shell.bells.sub")], () => {
+        if (playing) playDemo(round);
+      });
+    } else {
       playDemo(round);
     }
+
     return () => {
+      playing = false;
       clearDemo();
       if (glowTimer.current) clearTimeout(glowTimer.current);
       stopSequence();
+      stopNarration();
     };
-  }, [round, won]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [round, lang, won]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const onBellTap = (idx: number) => {
     if (!canTap(round, tappedRef.current, phase, won, flashingRef.current))
@@ -112,12 +137,14 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
       glowTimer.current = null;
     }, 250);
     const prev = tappedRef.current;
-    const next = [...prev, idx];
-    tappedRef.current = next;
-    setTapped(next);
     const result = judgeTap(round, prev, idx);
+    if (result !== "wrong") {
+      tappedRef.current = [...prev, idx];
+      setTapped(tappedRef.current);
+    }
     if (result === "wrong") {
       flashingRef.current = true;
+      learning.miss();
       sfx.wrong();
       setWrongFlash(true);
       demoTimers.current.push(
@@ -130,28 +157,19 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
         }, 800),
       );
     } else if (result === "complete") {
+      learning.finish();
       sfx.good();
       setSparkKey((k) => k + 1);
       const nextScore = score + 1;
       setScore(nextScore);
-      if (nextScore < total) {
-        demoTimers.current.push(
-          setTimeout(() => {
-            const nr = makeBellsRound(
-              rngRef.current,
-              difficulty,
-              round.sequence,
-            );
-            setRound(nr);
-          }, 600),
-        );
-      } else {
-        demoTimers.current.push(
-          setTimeout(() => {
-            setWon(true);
-          }, 600),
-        );
-      }
+      transitionTimer.current = setTimeout(() => {
+        transitionTimer.current = null;
+        if (nextScore < total) {
+          setRound(makeBellsRound(rngRef.current, difficulty, round.sequence));
+        } else {
+          setWon(true);
+        }
+      }, 600);
     }
   };
 
@@ -166,6 +184,8 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
   const reset = () => {
     clearDemo();
     if (glowTimer.current) clearTimeout(glowTimer.current);
+    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+    transitionTimer.current = null;
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
     setScore(0);
     setWon(false);
@@ -277,12 +297,12 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                 style={[
                   styles.statusCard,
                   shadows.soft,
-                  phase === "play" && styles.yourTurnCard,
+                  phase === "play" && !wrongFlash && styles.yourTurnCard,
                   wrongFlash && styles.wrongCard,
                   shortH && styles.statusCardShort,
                 ]}
               >
-                {phase === "listen" ? (
+                {phase === "listen" || wrongFlash ? (
                   <Animated.Text
                     style={[
                       styles.statusEmoji,
@@ -305,7 +325,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                 <Text
                   style={[styles.statusText, shortH && styles.statusTextShort]}
                 >
-                  {phase === "listen"
+                  {phase === "listen" || wrongFlash
                     ? t(lang, "music.listen")
                     : t(lang, "music.yourTurn")}
                 </Text>
@@ -364,7 +384,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
               key={i}
               style={[
                 { marginBottom: i * (bellSize * 0.2) },
-                phase === "play"
+                phase === "play" && !wrongFlash
                   ? { transform: [{ scale: bellScale }] }
                   : undefined,
               ]}
@@ -383,7 +403,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                     borderColor: glowIdx === i ? colors.paper : bell.color,
                     opacity: phase === "listen" && glowIdx !== i ? 0.5 : 1,
                   },
-                  phase === "play" && shadows.glowGold,
+                  phase === "play" && !wrongFlash && shadows.glowGold,
                   glowIdx === i && styles.bellGlow,
                   pressed && styles.pressed,
                 ]}

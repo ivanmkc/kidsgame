@@ -11,6 +11,7 @@ Usage: python3 tools/gen_voice.py   (skips existing clips)
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -21,8 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from google import genai  # noqa: E402
-from google.genai import types  # noqa: E402
+
 
 ROOT = Path(__file__).parent.parent
 VOICE_DIR = ROOT / "public" / "voice"
@@ -33,6 +33,7 @@ _client = None
 
 
 def client() -> genai.Client:
+    from google import genai
     global _client
     if _client is None:
         _client = genai.Client(vertexai=True, project="adk-coding-agents", location="us-central1")
@@ -82,17 +83,39 @@ STORY_STYLES = {
 
 
 def category_lines() -> dict[str, list[str]]:
-    """Rule Time tap labels + Odd One Out "which is not" questions, keyed by
-    language. The `not` field became a per-language Record; the old
-    `not: '...'` regex silently stopped matching, which is why Odd One Out's
-    questions had no clips and fell back to browser TTS in every language."""
-    src = (ROOT / "src" / "games" / "iconCategories.ts").read_text()
-    out: dict[str, list[str]] = {"en": [], "ja": [], "cmn": [], "yue": []}
-    out["en"] += re.findall(r"tap: '([^']+)'", src)
-    for block in re.findall(r"not: \{(.*?)\}", src, re.S):
-        for lang, txt in re.findall(r"(en|ja|cmn|yue): '([^']*)'", block):
-            out[lang].append(txt)
+    """Read the localized Rule Time and Odd One Out prompts from their UI tables."""
+    out = {}
+    for lang in ("en", "ja", "cmn", "yue"):
+        path = "i18n.ts" if lang == "en" else f"i18n/{lang}.ts"
+        src = (ROOT / "src" / path).read_text()
+        out[lang] = re.findall(r"'(?:oddone\.not|rules\.tap)\.\w+':\s*'([^']+)'", src)
+        if len(out[lang]) != 8:
+            raise ValueError(f"Expected eight category prompts in {path}")
     return out
+
+
+READING_STYLE = (
+    "Warm English phonics teacher. Speak the requested sound, not the letter name. "
+    "Sustain continuants, avoid an added vowel on stop consonants, "
+    "and read whole words naturally without spelling them. "
+)
+
+
+def reading_lines() -> list[str]:
+    return json.loads((ROOT / "tools/reading_speech_lines.json").read_text())
+
+
+def duration_ok(text: str, path: Path) -> bool:
+    """Reject empty, broken or sung takes before accepting a new clip."""
+    try:
+        seconds = float(subprocess.check_output([
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "csv=p=0", str(path),
+        ]))
+    except (subprocess.CalledProcessError, ValueError):
+        return False
+    implied = len(text) * (0.1163 if text.isascii() else 0.2916)
+    return 0.15 < seconds <= max(3 * implied, implied + 8)
 
 
 def collect_lines() -> list[tuple[str, str]]:
@@ -145,7 +168,7 @@ def collect_lines() -> list[tuple[str, str]]:
     lines.setdefault('Sharp eyes! You spotted them all!', STYLES["instruction"])
     lines.setdefault('Amazing memory! You matched them all!', STYLES["instruction"])
     lines.setdefault('Shadow wizard! You matched them all!', STYLES["instruction"])
-    sl = ROOT / "tools" / "speech_lines.json"
+    sl = ROOT / "tools" / "speech_candidates.json"
     if sl.exists():
         for t in json.loads(sl.read_text()):
             if spoken_form(t).isascii() and spoken_form(t):
@@ -153,6 +176,8 @@ def collect_lines() -> list[tuple[str, str]]:
     lines.setdefault("or maybe...", STYLES["choice"])
     lines.setdefault("How many players?", STYLES["instruction"])
     lines.setdefault("Two player mode is on!", STYLES["instruction"])
+    for prompt in reading_lines():
+        lines[prompt] = READING_STYLE
     return sorted(lines.items())
 
 
@@ -169,6 +194,8 @@ TTS_OVERRIDES = {
     "Scare the Principal back 😈": "Scare the Principal right back!",
     "Tap a gentle rhythm": "Tap out a gentle rhythm!",
     "Prop with forked twig": "Prop it up with the forked twig!",
+    "Sing the lullaby": "Sing the lullaby.",
+    "Sing the lullaby together": "Sing the lullaby together.",
     "Squeeze through arch": "Squeeze through the little arch!",
     "Approach the sage": "Walk up to the sage bush.",
     "Hide behind hay bale": "Hide behind the hay bale!",
@@ -215,6 +242,7 @@ def synth(job: tuple[str, str]) -> bool:
     out = VOICE_DIR / fname_for(text)
     if out.exists():
         return True
+    from google.genai import types
     say = spoken_form(TTS_OVERRIDES.get(text, text))
     for attempt in range(3):
         # bare short imperatives ("Slip through the vent") make the TTS
@@ -238,6 +266,9 @@ def synth(job: tuple[str, str]) -> bool:
                             "-ac", "1", "-i", raw, "-codec:a", "libmp3lame", "-q:a", "4",
                             str(out)], check=True)
             Path(raw).unlink()
+            if not duration_ok(say, out):
+                out.unlink(missing_ok=True)
+                continue
             print(f"  voiced: {say[:60]!r}")
             return True
         except Exception as e:  # noqa: BLE001
@@ -248,7 +279,7 @@ def synth(job: tuple[str, str]) -> bool:
 
 # ---------------------------------------------------------------------------
 # Multi-language lines (ja / cmn / yue) — collected from the game suites via
-# tools/speech_lines.json (dumped from each game's speechLines()). Kana lines
+# tools/speech_candidates.json (dumped from each game's speechLines()). Kana lines
 # are Japanese; hanzi lines are synthesized for BOTH Mandarin and Cantonese
 # (the suites use lang-tagged lookup, an unused twin clip is harmless).
 import re as _re
@@ -270,7 +301,7 @@ STORY_LEADS = {
 
 def collect_lang_lines() -> list[tuple[str, str]]:
     """[(lang, text)] for every non-ASCII line the suites can speak."""
-    f = ROOT / "tools" / "speech_lines.json"
+    f = ROOT / "tools" / "speech_candidates.json"
     if not f.exists():
         return []
     texts = set(json.loads(f.read_text()))
@@ -323,6 +354,12 @@ def collect_lang_lines() -> list[tuple[str, str]]:
             continue
         for t in texts_:
             jobs.add((lang, spoken_form(t)))
+    # Use the source locale for tagged prompts, especially shared hanzi.
+    required = json.loads((ROOT / "tools/learning_speech.json").read_text())
+    for lang, prompts in required.items():
+        texts.difference_update(prompts)
+        if lang != "en":
+            jobs.update((lang, spoken_form(t)) for t in prompts)
     for t in texts:
         t = spoken_form(t)
         if not t or t.isascii():
@@ -340,6 +377,7 @@ def _lang_check(lang: str, mp3: Path) -> bool:
     Single-syllable lines (isolated number words) carry too little signal
     for dialect ID and the judge rejects valid clips — skip those; the
     style prompt is trusted there (probe-verified)."""
+    from google.genai import types
     try:
         audio = mp3.read_bytes()
         resp = client().models.generate_content(
@@ -349,10 +387,11 @@ def _lang_check(lang: str, mp3: Path) -> bool:
         )
         return LANG_NAME[lang].lower() in (resp.text or "").lower()
     except Exception:  # noqa: BLE001
-        return True  # gate must not block on judge outages
+        return False  # quarantine new takes if the dialect judge is unavailable
 
 
 def synth_lang(job: tuple[str, str]) -> tuple[str, str] | None:
+    from google.genai import types
     lang, text = job
     key = f"{lang}|{text}"
     out = VOICE_DIR / (hashlib.sha1(key.encode()).hexdigest()[:16] + ".mp3")
@@ -378,7 +417,7 @@ def synth_lang(job: tuple[str, str]) -> tuple[str, str] | None:
                             "-ac", "1", "-i", raw, "-codec:a", "libmp3lame", "-q:a", "4",
                             str(out)], check=True)
             Path(raw).unlink()
-            if len(text) > 2 and not _lang_check(lang, out):
+            if not duration_ok(text, out) or (len(text) > 2 and not _lang_check(lang, out)):
                 print(f"  {lang} clip failed language check, retry {attempt + 1}: {text[:30]!r}")
                 out.unlink(missing_ok=True)
                 continue
@@ -390,8 +429,35 @@ def synth_lang(job: tuple[str, str]) -> tuple[str, str] | None:
     return None
 
 
+def merge_entries(entries: dict[str, str]) -> None:
+    """Keep unrelated map entries intact during a partial or incremental run."""
+    from verify_story_audio import load_voice_map
+    existing = load_voice_map()
+    if not existing:
+        raise ValueError("No existing voice entries parsed")
+    existing.update(entries)
+    ordered = sorted(existing, key=lambda key: (key.startswith(("ja|", "cmn|", "yue|")), key))
+    body = "".join(f"  {json.dumps(key)}: '{existing[key]}',\n" for key in ordered)
+    VOICE_TS.write_text(
+        "// GENERATED by tools/gen_voice.py — exact spoken text -> pre-rendered clip.\n"
+        "export const VOICE: Record<string, string> = {\n" + body + "};\n")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--reading-only", action="store_true",
+                        help="Render missing English reading prompts without changing other clips")
+    args = parser.parse_args()
     VOICE_DIR.mkdir(parents=True, exist_ok=True)
+    if args.reading_only:
+        prompts = reading_lines()
+        rendered = {t: fname_for(t) for t in prompts if synth((t, READING_STYLE))
+                    and duration_ok(t, VOICE_DIR / fname_for(t))}
+        if len(rendered) != len(prompts):
+            raise SystemExit(f"Invalid or missing reading clips: {sorted(set(prompts) - rendered.keys())}")
+        merge_entries(rendered)
+        print(f"Verified {len(rendered)} reading clips")
+        return
     lines = collect_lines()
     print(f"{len(lines)} lines to voice")
     with ThreadPoolExecutor(4) as ex:
@@ -401,12 +467,7 @@ def main() -> None:
     print(f"{len(lang_jobs)} language-tagged lines to voice")
     with ThreadPoolExecutor(3) as ex:
         lang_ok = [r for r in ex.map(synth_lang, lang_jobs) if r]
-    entries = ",\n".join(f"  {json.dumps(spoken_form(t))}: '{fname_for(t)}'" for t in sorted(ok))
-    lang_entries = ",\n".join(f"  {json.dumps(k)}: '{fn}'" for k, fn in sorted(lang_ok))
-    body = entries + (",\n" + lang_entries if lang_entries else "")
-    VOICE_TS.write_text(
-        "// GENERATED by tools/gen_voice.py — exact spoken text -> pre-rendered clip.\n"
-        "export const VOICE: Record<string, string> = {\n" + body + ",\n};\n")
+    merge_entries({**{spoken_form(t): fname_for(t) for t in ok}, **dict(lang_ok)})
     print(f"voiced {len(ok)}/{len(lines)} en + {len(lang_ok)}/{len(lang_jobs)} lang; wrote src/assets/voice.ts")
 
 

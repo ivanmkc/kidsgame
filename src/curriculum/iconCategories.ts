@@ -1,4 +1,4 @@
-// Visual categories for the 31 sticker icons — used to pick distractors
+// Visual categories for the sticker icons — used to pick distractors
 // that are genuinely confusable (an animal among animals, not among cars).
 export const ICON_CATEGORIES: Record<string, string[]> = {
   animals: [
@@ -6,8 +6,8 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
     'rabbit', 'koala', 'unicorn', 'octopus', 'crab', 'fish', 'butterfly', 'ladybug',
   ],
   nature: ['blossom', 'sunflower', 'rainbow', 'star'],
-  food: ['apple', 'banana', 'strawberry', 'pizza', 'icecream'],
-  things: ['balloon', 'car', 'plane', 'rocket', 'soccer', 'gift'],
+  food: ['apple', 'banana', 'strawberry', 'pizza', 'icecream', 'grapes', 'carrot', 'bread'],
+  things: ['balloon', 'car', 'plane', 'rocket', 'soccer', 'gift', 'train', 'teddy'],
 };
 
 import { UIKey } from '../i18n';
@@ -15,26 +15,25 @@ import { UIKey } from '../i18n';
 // One home for how each category is worded to kids — Rule Time's "tap"
 // labels and Odd One Out's "which is not" questions must describe the same
 // membership, so they live next to it.
-// `tap` stays English (Rule Time is an English-phonics game by design).
 // `not` stores the i18n key so Odd One Out renders via t(lang, key).
-export const CATEGORY_TEXT: Record<string, { tap: string; not: UIKey }> = {
+export const CATEGORY_TEXT: Record<string, { tap: UIKey; not: UIKey }> = {
   animals: {
-    tap: 'Tap all the ANIMALS! 🐾',
+    tap: 'rules.tap.animals',
     not: 'oddone.not.animals',
   },
   nature: {
-    tap: 'Tap the FLOWERS, RAINBOWS & STARS! 🌸',
+    tap: 'rules.tap.nature',
     not: 'oddone.not.nature',
   },
   food: {
-    tap: 'Tap all the YUMMY FOOD! 🍎',
+    tap: 'rules.tap.food',
     not: 'oddone.not.food',
   },
   things: {
     // The present is a member too, so both wordings name it — "NOT a toy
     // or vehicle" made the gift a second right answer in Odd One Out, and
     // an untappable match in Rule Time.
-    tap: 'Tap the TOYS, VEHICLES & PRESENTS! 🚗',
+    tap: 'rules.tap.things',
     not: 'oddone.not.things',
   },
 };
@@ -46,6 +45,11 @@ export const CATEGORY_CONFLICTS: Record<string, string[]> = {
   nature: ['animals'],
   food: ['animals'],
 };
+
+// A toy bear can reasonably be identified as an animal by a young child.
+export function ambiguousFiller(category: string, icon: string): boolean {
+  return category === 'animals' && icon === 'teddy';
+}
 
 export function categoryOf(icon: string): string {
   for (const [cat, members] of Object.entries(ICON_CATEGORIES)) {

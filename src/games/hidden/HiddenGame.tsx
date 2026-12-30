@@ -1,3 +1,4 @@
+import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
@@ -61,13 +62,12 @@ export function HiddenGame({
   onBackToPicker,
   lang = "en",
 }: Props) {
+  const learning = useLearning();
   useLangEpoch(lang);
   const visible = manifest.hidden.filter((h) => inFilter(h.level, filter));
   const surprisePool = visible.length > 0 ? visible : manifest.hidden;
   const scene = manifest.hidden.find((h) => h.id === sceneId) ?? null;
-  // With the 🎨 All filter, play each scene at ITS OWN badge difficulty —
-  // flattening to medium hid the easy-mode hint/no-timer design entirely.
-  const effDifficulty =
+  const effDifficulty = learning.active ? difficulty :
     filter !== "all" ? filter : (scene?.level ?? difficulty);
 
   const settings = settingsFor(effDifficulty);
@@ -79,6 +79,7 @@ export function HiddenGame({
   const coop = mode === "2p";
   const [turn, setTurn] = useState<PlayerIx>(0);
   const [finds, setFinds] = useState<Find[]>([]); // solo stamps by:null
+  const [region, setRegion] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [hintId, setHintId] = useState<string | null>(null);
   const [prevSceneId, setPrevSceneId] = useState<string | null>(null);
   const [prevHiddenDraw, setPrevHiddenDraw] = useState(settings.hiddenDraw);
@@ -88,7 +89,6 @@ export function HiddenGame({
   const turnRef = useRef<PlayerIx>(0);
   const findsRef = useRef<Set<string>>(new Set());
   const starterRef = useRef<PlayerIx>(1); // first scene flips this to 0 (Foxy)
-  const omittedHintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const sceneChanged = sceneId !== (prevSceneId ?? undefined);
   const drawChanged = settings.hiddenDraw !== prevHiddenDraw;
@@ -99,10 +99,6 @@ export function HiddenGame({
     setFinds([]);
     findsRef.current = new Set();
     setHintId(null);
-    if (omittedHintTimer.current) {
-      clearTimeout(omittedHintTimer.current);
-      omittedHintTimer.current = null;
-    }
     if (sceneId && sceneChanged) {
       // starting player alternates each scene
       const s = nextTurn(starterRef.current);
@@ -124,13 +120,7 @@ export function HiddenGame({
   const won = finds.length === total && total > 0;
   const elapsed = useElapsed(showTimer && !!scene && !won, sceneId);
 
-  useEffect(
-    () => () => {
-      if (omittedHintTimer.current) clearTimeout(omittedHintTimer.current);
-      stopNarration();
-    },
-    [],
-  );
+  useEffect(() => stopNarration, []);
 
   useSay(mode === null || scene ? null : t(lang, "picker.hidden"));
 
@@ -167,23 +157,32 @@ export function HiddenGame({
     if (won) say(t(lang, coop ? "win.hiddenCoop" : "win.hidden"));
   }, [won, coop, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Gentle auto-hint: pulse one random unfound target after inactivity delay
+  // Mark a quadrant four seconds before pulsing a single target for
   // ~2.5s. Resets on find/turn/scene. Disabled on Hard (hiddenHintSecs: Infinity).
   useEffect(() => {
+    setHintId(null);
+    setRegion(null);
     if (!scene || won || mode === null || !isFinite(settings.hiddenHintSecs))
       return;
-    setHintId(null);
     const timers: ReturnType<typeof setTimeout>[] = [];
     timers.push(
       setTimeout(() => {
         const unfound = drawn.filter((d) => !finds.some((f) => f.id === d.id));
         if (!unfound.length) return;
         const pick = unfound[Math.floor(Math.random() * unfound.length)];
-        setHintId(pick.id);
-        timers.push(
-          setTimeout(() => setHintId((h) => (h === pick.id ? null : h)), 2500),
-        );
-      }, settings.hiddenHintSecs * 1000),
+        if (!coop) learning.hint(pick.id);
+        const w = scene.w / 2;
+        const h = scene.h / 2;
+        setRegion({
+          x: pick.x + pick.w / 2 < w ? 0 : w,
+          y: pick.y + pick.h / 2 < h ? 0 : h, w, h,
+        });
+        timers.push(setTimeout(() => {
+          setRegion(null);
+          setHintId(pick.id);
+          timers.push(setTimeout(() => setHintId(null), 2500));
+        }, 4000));
+      }, settings.hiddenHintSecs * 1000 - 4000),
     );
     return () => timers.forEach(clearTimeout);
   }, [coop, scene, won, drawn, finds, turn, settings.hiddenHintSecs, mode]);
@@ -236,7 +235,8 @@ export function HiddenGame({
     );
   }
 
-  const boxes = scene.targets.map((t) => ({ id: t.id, box: t }));
+  // Omitted objects are scenery. Only checklist items should accept hits.
+  const boxes = drawn.map((t) => ({ id: t.id, box: t }));
   const ar = scene.w / scene.h;
 
   const { isLandscape, sceneWidth, sidebarWidth } = hiddenLayout(
@@ -257,24 +257,9 @@ export function HiddenGame({
 
   const onHit = (id: string) => {
     if (won || mode === null) return;
-    const isDrawn = drawn.some((t) => t.id === id);
-    if (!isDrawn) {
-      sfx.tap();
-      say(t(lang, "hidden.prompt"));
-      setHintId(id);
-      if (omittedHintTimer.current) clearTimeout(omittedHintTimer.current);
-      omittedHintTimer.current = setTimeout(() => {
-        setHintId((h) => (h === id ? null : h));
-      }, 1500);
-      return;
-    }
     if (findsRef.current.has(id)) return; // synchronous de-dupe under burst taps
     findsRef.current.add(id);
-    if (omittedHintTimer.current) {
-      clearTimeout(omittedHintTimer.current);
-      omittedHintTimer.current = null;
-      setHintId(null);
-    }
+    if (!coop) learning.finish(id, true, false);
     sfx.good();
     // Attribution-by-turn: the turn holder gets credit for ANY find —
     // helping is the mechanic. Stamp before flipping the turn.
@@ -418,9 +403,15 @@ export function HiddenGame({
             boxes={boxes}
             foundIds={foundIds}
             ringColors={ringColors}
+            hintRegion={region}
             hintId={hintId}
             onHit={onHit}
-            onMiss={() => {}}
+            onMiss={() => {
+              if (mode === null || won) return;
+              if (!coop) learning.miss();
+              sfx.tap();
+              say(t(lang, "hidden.prompt"));
+            }}
             testIDPrefix="hidden"
             lang={lang}
             disabled={won}

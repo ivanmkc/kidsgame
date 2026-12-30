@@ -62,7 +62,16 @@ export const DECK_TO_CARD_KEY: Record<ConceptMatchDeck, CardKey> = {
   mixed: "cm-mixed",
 };
 
-export const ANIMALS: string[] = ["dog", "cat", "lion", "frog", "pig"];
+export const ANIMALS: string[] = [
+  "dog",
+  "cat",
+  "lion",
+  "frog",
+  "pig",
+  "fox",
+  "rabbit",
+  "panda",
+];
 
 export interface ShapePair {
   shape: string;
@@ -163,7 +172,7 @@ const DECK_CAPACITIES: Partial<Record<ConceptMatchDeck, number>> = {
  * Returns the target pair count for a given difficulty and deck.
  * Ramps across easy (2 pairs / 2x2 grid), medium (6 pairs / 3x4 grid),
  * and hard (8 pairs / 4x4 grid), capped by deck capacity (shapes-objects=4,
- * animals-sounds=5, numerals-dots=9).
+ * animals-sounds=8, numerals-dots=9).
  */
 export function pairsForDifficulty(
   difficulty: Difficulty = "medium",
@@ -415,7 +424,9 @@ export function buildBoard(
 
   if (deck === "numerals-han") {
     const pool = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    const chosen = pool.slice(0, pairs);
+    const chosen = pool
+      .filter((n) => !excludedConcepts?.has(String(n)))
+      .slice(0, pairs);
     const cards: ConceptMatchCard[] = chosen.flatMap((n) => {
       const speech = numberWord(lang, n).t;
       return [
@@ -438,7 +449,9 @@ export function buildBoard(
 
   if (deck === "numerals-dots") {
     const pool = shuffle(rng, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    const chosen = pool.slice(0, pairs);
+    const chosen = pool
+      .filter((n) => !excludedConcepts?.has(String(n)))
+      .slice(0, pairs);
     const cards: ConceptMatchCard[] = chosen.flatMap((n) => {
       const speech = numberWord(lang, n).t;
       return [
@@ -461,7 +474,9 @@ export function buildBoard(
 
   if (deck === "shapes-objects") {
     const pool = shuffle(rng, SHAPES);
-    const chosen = pool.slice(0, pairs);
+    const chosen = pool
+      .filter((entry) => !excludedConcepts?.has(entry.shape))
+      .slice(0, pairs);
     const cards: ConceptMatchCard[] = chosen.flatMap((entry) => {
       const speech = t(lang, `shape.${entry.shape}` as UIKey);
       return [
@@ -484,7 +499,9 @@ export function buildBoard(
 
   if (deck === "animals-sounds") {
     const pool = shuffle(rng, ANIMALS);
-    const chosen = pool.slice(0, pairs);
+    const chosen = pool
+      .filter((animal) => !excludedConcepts?.has(animal))
+      .slice(0, pairs);
     const cards: ConceptMatchCard[] = chosen.flatMap((animal) => {
       const entry = WORDS.find((w) => w.icon === animal);
       if (!entry) {
@@ -516,6 +533,10 @@ export function buildBoard(
       "picture-word",
       "picture-spoken",
       "color-word",
+      "numerals-han",
+      "numerals-dots",
+      "shapes-objects",
+      "animals-sounds",
     ];
     const shuffledDecks = shuffle(rng, availableDecks);
     const numDecks = shuffledDecks.length;
@@ -542,7 +563,9 @@ export function buildBoard(
           if (glyphTwin) {
             usedConcepts.add(glyphTwin);
           }
-          const wordEntry = WORDS.find((w) => w.icon === card.conceptId);
+          const wordEntry =
+            WORDS.find((w) => w.icon === card.conceptId) ??
+            MAPPED_RHYME_WORDS.find((w) => w.icon === card.conceptId);
           for (const nameTwin of wordEntry?.nameTwins ?? []) {
             usedConcepts.add(nameTwin);
           }
@@ -640,6 +663,11 @@ export function updateCardLang(
     if (COLORS.some((c) => c.id === card.conceptId)) {
       return updateCardLang(card, "color-word", lang);
     }
+    if (/^\d+$/.test(card.conceptId)) return updateCardLang(card, "numerals-dots", lang);
+    if (card.key.endsWith("-shape") || card.key.endsWith("-object")) {
+      return updateCardLang(card, "shapes-objects", lang);
+    }
+    if (card.key.endsWith("-sound")) return updateCardLang(card, "animals-sounds", lang);
     if (
       WORDS.some((w) => w.icon === card.conceptId) ||
       MAPPED_RHYME_WORDS.some((w) => w.icon === card.conceptId)

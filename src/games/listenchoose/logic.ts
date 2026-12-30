@@ -94,6 +94,7 @@ export interface Round {
 export interface GameState {
   currentRound: Round;
   streak: number;
+  independent?: number;
   wrongGuesses: number;
   highlightCorrect: boolean;
   level: number;
@@ -110,6 +111,7 @@ export function generateRound(
   numChoices: number = 2,
   avoidIcon?: string,
   prioritizeRhymes: boolean = false,
+  review?: string,
 ): Round {
   if (words.length < 2) {
     throw new Error("words pool must have at least 2 words");
@@ -119,7 +121,7 @@ export function generateRound(
     avoidIcon && words.length > numChoices
       ? words.filter((w) => w.icon !== avoidIcon)
       : words;
-  const target = targetPool[Math.floor(rng() * targetPool.length)];
+  const target = words.find(w => w.icon === review) ?? targetPool[Math.floor(rng() * targetPool.length)];
 
   const allDistractors = words.filter(
     (w) =>
@@ -165,6 +167,7 @@ export function initGameState(
   rng: Rng = Math.random,
   difficulty: Difficulty = "easy",
   lang: Lang = "en",
+  review?: string,
 ): GameState {
   const baseLevel = difficulty === "hard" ? 3 : difficulty === "medium" ? 2 : 1;
   const config = getLevelConfig(baseLevel, lang);
@@ -175,6 +178,7 @@ export function initGameState(
       config.numChoices,
       undefined,
       config.prioritizeRhymes,
+      review,
     ),
     streak: 0,
     wrongGuesses: 0,
@@ -204,14 +208,16 @@ export function updateGameState(
   rng: Rng = Math.random,
   difficulty: Difficulty = "easy",
   lang: Lang = "en",
+  review?: string,
 ): GameState {
   const isCorrect = evaluateGuess(state.currentRound, guessIcon);
   if (isCorrect) {
     const nextStreak = state.streak + 1;
     let nextLevel = difficulty === "hard" ? 3 : difficulty === "medium" ? 2 : 1;
-    if (nextStreak >= 8) {
+    const independent = (state.independent ?? state.streak) + Number(!state.wrongGuesses);
+    if (independent >= 8) {
       nextLevel = 3;
-    } else if (nextStreak >= 4) {
+    } else if (independent >= 4) {
       nextLevel = Math.max(nextLevel, 2);
     }
 
@@ -221,6 +227,7 @@ export function updateGameState(
     return {
       ...state,
       streak: nextStreak,
+      independent,
       wrongGuesses: 0,
       highlightCorrect: false,
       level: nextLevel,
@@ -233,6 +240,7 @@ export function updateGameState(
             config.numChoices,
             state.currentRound.target.icon,
             config.prioritizeRhymes,
+            review,
           ),
     };
   }

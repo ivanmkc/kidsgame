@@ -32,6 +32,11 @@ export const SPOTIT_ICONS: Record<string, number> = {
   rainbow: require('../../../assets/game/spotit/rainbow.png'),
   star: require('../../../assets/game/spotit/star.png'),
   gift: require('../../../assets/game/spotit/gift.png'),
+  grapes: require('../../../assets/game/spotit/grapes.png'),
+  carrot: require('../../../assets/game/spotit/carrot.png'),
+  bread: require('../../../assets/game/spotit/bread.png'),
+  train: require('../../../assets/game/spotit/train.png'),
+  teddy: require('../../../assets/game/spotit/teddy.png'),
 };
 
 // precomputed silhouettes (rn-web tintColor masks stretch/crop sprites)
@@ -67,6 +72,11 @@ export const SPOTIT_SHADOWS: Record<string, number> = {
   rainbow: require('../../../assets/game/spotit/rainbow_shadow.png'),
   star: require('../../../assets/game/spotit/star_shadow.png'),
   gift: require('../../../assets/game/spotit/gift_shadow.png'),
+  grapes: require('../../../assets/game/spotit/grapes_shadow.png'),
+  carrot: require('../../../assets/game/spotit/carrot_shadow.png'),
+  bread: require('../../../assets/game/spotit/bread_shadow.png'),
+  train: require('../../../assets/game/spotit/train_shadow.png'),
+  teddy: require('../../../assets/game/spotit/teddy_shadow.png'),
 };
 
 export const DRESSUP_ICONS: Record<string, number> = {
