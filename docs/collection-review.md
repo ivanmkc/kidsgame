@@ -157,3 +157,59 @@ Record a build, language, age band, viewport and input device. Capture one cold 
 With consent, compare the same first two tasks in counterbalanced order. Track time to deliberate first tap, adult interventions, independent second round, later transfer and voluntary return. Proposed pilot criterion is 8/10 independent starts. Report raw counts and uncertainty. Use only anonymized notes. Keep creative activities free of accuracy scoring. No child validation is claimed here.
 
 **Evidence trail.** See [prior question audit](question-clarity-audit.md), [historical music review](musicgames-ux-audit.md), [curriculum](curriculum.md), [routing](../App.tsx), [catalog](../src/menuCards.ts), [mastery](../src/curriculum/mastery.ts), [playback](../src/sound.ts) and [High or Low](../src/games/highlow/HighLowGame.tsx). Historical issues are retest prompts. A passing happy-dom test uses stub images and does not certify the artwork, actual audio output or child experience.
+
+## Appendix · Compare the actual difficulty ranges
+
+These are English menu details obtained by calling difficultyDetail at each tier with the image registry stubbed. A dash means the menu omits a tier detail. The first neighbor is the closest comparison in the decision table. The others are useful controls for skill, interaction or context. Open the linked name to inspect the game source.
+
+**Where to look first**
+
+- Most concept decks move from two to six pairs. That triples the number of cards in one step. Pilot a four-pair bridge for children who stall and compare turns to first match. Shape Match already steps from two to three to four.
+- Picture Bingo changes from 4 × 4 named objects to 3 × 3 phonics in English. Other languages move to 5 × 5 named objects. Label the type of challenge alongside the board size.
+- High or Low, Fast or Slow and Same or Different each use 8, 10 and 12 rounds. Pilot a shorter listening sampler without removing direct access to the full exercises.
+- The written curriculum spans ages 3–7. Use ages 2–3 as a separate assisted discovery cohort. Keep older children’s reading and rhythm challenges available.
+
+| Activity | Easy | Medium | Hard | Three comparisons |
+|---|---|---|---|---|
+| [Spot It!](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/spotit) | 10 rounds | 12 rounds | 14 rounds | Memory Match, Hidden Objects, Rule Time! |
+| [Find the Difference](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/diff) | Find 3 💡 | Find 4 ⏱ | Find 4 ⏱ | Hidden Objects, Spot It!, Shadow Match |
+| [Hidden Objects](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/hidden) | Find 3 💡 | Find 5 💡 ⏱ | Find 8 ⏱ | Find the Difference, Spot It!, Little Escapes |
+| [Memory Match](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/memory) | 4 pairs | 6 pairs | 8 pairs | Mixed Match, Animal Sounds, Picture Puzzle |
+| [Picture Puzzle](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/puzzle) | 3 × 2 | 3 × 3 | 4 × 3 | Memory Match, Find the Difference, Shadow Match |
+| [Shadow Match](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/shadow) | 3 tiles | 4 tiles ↻ | 5 tiles ↻ | Shape Match, Odd One Out, Find the Difference |
+| [Odd One Out](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/oddone) | 4 tiles | 6 tiles | 9 tiles | Rule Time!, Shadow Match, Mixed Match |
+| [Rule Time!](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/rules) | 6 tiles | 8 tiles | 9 tiles | Odd One Out, Memory Match, Picture Bingo |
+| [Sticker Party](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/sticker) | — | — | — | Story Path, Picture Puzzle, Music Box |
+| [Story Path](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/story) | — | — | — | Little Escapes, Listen and Choose, Car Mode |
+| [Picture Bingo](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/bingo) | 3 × 3 | 4 × 4 | 3 × 3 | Listen and Choose, Picture & Audio, Car Mode |
+| [Little Escapes](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/escape) | — | — | — | Story Path, Hidden Objects, Picture Puzzle |
+| [Car Mode](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/carmode) | hidden | hidden | hidden | Picture Bingo, Listen and Choose, Story Path |
+| [Letter Hunt](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/letters) | 6 tiles | 8 tiles | 8 tiles | First Sounds, Letter Match, Word Builder |
+| [First Sounds](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/sounds) | 3 tiles | 4 tiles | 6 tiles | Listen and Choose, Rhyme Time, Knock Knock Phonics |
+| [Rhyme Time](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/rhymegame) | 3 tiles | 4 tiles | 5 tiles | First Sounds, Word Family, Knock Knock Phonics |
+| [Word Family](https://github.com/ivanmkc/kidsgame/blob/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/menuCards.ts) | held | held | held | Rhyme Time, Word Builder, Monster’s Missing Letter |
+| [Word Builder](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/spell) | 4 rounds | 5 rounds | 6 rounds | Monster’s Missing Letter, Letter Hunt, Picture & Word |
+| [Listen and Choose](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/listenchoose) | 12 rounds | 12 rounds | 12 rounds | Picture & Audio, First Sounds, Picture Bingo |
+| [Knock Knock Phonics](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/phonicsdoors) | — | — | — | First Sounds, Letter Hunt, Monster’s Missing Letter |
+| [Monster’s Missing Letter](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/missingletter) | — | — | — | Word Builder, Knock Knock Phonics, Word Family |
+| [Number Hunt](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/numbers) | 0–5 | 0–9 | 0–20 | Number Dots, Count With Me, Han Numbers |
+| [Count With Me](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/count) | 1–5 | 4–8 | 6–10 | Number Hunt, Number Dots, More or Less |
+| [More or Less](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/compare) | 1–7 | 1–9 | 3–10 | Count With Me, Number Balance, Number Hunt |
+| [Number Balance](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/balance) | 3–5 | 3–7 | 3–10 | Little Sums, More or Less, Count With Me |
+| [Little Sums](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/sums) | 2–5 | 2–7 | 2–10 | Number Balance, Count With Me, More or Less |
+| [Music Box](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/musicbox) | — | — | — | Melody Bells, Steady Beat, Sticker Party |
+| [High or Low](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/highlow) | 8 rounds | 10 rounds | 12 rounds | Fast or Slow, Same or Different, Melody Bells |
+| [Melody Bells](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/bells) | 5 rounds | 6 rounds | 8 rounds | Music Box, High or Low, Echo Beat |
+| [Fast or Slow](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/fastslow) | 8 rounds | 10 rounds | 12 rounds | High or Low, Same or Different, Steady Beat |
+| [Same or Different](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/samediff) | 8 rounds | 10 rounds | 12 rounds | High or Low, Fast or Slow, Memory Match |
+| [Steady Beat](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/steadybeat) | 4 rounds | 5 rounds | 6 rounds | Echo Beat, Music Box, Fast or Slow |
+| [Echo Beat](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/echobeat) | 6 rounds | 8 rounds | 10 rounds | Steady Beat, Melody Bells, Music Box |
+| [Number Dots](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/conceptmatch) | 2 pairs | 6 pairs | 8 pairs | Number Hunt, Count With Me, Han Numbers |
+| [Han Numbers](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/conceptmatch) | 2 pairs | 6 pairs | 8 pairs | Number Dots, Number Hunt, Picture & Word |
+| [Shape Match](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/conceptmatch) | 2 pairs | 3 pairs | 4 pairs | Shadow Match, Picture Puzzle, Odd One Out |
+| [Animal Sounds](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/conceptmatch) | 2 pairs | 6 pairs | 8 pairs | Listen and Choose, Picture & Audio, Memory Match |
+| [Picture & Word](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/conceptmatch) | 2 pairs | 6 pairs | 8 pairs | Word Builder, Listen and Choose, Picture & Audio |
+| [Picture & Audio](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/conceptmatch) | 2 pairs | 6 pairs | 8 pairs | Listen and Choose, Picture & Word, Picture Bingo |
+| [Colors & Words](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/conceptmatch) | 2 pairs | 6 pairs | 8 pairs | Picture Bingo, Picture & Word, Mixed Match |
+| [Letter Match](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/conceptmatch) | 2 pairs | 6 pairs | 8 pairs | Letter Hunt, First Sounds, Memory Match |
+| [Mixed Match](https://github.com/ivanmkc/kidsgame/tree/b060bf66b7b211f178cfd76450e14d8ab2aa5d87/src/games/conceptmatch) | 2 pairs | 6 pairs | 8 pairs | Memory Match, Rule Time!, Colors & Words |
