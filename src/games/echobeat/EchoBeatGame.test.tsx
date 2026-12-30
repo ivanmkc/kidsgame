@@ -84,6 +84,13 @@ describe("EchoBeatGame", () => {
   beforeEach(() => {
     mockAudioContext();
     mockSpeechSynthesis();
+    // The opening cue now uses a recording. Match the simulated 200 ms
+    // speech completion in this unit test, which has no media decoder.
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+      const finish = this.onended;
+      if (finish) setTimeout(() => finish.call(this, new Event("ended")), 200);
+      return Promise.resolve();
+    });
   });
 
   afterEach(() => {

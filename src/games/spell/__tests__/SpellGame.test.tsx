@@ -1185,7 +1185,7 @@ describe("SpellGame", () => {
     expect(confetti2).not.toBe(confetti1);
   });
 
-  it("renders faint ghost character previews in unfilled slots and replaces them with placed letters", () => {
+  it("renders purple guide character previews in unfilled slots and replaces them with placed letters", () => {
     vi.spyOn(logic, "pickGameWords").mockReturnValue([
       {
         icon: "cat",
@@ -1222,37 +1222,38 @@ describe("SpellGame", () => {
     const slot1 = screen.getByTestId("spell-slot-1");
     const slot2 = screen.getByTestId("spell-slot-2");
 
-    // All slots initially show ghost letters with faint opacity
+    // All slots initially show distinct, readable guide letters
+    const guideColor = /^rgba?\(114,\s*86,\s*149(?:,\s*1(?:\.0+)?)?\)$/;
     const ghost0 = within(slot0).getByText("C");
     const ghost1 = within(slot1).getByText("A");
     const ghost2 = within(slot2).getByText("T");
 
-    expect(window.getComputedStyle(ghost0).opacity).toBe("0.28");
-    expect(window.getComputedStyle(ghost1).opacity).toBe("0.28");
-    expect(window.getComputedStyle(ghost2).opacity).toBe("0.28");
+    expect(window.getComputedStyle(ghost0).color).toMatch(guideColor);
+    expect(window.getComputedStyle(ghost1).color).toMatch(guideColor);
+    expect(window.getComputedStyle(ghost2).color).toMatch(guideColor);
 
     // Tap first tile 'C'
     fireEvent.click(screen.getByTestId("spell-tile-1"));
 
-    // Slot 0 is now filled with placed char 'C' (not ghost opacity)
+    // Slot 0 is now filled with placed char 'C' in the filled text color
     const filled0 = within(slot0).getByText("C");
-    expect(window.getComputedStyle(filled0).opacity).not.toBe("0.28");
+    expect(window.getComputedStyle(filled0).color).not.toMatch(guideColor);
 
-    // Slots 1 and 2 still show faint ghost letters
-    expect(window.getComputedStyle(within(slot1).getByText("A")).opacity).toBe(
-      "0.28",
+    // Slots 1 and 2 still show purple guide letters
+    expect(window.getComputedStyle(within(slot1).getByText("A")).color).toMatch(
+      guideColor,
     );
-    expect(window.getComputedStyle(within(slot2).getByText("T")).opacity).toBe(
-      "0.28",
+    expect(window.getComputedStyle(within(slot2).getByText("T")).color).toMatch(
+      guideColor,
     );
 
     // Tap second tile 'A'
     fireEvent.click(screen.getByTestId("spell-tile-2"));
 
     const filled1 = within(slot1).getByText("A");
-    expect(window.getComputedStyle(filled1).opacity).not.toBe("0.28");
-    expect(window.getComputedStyle(within(slot2).getByText("T")).opacity).toBe(
-      "0.28",
+    expect(window.getComputedStyle(filled1).color).not.toMatch(guideColor);
+    expect(window.getComputedStyle(within(slot2).getByText("T")).color).toMatch(
+      guideColor,
     );
 
     // Japanese word also renders kana ghost scaffolding
@@ -1290,8 +1291,8 @@ describe("SpellGame", () => {
     const jaGhost0 = within(jaSlot0).getByText("ね");
     const jaGhost1 = within(jaSlot1).getByText("こ");
 
-    expect(window.getComputedStyle(jaGhost0).opacity).toBe("0.28");
-    expect(window.getComputedStyle(jaGhost1).opacity).toBe("0.28");
+    expect(window.getComputedStyle(jaGhost0).color).toMatch(guideColor);
+    expect(window.getComputedStyle(jaGhost1).color).toMatch(guideColor);
   });
 
   it("highlights the currently active unfilled letter slot and advances the highlight as letters are placed", () => {

@@ -452,7 +452,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                   layout.shortH && styles.instructionalTextShort,
                   {
                     color:
-                      instructionalDirection === "high" ? "#5DA9E8" : "#E8874F",
+                      instructionalDirection === "high" ? "#185887" : "#923D15",
                   },
                 ]}
               >
@@ -555,7 +555,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                     numberOfLines={1}
                     style={[
                       styles.pickLabel,
-                      { color: "#5DA9E8", fontSize: layout.pickLabelFontSize },
+                      { color: "#185887", fontSize: layout.pickLabelFontSize },
                     ]}
                   >
                     {t(lang, "music.high" as never)}
@@ -604,7 +604,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                     numberOfLines={1}
                     style={[
                       styles.pickLabel,
-                      { color: "#E8874F", fontSize: layout.pickLabelFontSize },
+                      { color: "#923D15", fontSize: layout.pickLabelFontSize },
                     ]}
                   >
                     {t(lang, "music.low" as never)}

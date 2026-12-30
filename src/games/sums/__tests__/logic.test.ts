@@ -235,3 +235,12 @@ describe('equationWords', () => {
     ]);
   });
 });
+
+it("interleaves a new total between identical 1 + 1 reviews", () => {
+  const rng = makeRng(17);
+  const first = makeSumsRound(rng, "easy", "2");
+  const next = makeSumsRound(rng, "easy", "2", first);
+  expect(next.sum).toBeGreaterThan(2);
+  expect(next.sum).toBeLessThanOrEqual(sumsSettings("easy").maxSum);
+  expect(makeSumsRound(rng, "easy", "2", next).sum).toBe(2);
+});

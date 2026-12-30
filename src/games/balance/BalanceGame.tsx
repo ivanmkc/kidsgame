@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
     padding: 6,
   },
   choiceWrong: {
-    backgroundColor: colors.red,
+    backgroundColor: colors.blush,
   },
   choiceInner: {
     alignItems: 'center',
@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   choiceText: {
     fontFamily: fonts.display,
     fontSize: 22,
-    color: '#fff',
+    color: '#241A32',
     lineHeight: 24,
   },
   itemsRowTiny: {

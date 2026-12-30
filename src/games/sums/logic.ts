@@ -112,7 +112,11 @@ export function makeSumsRound(rng: Rng, d: Difficulty, review?: string, previous
   const { maxSum } = sumsSettings(d);
   // sum in [2..maxSum]; a,b >= 1 with a + b = sum
   const target = Number(review);
-  const sum = Number.isInteger(target) && target >= 2 && target <= maxSum
+  // Two has a single partition. Interleave a different total even if
+  // a review of 1 + 1 is due. The review stays queued until completed.
+  const sum = previous?.sum === 2 && (!target || target === 2)
+    ? 3 + randInt(rng, maxSum - 2)
+    : Number.isInteger(target) && target >= 2 && target <= maxSum
     ? target : 2 + randInt(rng, maxSum - 1);
   const a = previous?.sum === sum ? nextPart(rng, sum, previous.a) : 1 + randInt(rng, sum - 1);
   const b = sum - a;

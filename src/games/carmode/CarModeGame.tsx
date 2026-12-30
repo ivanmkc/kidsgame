@@ -15,7 +15,7 @@ import { Lang, useLangEpoch } from "../../lang";
 import { t, UIKey } from "../../i18n";
 import { saySequence, sayThen, sfx, stopNarration } from "../../sound";
 import { playSequence, primeMusic, SeqNote, stopSequence } from "../../music";
-import { fonts, shadows } from "../../theme";
+import { colors, fonts, shadows } from "../../theme";
 import { PACK_ORDER, PackId, Round } from "./packs";
 import {
   CarModeState,
@@ -418,8 +418,8 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
     pulseAnim.setValue(1);
   }, [state.phase, pulseAnim]);
 
-  const roundNum = state.roundIdx + 1;
   const totalRounds = state.rounds.length;
+  const roundNum = Math.min(totalRounds, state.roundIdx + 1);
 
   const isReveal = state.phase === "reveal";
   const hasAnswer = round && round.answer !== undefined;
@@ -552,7 +552,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   bigButton: {
-    backgroundColor: "rgba(255,255,255,0.3)",
+    backgroundColor: "rgba(255,255,255,0.77)",
     alignItems: "center",
     justifyContent: "center",
     ...shadows.lifted,
@@ -569,7 +569,7 @@ const styles = StyleSheet.create({
     borderWidth: 4,
   },
   bigButtonWrong: {
-    backgroundColor: "rgba(255,100,100,0.6)",
+    backgroundColor: colors.blush,
     borderColor: "#fff",
     borderWidth: 4,
   },
@@ -579,11 +579,9 @@ const styles = StyleSheet.create({
   phaseText: {
     fontFamily: fonts.display,
     fontSize: 28,
-    color: "#fff",
+    color: colors.ink,
     marginTop: 8,
-    textShadowColor: "rgba(0,0,0,0.3)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    textAlign: "center",
   },
   doneWrap: {
     alignItems: "center",
@@ -593,10 +591,11 @@ const styles = StyleSheet.create({
   doneText: {
     fontFamily: fonts.display,
     fontSize: 36,
-    color: "#fff",
-    textShadowColor: "rgba(0,0,0,0.3)",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
+    backgroundColor: colors.paper,
+    borderRadius: 18,
+    paddingHorizontal: 16,
+    color: colors.ink,
+    textAlign: "center",
   },
   packRow: {
     flexDirection: "row",
@@ -620,6 +619,6 @@ const styles = StyleSheet.create({
   packBtnText: {
     fontFamily: fonts.display,
     fontSize: 16,
-    color: "#fff",
+    color: "#170E22",
   },
 });

@@ -83,7 +83,7 @@ export const sfx = {
   thunder(): void { play('thunder', 0.75); },
 };
 
-import { VOICE } from './assets/voice';
+import { voiceClip } from './voiceLookup';
 
 // Active speech language for pre-rendered clip lookup. Mandarin and
 // Cantonese share written forms ('一' reads yi vs jat), so non-English
@@ -232,7 +232,7 @@ export function stopNarration(): void {
 function playClip(text: string, token: number, onEnded?: () => void, language = speechLang): void {
   if (muted || Platform.OS !== 'web' || typeof window === 'undefined') return;
   const spoken = text.replace(/[\u{FE0E}\u{FE0F}\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}]/gu, '').trim();
-  const clip = (language !== 'en' ? VOICE[`${language}|${spoken}`] : undefined) ?? VOICE[spoken];
+  const clip = voiceClip(spoken, language);
   let finished = false;
   const finish = () => {
     if (finished || token !== currentToken) return;

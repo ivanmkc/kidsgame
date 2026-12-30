@@ -405,7 +405,25 @@ export function StoryGame({ onHome, sceneId, onPickScene, onBackToPicker, lang =
               minWidth={230}
             />
           </View>
-        ) : hasHots ? null : (
+        ) : hasHots ? (
+          !clip && <View style={styles.choices}>
+            {node.choices!.map((c, i) => {
+              const label = (lang !== 'en' ? c.t?.[lang] : undefined) ?? c.label;
+              return (
+                <Pressable key={c.next} testID={`story-action-${c.next}`}
+                  accessibilityRole="button" accessibilityLabel={label}
+                  onPress={() => diveInto(c)}
+                  style={({ pressed }) => [
+                    styles.action,
+                    { borderColor: i === 0 ? colors.teal : colors.gold },
+                    pressed && { backgroundColor: colors.blush },
+                  ]}>
+                  <Text style={styles.actionText}>{label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : (
           <View style={styles.choices}>
             {node.choices!.map((c, i) => {
               const choiceLabel = (lang !== 'en' ? c.t?.[lang] : undefined) ?? c.label;
@@ -670,6 +688,11 @@ const styles = StyleSheet.create({
     maxWidth: 640,
   },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
+  action: {
+    minHeight: 56, maxWidth: '100%', paddingHorizontal: 16, paddingVertical: 8,
+    borderRadius: 18, borderWidth: 3, justifyContent: 'center', backgroundColor: colors.card,
+  },
+  actionText: { fontFamily: fonts.display, color: colors.ink, fontSize: 18, textAlign: 'center' },
   pickTile: {
     width: 190,
     height: 178,

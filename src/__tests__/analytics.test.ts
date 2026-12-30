@@ -37,6 +37,7 @@ describe('analytics', () => {
     (Platform as { OS: string }).OS = 'web';
     vi.unstubAllGlobals();
     vi.resetModules();
+    vi.stubEnv('EXPO_PUBLIC_ANALYTICS_URL', BEACON_URL);
 
     fakeStorage = createFakeStorage();
     sendBeaconMock = vi.fn(() => true);
@@ -57,8 +58,18 @@ describe('analytics', () => {
   });
 
   afterEach(() => {
+    vi.unstubAllEnvs();
     (Platform as { OS: string }).OS = 'web';
     vi.unstubAllGlobals();
+  });
+
+  it('does not send or create a session without a configured endpoint', async () => {
+    vi.stubEnv('EXPO_PUBLIC_ANALYTICS_URL', '');
+    const { track } = await import('../analytics');
+    track('open');
+    expect(sendBeaconMock).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(fakeStorage.getItem('kgb.sid')).toBeNull();
   });
 
   it('no-ops when Platform.OS is not web', async () => {

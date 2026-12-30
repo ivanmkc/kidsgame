@@ -501,8 +501,7 @@ const styles = StyleSheet.create({
   slotGhost: {
     fontFamily: fonts.display,
     fontSize: 30,
-    color: colors.purple,
-    opacity: 0.28,
+    color: "#725695",
   },
   tileRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center" },
   tile: {

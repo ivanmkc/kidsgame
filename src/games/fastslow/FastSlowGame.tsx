@@ -401,7 +401,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                   styles.instructionalText,
                   {
                     color:
-                      instructionalTempo === "fast" ? "#E8874F" : "#5DA9E8",
+                      instructionalTempo === "fast" ? "#923D15" : "#185887",
                   },
                 ]}
               >
@@ -441,7 +441,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                 ]}
               >
                 <Text style={styles.pickEmoji}>🐰</Text>
-                <Text style={[styles.pickLabel, { color: "#E8874F" }]}>
+                <Text style={[styles.pickLabel, { color: "#923D15" }]}>
                   {t(lang, "music.fast" as never)}
                 </Text>
                 {phase === "celebrate" &&
@@ -501,7 +501,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                 ]}
               >
                 <Text style={styles.pickEmoji}>🐢</Text>
-                <Text style={[styles.pickLabel, { color: "#5DA9E8" }]}>
+                <Text style={[styles.pickLabel, { color: "#185887" }]}>
                   {t(lang, "music.slow" as never)}
                 </Text>
                 {phase === "celebrate" &&

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   render,
   screen,
@@ -29,6 +29,15 @@ import { LangContext } from "../../components/GameShell";
 import { t } from "../../i18n";
 
 describe("SameDiffGame UI", () => {
+  beforeEach(() => {
+    // The recorded "Listen..." clip now exists. This DOM has no decoder,
+    // so complete the unit-test media event on the next clock tick.
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+      const finish = this.onended;
+      if (finish) setTimeout(() => finish.call(this, new Event("ended")), 0);
+      return Promise.resolve();
+    });
+  });
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
@@ -59,7 +68,7 @@ describe("SameDiffGame UI", () => {
 
     // The text element is a child
     const diffText = screen.getByText("Different");
-    expect(diffText.style.color).toMatch(/rgba?\(232,\s*155,\s*79/);
+    expect(diffText.style.color).toMatch(/rgba?\(135,\s*68,\s*16/);
 
     vi.useRealTimers();
   });
@@ -295,7 +304,6 @@ describe("SameDiffGame UI", () => {
     });
     let expectedScore = 1;
     if (screen.getByTestId("samediff-score").textContent?.includes("0/")) {
-      expectedScore = 0;
       act(() => {
         vi.advanceTimersByTime(500);
         fireEvent.click(diffBtn);
@@ -339,9 +347,8 @@ describe("SameDiffGame UI", () => {
         vi.advanceTimersByTime(500);
         fireEvent.click(round2Diff);
       });
-    } else {
-      expectedScore++;
     }
+    expectedScore++;
     expect(screen.getByTestId("samediff-score").textContent).toContain(
       `${expectedScore}/`,
     );
@@ -353,7 +360,6 @@ describe("SameDiffGame UI", () => {
     vi.useFakeTimers();
     render(<SameDiffGame onHome={() => {}} difficulty="easy" lang="en" />);
 
-    let currentScore = 0;
     for (let r = 0; r < 8; r++) {
       act(() => {
         vi.advanceTimersByTime(4800);
@@ -366,19 +372,17 @@ describe("SameDiffGame UI", () => {
       if (
         screen
           .getByTestId("samediff-score")
-          .textContent?.includes(`${currentScore}/`)
+          .textContent?.includes(`${r}/`)
       ) {
         act(() => {
           vi.advanceTimersByTime(500);
           fireEvent.click(diffBtn);
         });
-      } else {
-        currentScore++;
       }
     }
 
     expect(screen.getByTestId("samediff-score").textContent).toContain(
-      `${currentScore}/8`,
+      "8/8",
     );
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -615,7 +619,7 @@ describe("SameDiffGame UI", () => {
       fireEvent.click(sameBtn);
     });
     expect(goodSpy).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("samediff-score").textContent).toContain("0/");
+    expect(screen.getByTestId("samediff-score").textContent).toContain("1/");
 
     vi.useRealTimers();
   });
@@ -707,7 +711,6 @@ describe("SameDiffGame UI", () => {
     expect(spy).toHaveBeenCalledTimes(1);
     expect(spy.mock.calls[0][2]).toBeUndefined();
 
-    let currentScore = 0;
     // Play through all 8 easy rounds
     for (let r = 0; r < 8; r++) {
       act(() => {
@@ -721,19 +724,17 @@ describe("SameDiffGame UI", () => {
       if (
         screen
           .getByTestId("samediff-score")
-          .textContent?.includes(`${currentScore}/`)
+          .textContent?.includes(`${r}/`)
       ) {
         act(() => {
           vi.advanceTimersByTime(500);
           fireEvent.click(diffBtn);
         });
-      } else {
-        currentScore++;
       }
     }
 
     expect(screen.getByTestId("samediff-score").textContent).toContain(
-      `${currentScore}/8`,
+      "8/8",
     );
     // Exactly 8 rounds were generated for the 8 rounds
     expect(spy).toHaveBeenCalledTimes(8);

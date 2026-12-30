@@ -24,7 +24,6 @@ import {
   makeSameDiffRound,
   roundsToWin,
   isCorrect,
-  nextScoreValue,
   SameDiffRound,
   phrasePitchRatios,
   getInstructionalFeedback,
@@ -57,7 +56,6 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
   const [displayRound, setDisplayRound] = useState<SameDiffRound>(round);
   const historyRef = useRef<number[]>([round.phraseIdx]);
   const [guided, setGuided] = useState(needsExample);
-  const [score, setScore] = useState(0);
   const [phase, setPhase] = useState<
     "listenA" | "listenB" | "pick" | "transition"
   >("listenA");
@@ -75,7 +73,6 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
   const roundEpochRef = useRef(0);
   const lockedRef = useRef(false);
   const [roundIndex, setRoundIndex] = useState(0);
-  const firstTryRef = useRef(true);
   const [won, setWon] = useState(false);
   useWinLine(won, t(lang, "win.samediff"));
 
@@ -202,17 +199,15 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
       wrongPickRef.current = null;
       setPhase("transition");
       if (guided) learning.hint();
+      // The chip counts completed rounds. Mastery tracks misses and help separately.
       learning.finish();
       sfx.good();
       setCorrectPick(picked);
       setSparkKeys((keys) => ({ ...keys, [picked]: keys[picked] + 1 }));
-      const nextScore = nextScoreValue(score, firstTryRef.current);
-      setScore(nextScore);
       setWrongPick(null);
       const nextRoundIndex = roundIndex + 1;
       setRoundIndex(nextRoundIndex);
       if (nextRoundIndex < total) {
-        firstTryRef.current = true;
         const nextRound = makeSameDiffRound(rngRef.current, difficulty, [
           ...historyRef.current,
         ]);
@@ -231,7 +226,6 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
       setGuided(true);
       learning.miss();
       sfx.wrong();
-      firstTryRef.current = false;
       wrongPickRef.current = picked;
       setWrongPick(picked);
       setCorrectPick(round.answer);
@@ -272,11 +266,9 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
     }
     setWon(false);
     lockedRef.current = false;
-    firstTryRef.current = true;
     setPhase("listenA");
     rngRef.current = makeRng(Math.floor(Math.random() * 1e9));
     setGuided(needsExample());
-    setScore(0);
     setRoundIndex(0);
     wrongPickRef.current = null;
     setWrongPick(null);
@@ -351,7 +343,7 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
       onBack={onHome}
       lang={lang}
       right={
-        <ScoreChip label={`🎧 ${score}/${total}`} testID="samediff-score" />
+        <ScoreChip label={`🎧 ${roundIndex}/${total}`} testID="samediff-score" />
       }
     >
       <View
@@ -561,7 +553,7 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
                     style={[
                       styles.pickLabel,
                       isLandscape && styles.pickLabelLandscape,
-                      { color: "#5FBF6E" },
+                      { color: "#225F36" },
                     ]}
                   >
                     {t(lang, "music.same")}
@@ -624,7 +616,7 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
                     style={[
                       styles.pickLabel,
                       isLandscape && styles.pickLabelLandscape,
-                      { color: "#E89B4F" },
+                      { color: "#874410" },
                     ]}
                   >
                     {t(lang, "music.different")}

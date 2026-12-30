@@ -81,3 +81,5 @@ python3 tools/shadow_confusability.py  # Shadow Match: no two icons cast the sam
 npx expo export --platform web    # baseUrl /kidsgame → dist/
 # push dist/ (+ .nojekyll) to the gh-pages branch
 ```
+
+See the [Chromium playtest and audio review](docs/browser-av.md) for real-browser findings and capture instructions.

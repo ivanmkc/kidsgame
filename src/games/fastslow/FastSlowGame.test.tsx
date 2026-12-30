@@ -605,7 +605,7 @@ describe("FastSlowGame UI interaction", () => {
     vi.useRealTimers();
   });
 
-  it("scout repro: missing all rounds initially provides instructional feedback and finishes with 0 score rather than 8/8", () => {
+  it("counts each corrected round once after instructional feedback", () => {
     vi.useFakeTimers();
     render(<FastSlowGame onHome={() => {}} difficulty="easy" lang="en" />);
 
