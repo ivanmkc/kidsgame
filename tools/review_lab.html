@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kids Game Box · Art and motion trials</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:920px;padding:24px;background:#f4f2e9;color:#18334a;font:17px/1.55 system-ui}h1,h2{line-height:1.1;letter-spacing:-.035em}h1{font-size:clamp(34px,6vw,54px);margin:.3em 0}h2{margin:0}header{padding:24px 0}section{background:white;border-radius:22px;padding:clamp(16px,3vw,32px);margin-bottom:22px}b,output{color:#057068}button,select{border:0;border-radius:14px;padding:12px 16px;font:inherit;background:#174968;color:white;min-height:48px;margin:5px 3px 5px 0;cursor:pointer}button:hover{background:#136e68}canvas,video,.frame{display:block;width:100%;border-radius:14px}canvas{cursor:crosshair;touch-action:manipulation}output{display:block;min-height:30px;font-weight:650}.pair{display:flex;gap:12px;justify-content:center;align-items:center}.pair>*{width:48%;max-height:250px;object-fit:contain}.pair .icon{width:25%;max-width:136px}small{display:block;margin-top:12px}svg{width:100%;background:#e9f5fa;border-radius:14px}input{max-width:100%}
+</style>
+<header><b>KIDS GAME BOX &nbsp; / &nbsp; REVIEW LAB</b><h1>One change at a time</h1>
+Four offline trials using existing game art and a coded action example. These trials do not change saved games. Start at phone width and repeat in landscape.</header>
+<section><h2>01 &nbsp; Can one prop do three jobs?</h2>
+<p>Find the pink butterfly. Tap it to remove it. Choose three copies, then tap each once to count. In sticker mode tap anywhere to place copies.</p>
+<canvas id="scene" width="1280" height="720" aria-label="Unicorn Meadow butterfly test"></canvas>
+<output id="result" aria-live="polite">Loading the scene…</output>
+<button id="find">Find one</button> <button id="three">Count three</button> <button id="place">Stickers</button> <button id="undo">Undo placement</button>
+<small>The original removal patch supplies the empty background. A pixel comparison isolates the prop for this trial. Check for leftover wing shapes, a visible rectangle, repeated counts or a tap that lands away from the image. Reject any visible edge before production.</small></section>
+<section><h2>02 &nbsp; Does the next page agree?</h2>
+<p>Play the existing Acorn clip. Scrub near the end, then compare the actual destination still. Check the puppy’s paws, binoculars, basket and leaf pile.</p>
+<video id="movie" playsinline muted controls preload="metadata" src="@clip@"></video>
+<img class="frame" id="still" alt="Acorn destination page" src="@still@" style="display:none">
+<button id="last">Last moment</button> <button id="jump">Next page</button> <button id="again">Replay</button>
+<small>The clip is silent here. Compare any future endpoint-guided generation to this same still. Reject changed possession, a conspicuous camera jump or an object appearing twice.</small></section>
+<section><h2>03 &nbsp; Recognize the action</h2>
+<p>Show one action without naming it. Ask “What happened to the water?” Switch containers and repeat in reverse order. Use the same starting pose and colors.</p>
+<svg viewBox="0 0 420 192" role="img" aria-label="Two containers with a water transfer demonstration">
+<path d="M28 169H392" stroke="#9cc6ce" stroke-width="5" stroke-linecap="round"/>
+<g id="source" transform="translate(140 65)"><path id="handle" d="M-64 10Q-105 10 -92 40Q-82 56 -64 52" fill="none" stroke="#344d63" stroke-width="7"/>
+<rect id="liquid" x="-64" y="15" width="64" height="54" fill="#2694da"/>
+<path d="M-64 0V69H0V0" fill="none" stroke="#344d63" stroke-width="6" stroke-linejoin="round"/></g>
+<path id="stream" stroke="#2694da" stroke-width="6" fill="none"/>
+<rect id="water" x="237" y="164" width="78" height="0" fill="#2694da"/>
+<path d="M237 100V164H315V100" stroke="#344d63" fill="none" stroke-width="6" stroke-linejoin="round"/></svg>
+<button id="pour">Pour</button> <button id="hold">Hold</button> <button id="cup">Change container</button> <button id="finish">End pose</button>
+<small>A schematic motion test. The blue area moves between containers. Use it to evaluate whether a filmed or generated version preserves the action and the props. Avoid narration that supplies the answer.</small></section>
+<section><h2>04 &nbsp; The closest shadow pair</h2>
+<p>Try a small size and rotate the first shape. Which one is a fish? Check the fins against the butterfly’s wing tips.</p>
+<div class="pair" style="padding:28px"><img class="icon" id="shape" alt="First silhouette" src="@fish@"><img class="icon" alt="Second silhouette" src="@butterfly@"></div>
+<label>Rotation <input type="range" id="angle" min="-70" max="70" value="0"></label>
+<label><input type="checkbox" id="mirror"> Mirror</label> <button id="size">Change size</button>
+<details><summary>Reveal answer and measurement</summary>Fish on the left. Best mask overlap across tested poses was 0.848. The automated cutoff is 0.85. A child can still find these hard to distinguish.</details></section>
+<script>
+const el=id=>document.getElementById(id), click=(id,fn)=>el(id).onclick=fn;
+const scene=el('scene'), c=scene.getContext('2d'), r=/*region*/null;
+const original=new Image(), patch=new Image(), sprite=document.createElement('canvas');
+original.src='@base@';patch.src='@patch@';
+sprite.width=r.w;sprite.height=r.h;
+const ctx=sprite.getContext('2d');
+let mode='find', copies=[], ready=false;
+const one=()=>({x:r.x,y:r.y});
+function draw(){
+  c.drawImage(original,0,0);c.drawImage(patch,r.x,r.y);
+  for(const p of copies){
+    if(mode==='find')c.drawImage(original,r.x,r.y,r.w,r.h,p.x,p.y,r.w,r.h);
+    else c.drawImage(sprite,p.x,p.y);
+    if(p.number){c.fillStyle='#19394a';c.beginPath();c.arc(p.x+30,p.y+30,29,0,2*Math.PI);c.fill();
+      c.fillStyle='white';c.font='bold 40px system-ui';c.fillText(p.number,p.x+18,p.y+44)}
+  }
+  el('undo').disabled=mode!=='place'||!copies.length;
+  el('result').textContent=mode==='find'?(copies.length?'Find one butterfly':'Removed. Check the flowers underneath.') :
+    mode==='place'?copies.length+' placed':copies.filter(p=>p.number).length+' of 3 counted';
+}
+function start(action){
+  if(!ready)return;
+  mode=action;
+  copies=action==='find'?[one()]:action==='three'?[one(),{x:500,y:64},{x:1020,y:386}]:[];
+  draw();
+}
+Promise.all([original.decode(),patch.decode()]).then(()=>{
+  c.drawImage(original,0,0);
+  const pixels=c.getImageData(r.x,r.y,r.w,r.h);
+  ctx.drawImage(patch,0,0);
+  const back=ctx.getImageData(0,0,r.w,r.h).data, a=pixels.data;
+  for(let i=0;i<a.length;i+=4){
+    const change=Math.max(...[0,1,2].map(k=>Math.abs(a[i+k]-back[i+k])));
+    a[i+3]=Math.min(255,Math.max(0,(change-30)*7));
+  }
+  ctx.putImageData(pixels,0,0);ready=true;start('find');
+}).catch(()=>el('result').textContent='Scene unavailable. Rebuild with the original assets.');
+for(const mode of ['find','three','place'])click(mode,()=>start(mode));
+click('undo',()=>{if(mode==='place'){copies.pop();draw()}});
+const clamp=(v,hi=1)=>Math.max(0,Math.min(v,hi));
+scene.onclick=e=>{
+  if(!ready)return;
+  const box=scene.getBoundingClientRect(), x=(e.clientX-box.left)*scene.width/box.width,y=(e.clientY-box.top)*scene.height/box.height;
+  const hit=copies.find(p=>x>=p.x&&x<p.x+r.w&&y>=p.y&&y<p.y+r.h);
+  if(mode==='place')copies.push({x:clamp(x-r.w/2,1280-r.w),y:clamp(y-r.h/2,720-r.h)});
+  else if(hit&&mode==='find')copies=[];
+  else if(hit&&!hit.number)hit.number=copies.filter(p=>p.number).length+1;
+  draw();
+};
+const movie=el('movie');
+function page(next){movie.pause();movie.style.display=next?'none':'block';el('still').style.display=next?'block':'none'}
+click('last',()=>{page(false);if(isFinite(movie.duration))movie.currentTime=Math.max(0,movie.duration-.05)});
+click('jump',()=>page(true));click('again',()=>{page(false);movie.currentTime=0;movie.play()});
+let frame, pouring=false;
+function pose(t){
+  const tilt=pouring?Math.min(1,t*4,(1-t)*4):0, amount=pouring?clamp((t-.25)*2):0;
+  const x=140+108*tilt, y=65-19*tilt;
+  el('source').setAttribute('transform','translate('+x+' '+y+') rotate('+tilt*78+')');
+  el('liquid').setAttribute('height',54*(1-amount));el('liquid').setAttribute('y',15+54*amount);
+  el('water').setAttribute('height',44*amount);el('water').setAttribute('y',164-44*amount);
+  el('stream').setAttribute('d',amount>0&&amount<1?'M248 46Q276 48 276 '+(164-44*amount):'');
+}
+function run(transfer){
+  cancelAnimationFrame(frame);pouring=transfer;const start=performance.now();
+  function step(now){const t=clamp((now-start)/2400);pose(t);if(t<1)frame=requestAnimationFrame(step)}
+  step(start);
+}
+click('pour',()=>run(true));click('hold',()=>run(false));click('finish',()=>{cancelAnimationFrame(frame);pose(1)});
+click('cup',()=>{el('handle').style.display=el('handle').style.display==='none'?'':'none'});
+el('angle').oninput=el('mirror').onchange=()=>el('shape').style.transform='rotate('+el('angle').value+'deg) scaleX('+(el('mirror').checked?-1:1)+')';
+click('size',()=>document.querySelectorAll('.icon').forEach(img=>img.style.width=img.style.width==='48px'?'25%':'48px'));
+</script></html>

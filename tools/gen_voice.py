@@ -443,7 +443,7 @@ def merge_entries(entries: dict[str, str]) -> None:
         "export const VOICE: Record<string, string> = {\n" + body + "};\n")
 
 
-def music_prompts(check_only: bool) -> None:
+def music_inventory() -> list[dict]:
     """Collect current translations so an outdated dump cannot hide a gap."""
     from verify_story_audio import load_voice_map
     import os
@@ -452,16 +452,22 @@ def music_prompts(check_only: bool) -> None:
         subprocess.run(["node_modules/.bin/vitest", "run", "src/games/__tests__/speechdump.test.ts"],
                        cwd=ROOT, check=True, env={**os.environ, "KGB_MUSIC_DUMP": "1",
                                                  "KGB_MUSIC_FILE": str(dump)})
-        lines = json.loads(dump.read_text())
+        rows = json.loads(dump.read_text())
     index = load_voice_map()
-    missing = {}
-    for lang, prompts in lines.items():
-        for prompt in prompts:
-            text = spoken_form(prompt)
-            key = text if lang == "en" else f"{lang}|{text}"
-            if key not in index or not (VOICE_DIR / index[key]).is_file():
-                missing[key] = (lang, text)
-    print(f"{len(missing)} missing music recordings across {len(lines)} locales", flush=True)
+    for row in rows:
+        lang, text = row["lang"], spoken_form(row["text"])
+        row["text"] = text
+        row["lookup"] = text if lang == "en" else f"{lang}|{text}"
+        name = index.get(row["lookup"])
+        row["clip"] = name if name and (VOICE_DIR / name).is_file() else None
+    return rows
+
+
+def music_prompts(check_only: bool) -> None:
+    rows = music_inventory()
+    missing = {r["lookup"]: (r["lang"], r["text"]) for r in rows if not r["clip"]}
+    locales = {r["lang"] for r in rows}
+    print(f"{len(missing)} missing music recordings across {len(locales)} locales", flush=True)
     if not missing:
         return
     if check_only:

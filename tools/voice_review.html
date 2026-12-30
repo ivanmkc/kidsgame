@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music prompts · Kids Game Box</title>
+<style>
+body{max-width:980px;padding:20px;margin:auto;background:#f3f2eb;color:#143c51;font:17px/1.5 system-ui}h1{line-height:1.05;font-size:clamp(30px,5vw,54px)}p{max-width:770px}button,select{background:#13516b;color:white;font:inherit;padding:12px 15px;border:0;border-radius:12px;margin:3px;cursor:pointer}button:disabled{background:#e1e5e7;color:#536677;cursor:default}article{background:white;border-radius:16px;margin:12px 0;padding:18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}strong{display:block;font-size:21px}small{display:block;font-size:14px}header{position:sticky;top:0;background:#f3f2eb;padding:8px 0}output{display:block;font-size:15px}#stop{background:#973e42}#save{background:#1b645a}article>div:first-child{flex:1 1 310px}
+</style>
+<b>KIDS GAME BOX &nbsp; / &nbsp; VOICE REVIEW</b>
+<h1>What does the child hear?</h1>
+<p><span id="coverage"></span> The completion lines are shared across all three listening games. Start with the volume low. Compare the recorded voice with device speech where available. Listen for correct local pronunciation, complete words, natural pauses and a comfortable change in volume.</p>
+<p>Recorded playback uses the game’s 1.15× speed and 85% volume setting. Peaks are measured on the original files. A full-scale peak alone does not establish audible distortion. Device speech may need a network connection and the requested voice may be unavailable.</p>
+<header>
+<select id="language" aria-label="Language"><option value="en">English</option><option value="cmn">普通话 · Mandarin</option><option value="yue">廣東話 · Cantonese</option><option value="ja">日本語 · Japanese</option></select>
+<button id="stop">Stop</button><button id="save">Save ratings</button>
+<output id="state" aria-live="polite">Choose a line. Ratings stay in this tab until saved.</output></header>
+<main></main>
+<script>
+const lines=/*rows*/null;
+const prompts=lines.filter(row=>row.key!=='win.highlow');
+document.getElementById('coverage').textContent=prompts.filter(row=>row.clip).length+' of '+prompts.length+' prompts have dedicated recordings.';
+const lang=document.getElementById('language'),msg=document.getElementById('state'),audio=new Audio(),main=document.querySelector('main');
+const locale={ja:'ja-JP',cmn:'zh-CN',yue:'zh-HK',en:'en-US'};
+let run=0;
+function stop(){run++;audio.pause();window.speechSynthesis?.cancel();msg.textContent='Stopped.'}
+function play(row,take){
+  stop();const id=run;
+  const report=text=>{if(id===run)msg.textContent=text};
+  report(row.text);
+  if(take){
+    audio.src=row.audio;audio.playbackRate=1.15;audio.volume=.85;
+    audio.play().catch(()=>report('Recording could not play.'));
+  }else{
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){report('No device speech available.');return}
+    const u=new SpeechSynthesisUtterance(row.text);u.lang=locale[row.lang];u.rate=1;u.pitch=1.12;
+    u.onerror=()=>report('Device speech failed for '+u.lang);window.speechSynthesis.speak(u);
+  }
+}
+function render(){
+  stop();main.replaceChildren();
+  for(const row of lines.filter(x=>x.lang===lang.value)){
+    const card=document.createElement('article');
+    card.innerHTML='<div><small></small><strong></strong><small></small></div><div><button>Recording</button><button>Device</button></div><select aria-label="Rating"><option>Unrated</option><option>Clear</option><option>Pronunciation</option><option>Cut off</option><option>Level jump</option><option>Silent</option><option>Wrong language</option></select>';
+    const [key,info]=card.querySelectorAll('small'),[take,synth]=card.querySelectorAll('button'),rating=card.querySelector('select');
+    key.textContent=row.key==='win.highlow'?'Shared completion line':row.key;
+    const text=card.querySelector('strong');text.lang=locale[row.lang];text.textContent=row.text;
+    info.textContent=row.clip?Number(row.duration)+' s · '+row.peak+' dBFS':'Dedicated recording missing';
+    take.disabled=!row.clip;take.onclick=()=>play(row,true);synth.onclick=()=>play(row,false);
+    rating.value=row.rating||'Unrated';rating.onchange=()=>row.rating=rating.value;main.append(card);
+  }
+}
+document.getElementById('stop').onclick=stop;
+document.getElementById('save').onclick=()=>{
+  const data=lines.map(({audio,...rest})=>rest);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+  a.download='music-prompt-ratings.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+window.addEventListener('pagehide',stop);lang.onchange=render;render();
+</script></html>

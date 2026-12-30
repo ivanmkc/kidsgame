@@ -102,6 +102,8 @@ it("covers every listening and performance prompt in the localized recording job
   const expected = [highlow, fastslow, samediff, bells, steadybeat, echobeat].flatMap(collect => collect());
   expect(new Set(Object.values(lines).flat())).toEqual(new Set(expected));
   if (process.env.KGB_MUSIC_DUMP === "1") {
-    writeFileSync(process.env.KGB_MUSIC_FILE!, JSON.stringify(lines, null, 2));
+    const rows = LANGS.flatMap(({ id }) =>
+      [...keys, "win.highlow" as const].map(key => ({ lang: id, key, text: t(id, key) })));
+    writeFileSync(process.env.KGB_MUSIC_FILE!, JSON.stringify(rows, null, 2));
   }
 });

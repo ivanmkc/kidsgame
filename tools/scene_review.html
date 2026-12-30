@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kids Game Box · Scene check</title>
+<style>
+body{margin:auto;max-width:1150px;color:#20334b;background:#faf6ef;font:17px/1.45 system-ui;padding:12px}
+h1{font-size:1.5em;margin:6px 0}#board{display:flex;gap:8px;align-items:center;flex-wrap:wrap}figure{margin:0;position:relative;flex:1 1 360px;cursor:crosshair}img{max-width:100%;vertical-align:middle;border-radius:6px}
+figure>img:first-child{width:100%}.overlay{position:absolute;pointer-events:none;border-radius:0}#tray{width:100px;height:84px;object-fit:contain}button,a{display:inline-block;background:#15465b;color:white;padding:13px;border-radius:10px;font:inherit;border:0;margin:5px 0;text-decoration:none;cursor:pointer}
+output{display:block;min-height:32px;font-weight:700}textarea{width:97%;font:inherit}button:disabled{opacity:.4}
+</style>
+<a href="index.html">All scenes</a> <b id="status"></b><h1 id="prompt"></h1>
+<div id="board"><figure id="a"><img alt="Original scene" id="base"></figure><figure id="b"><img alt="Scene with one edit" id="other"><img class="overlay" alt="" id="patch"></figure><img id="tray" alt="Search target"></div>
+<output id="feedback" aria-live="polite"></output>
+<button id="reveal">Reveal location</button> <button id="blink">Toggle edit</button>
+<p>Check phone and landscape views. Flag ambiguous alternatives, changes to neighboring objects, distracting seams and missed edge taps. The outlined bounds are the authored rectangle. The game may add touch tolerance.</p>
+<textarea id="notes" rows="2" placeholder="Optional observation, no names" aria-label="Reviewer notes"></textarea>
+<button id="approve">Looks clear</button> <button id="reject">Flag for review</button> <button id="save">Save observations</button>
+<script>
+const scene=/*scene*/null,$=id=>document.getElementById(id),diff=!!scene.pool;
+const items=(scene.pool||scene.targets).slice(), results=[];
+for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}
+let taps=[],index=0,revealed=false;
+$('base').src=scene.image;
+if(diff){$('other').src=scene.image;$('tray').hidden=true}
+else{$('b').hidden=true;$('blink').hidden=true}
+function rect(node,t){
+  Object.assign(node.style,{left:100*t.x/scene.w+'%',top:100*t.y/scene.h+'%',width:100*t.w/scene.w+'%',height:100*t.h/scene.h+'%'});
+}
+function show(){
+  document.querySelectorAll('.mark').forEach(n=>n.remove());$('notes').value='';taps=[];revealed=false;
+  $('status').textContent=scene.name+' · '+results.length+' of '+items.length+' recorded';
+  const t=items[index];$('feedback').textContent='';
+  if(!t){
+    $('prompt').textContent='Scene complete. Save your observations before leaving.';
+    for(const id of ['board','approve','reject','notes','blink','reveal'])$(id).style.display='none';
+    return;
+  }
+  $('prompt').textContent=diff?'Tap the difference in either picture':'Find the tray object in the picture';
+  if(diff){$('patch').src=t.patch;$('patch').style.visibility='visible';rect($('patch'),t)}
+  else $('tray').src=t.thumb;
+}
+function showAnswer(){
+  revealed=true;
+  const t=items[index];
+  for(const fig of document.querySelectorAll('figure:not([hidden])')){
+    if(fig.querySelector('.mark'))continue;
+    const box=document.createElement('div');box.className='overlay mark';box.style.outline='3px dashed #ff2250';rect(box,t);fig.append(box);
+  }
+  $('feedback').textContent=t.name||t.label;
+}
+document.querySelectorAll('figure').forEach(fig=>fig.onclick=e=>{
+  const b=fig.getBoundingClientRect(),x=(e.clientX-b.left)*scene.w/b.width,y=(e.clientY-b.top)*scene.h/b.height,t=items[index];
+  const hit=x>=t.x&&y>=t.y&&x<t.x+t.w&&y<t.y+t.h;
+  taps.push({x:Math.round(x),y:Math.round(y),hit,revealed,width:b.width});
+  if(hit)showAnswer();else $('feedback').textContent='Outside the marked region. Try another spot or flag it.';
+});
+$('reveal').onclick=showAnswer;
+$('blink').onclick=()=>{const s=$('patch').style;s.visibility=s.visibility==='visible'?'hidden':'visible'};
+function record(clear){
+  const t=items[index++];
+  results.push({scene:scene.id,item:t.name||t.id,clear,taps,revealed,notes:$('notes').value});show();
+}
+$('approve').onclick=()=>record(true);$('reject').onclick=()=>record(false);
+$('save').onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(results,null,2)],{type:'application/json'}));
+  a.download=scene.id+'-observations.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+show();
+</script></html>
