@@ -71,7 +71,7 @@ export const WORD_CARDS: CardDef[] = [
   { route: 'letters', color: '#E85D75', key: 'letters', preview: 'icons0' },
   { route: 'sounds', color: '#5DA9E8', key: 'sounds', preview: 'icons8' },
   { route: 'rhyme', color: '#9C6FD6', key: 'rhyme', preview: 'icons13' },
-  { route: 'wordfamily', color: '#9C6FD6', key: 'wordfamily', preview: 'icons13', beta: true },
+  // Word Family has translations, but no screen yet. Keep it out of the menu.
   { route: 'spell', color: '#4FB06D', key: 'spell', preview: 'icons20' },
   { route: 'listenchoose', color: '#E8874F', key: 'listenchoose', preview: 'icons0' },
   { route: 'cm-picword', color: '#E8874F', key: 'cm-picword', preview: 'icons0' },
@@ -120,12 +120,12 @@ export const GAME_CARDS: CardDef[] = [
 ];
 
 export const MUSIC_CARDS: CardDef[] = [
-  { route: 'highlow', color: '#5DA9E8', key: 'highlow', preview: 'music', beta: true },
-  { route: 'bells', color: '#FFC24B', key: 'bells', preview: 'music', beta: true },
-  { route: 'echobeat', color: '#E8874F', key: 'echobeat', preview: 'music', beta: true },
-  { route: 'steadybeat', color: '#9B7EDE', key: 'steadybeat', preview: 'music', beta: true },
-  { route: 'fastslow', color: '#2FB8AC', key: 'fastslow', preview: 'music', beta: true },
-  { route: 'samediff', color: '#E8564F', key: 'samediff', preview: 'music', beta: true },
+  { route: 'highlow', color: '#5DA9E8', key: 'highlow', preview: 'highlow', beta: true },
+  { route: 'bells', color: '#FFC24B', key: 'bells', preview: 'bells', beta: true },
+  { route: 'echobeat', color: '#E8874F', key: 'echobeat', preview: 'echobeat', beta: true },
+  { route: 'steadybeat', color: '#9B7EDE', key: 'steadybeat', preview: 'steadybeat', beta: true },
+  { route: 'fastslow', color: '#2FB8AC', key: 'fastslow', preview: 'fastslow', beta: true },
+  { route: 'samediff', color: '#E8564F', key: 'samediff', preview: 'samediff', beta: true },
 ];
 
 export const ALL_MENU_CARDS: CardDef[] = [...GAME_CARDS, ...WORD_CARDS, ...NUMBER_CARDS, ...MUSIC_CARDS];

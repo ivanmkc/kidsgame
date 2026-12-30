@@ -4,7 +4,7 @@ import React from "react";
 import { useLockdown } from "../lockdown";
 import { act, renderHook, render, screen, cleanup } from "@testing-library/react";
 import { MenuCard } from "../components/MenuCard";
-import { CardDef } from "../menuCards";
+import { ALL_MENU_CARDS, CardDef } from "../menuCards";
 import { afterEach, expect, test, vi } from "vitest";
 
 vi.mock("expo-font", () => ({
@@ -158,4 +158,21 @@ test("hidden reading games cannot open via a deep link or expose the length cont
   expect(screen.getByTestId("reading-count-1")).toBeTruthy();
   expect(screen.getByTestId("menu-missingletter")).toBeTruthy();
   act(() => result.current.setHiddenGames([]));
+});
+
+test.each(ALL_MENU_CARDS.map(card => card.route))(
+  "advertised route %s opens a game instead of falling back to the menu",
+  route => {
+    window.location.hash = `#/${route}`;
+    const { container } = render(<App />);
+    expect(screen.queryByTestId("menu-letters")).toBeNull();
+    expect(container.textContent?.trim()).toBeTruthy();
+  },
+);
+
+test("unimplemented Word Family links return safely to the menu", () => {
+  window.location.hash = "#/wordfamily";
+  render(<App />);
+  expect(screen.getByTestId("menu-letters")).toBeTruthy();
+  expect(screen.queryByTestId("menu-wordfamily")).toBeNull();
 });

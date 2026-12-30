@@ -38,7 +38,8 @@ export function previewFor(key: string, lang: Lang): React.ReactNode {
     return src ? <Image source={src} style={styles.preview} /> : <EscapePreview />;
   }
   if (key === 'carmode') return <CarModePreview />;
-  if (key === 'music') return <MusicPreview />;
+  const symbols = musicSymbols[key];
+  if (symbols) return <MusicPreview symbols={symbols} />;
 
   const scene =
     key === 'diff'
@@ -214,14 +215,21 @@ function CarModePreview() {
 }
 
 // Music Games preview: notes and instruments
-function MusicPreview() {
+const musicSymbols: Partial<Record<string, string[]>> = {
+  highlow: ['↗️', '🎵', '↘️'],
+  bells: ['🔔', '🔔', '🔔'],
+  echobeat: ['🥁', '➡️', '👏'],
+  steadybeat: ['💓', '💓', '💓'],
+  fastslow: ['🐢', '🐇'],
+  samediff: ['🎶', '❔', '🎶'],
+};
+
+function MusicPreview({ symbols }: { symbols: string[] }) {
   return (
-    <View style={[styles.iconRow, { backgroundColor: 'rgba(93,169,232,0.10)' }]}>
-      <Text style={{ fontSize: 30 }}>🎵</Text>
-      <Text style={{ fontSize: 34 }}>🔔</Text>
-      <Text style={{ fontSize: 30 }}>🥁</Text>
-      <Text style={{ fontSize: 34 }}>💓</Text>
-      <Text style={{ fontSize: 30 }}>🎶</Text>
+    <View style={styles.iconRow} aria-hidden>
+      {symbols.map((symbol, index) => (
+        <Text key={index} style={{ fontSize: 30 }}>{symbol}</Text>
+      ))}
     </View>
   );
 }

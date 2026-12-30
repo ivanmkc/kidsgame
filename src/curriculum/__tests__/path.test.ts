@@ -20,7 +20,8 @@ describe("CURRICULUM_PATH", () => {
   });
 
   it("maps music strand progressions", () => {
-    expect(CURRICULUM_PATH["musicbox"]).toBe("bells");
+    expect(CURRICULUM_PATH["musicbox"]).toBe("samediff");
+    expect(CURRICULUM_PATH["samediff"]).toBe("highlow");
     expect(CURRICULUM_PATH["highlow"]).toBe("bells");
     expect(CURRICULUM_PATH["bells"]).toBe("fastslow");
     expect(CURRICULUM_PATH["fastslow"]).toBe("echobeat");
@@ -32,8 +33,7 @@ describe("CURRICULUM_PATH", () => {
   });
 
   it("maps executive function strand progressions", () => {
-    expect(CURRICULUM_PATH["sticker"]).toBe("samediff");
-    expect(CURRICULUM_PATH["samediff"]).toBe("shadow");
+    expect(CURRICULUM_PATH["sticker"]).toBe("shadow");
     expect(CURRICULUM_PATH["shadow"]).toBe("diff");
     expect(CURRICULUM_PATH["diff"]).toBe("hidden");
     expect(CURRICULUM_PATH["hidden"]).toBe("oddone");

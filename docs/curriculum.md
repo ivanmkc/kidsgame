@@ -96,6 +96,7 @@ The thresholds are starting assumptions. To evaluate them, try a new profile, a 
 
 - `bells` - Music and Rhythm (Level 1)
 - `musicbox` - Music and Rhythm (Level 1)
+- `samediff` - Musical phrase comparison (Level 1), bridging Music Box and High or Low
 - `fastslow` - Music and Rhythm (Level 2)
 - `highlow` - Music and Rhythm (Level 2)
 - `steadybeat` - Music and Rhythm (Level 2)
@@ -108,7 +109,6 @@ The thresholds are starting assumptions. To evaluate them, try a new profile, a 
 
 ### Executive Function
 
-- `samediff` - Executive Function (Level 1)
 - `shadow` - Executive Function (Level 1)
 - `sticker` - Executive Function (Level 1)
 - `diff` - Executive Function (Level 1)

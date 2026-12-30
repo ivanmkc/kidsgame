@@ -29,7 +29,8 @@ export const CURRICULUM_PATH: Partial<Record<CardKey, CardKey>> = {
   balance: "sums",
 
   // Music and Rhythm
-  musicbox: "bells",
+  musicbox: "samediff",
+  samediff: "highlow",
   highlow: "bells",
   bells: "fastslow",
   fastslow: "echobeat",
@@ -39,8 +40,7 @@ export const CURRICULUM_PATH: Partial<Record<CardKey, CardKey>> = {
   carmode: "bingo",
 
   // Executive Function
-  sticker: "samediff",
-  samediff: "shadow",
+  sticker: "shadow",
   shadow: "diff",
   diff: "hidden",
   hidden: "oddone",

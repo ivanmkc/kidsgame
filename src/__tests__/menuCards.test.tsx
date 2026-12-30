@@ -1,5 +1,6 @@
 import { renderToString } from "react-dom/server";
 import React from "react";
+import { previewFor } from "../components/MenuPreviews";
 import { MenuCard } from "../components/MenuCard";
 import {
   GAME_CARDS,
@@ -347,11 +348,18 @@ test("Concept Match menu cards render localized titles and blurbs", () => {
   expect(mixedYueHtml).toContain("將字母、文字同顏色配成一對！");
 });
 
-test("WORD_CARDS registers Word Family card with beta: true and localized text", () => {
+test("music cards have distinct previews without their labels", () => {
+  const previews = MUSIC_CARDS.map(card => renderToString(<>{previewFor(card.preview, "en")}</>));
+  expect(new Set(previews).size).toBe(MUSIC_CARDS.length);
+});
+
+test("Word Family translations are ready but the unfinished route is hidden", () => {
   const onNavigate = vi.fn();
-  const wordfamilyCard = WORD_CARDS.find((c) => c.route === "wordfamily")!;
-  expect(wordfamilyCard).toBeDefined();
-  expect(wordfamilyCard.beta).toBe(true);
+  expect(WORD_CARDS.some(c => c.route === "wordfamily")).toBe(false);
+  const wordfamilyCard = {
+    route: "wordfamily", key: "wordfamily", color: "#9C6FD6", preview: "icons13", beta: true,
+  } as const;
+
 
   const enHtml = renderToString(
     <MenuCard
