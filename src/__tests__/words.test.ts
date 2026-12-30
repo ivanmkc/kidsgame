@@ -4,7 +4,7 @@ import { RHYME_WORDS, WORDS, soundsFor, wordFor } from '../curriculum/content';
 describe("RHYME_WORDS", () => {
   it("contains Level 2 minimal pairs with correct phonics and rhymeKeys", () => {
     const level2Words = [
-      { icon: "cap", en: "cap", letter: "C", sound: "kuh", rhymeKey: "ap" },
+      { icon: "cap", en: "cap", nameTwins: ["hat"], letter: "C", sound: "kuh", rhymeKey: "ap" },
       { icon: "cup", en: "cup", letter: "C", sound: "kuh", rhymeKey: "up" },
       { icon: "pan", en: "pan", letter: "P", sound: "puh", rhymeKey: "an" },
       { icon: "pen", en: "pen", letter: "P", sound: "puh", rhymeKey: "en" },
@@ -20,11 +20,12 @@ describe("RHYME_WORDS", () => {
   it("contains Level 3 words with correct phonics and rhymeKeys", () => {
     const level3Words = [
       { icon: "wig", en: "wig", letter: "W", sound: "wuh", rhymeKey: "ig" },
-      { icon: "dig", en: "dig", letter: "D", sound: "duh", rhymeKey: "ig" },
-      { icon: "big", en: "big", letter: "B", sound: "buh", rhymeKey: "ig" },
+      { icon: "dig", en: "dig", nameTwins: ["dog"], letter: "D", sound: "duh", rhymeKey: "ig" },
+      { icon: "big", en: "big", nameTwins: ["elephant"], letter: "B", sound: "buh", rhymeKey: "ig" },
       {
         icon: "block",
         en: "block",
+        nameTwins: ["box"],
         letter: "B",
         sound: "buh",
         rhymeKey: "ock",

@@ -233,8 +233,22 @@ describe("WinOverlay", () => {
     });
   });
 
-  it("does not render next-game button when route has no curriculum progression", () => {
+  it("offers Number Balance after Little Sums", () => {
     window.location.hash = "#/sums";
+    render(
+      <WinOverlay
+        visible={true}
+        message="Great job!"
+        onNext={vi.fn()}
+        onHome={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByTestId("next-game").textContent).toContain("Number Balance");
+  });
+
+  it("does not render next-game button when route has no curriculum progression", () => {
+    window.location.hash = "#/balance";
     render(
       <WinOverlay
         visible={true}
