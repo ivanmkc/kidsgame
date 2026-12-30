@@ -23,6 +23,11 @@ Agent runbook: `.claude/skills/storybook-pipeline/`.
 
 ## Games
 
+The [playthrough report](docs/collection-playtest.md) includes the results of
+five automated passes through the development catalog. Download the
+[offline checklist](docs/playtest-checklist.html) and open it locally for
+game-specific review tasks and exportable notes.
+
 The [menu catalog](src/menuCards.ts) defines the selectable activities.
 The [shipping script](tools/ship.sh) filters unfinished activities and scenes.
 See the [collection review](docs/collection-review.md) for design decisions
