@@ -130,11 +130,12 @@ describe("TapScene minimum touch target size", () => {
       />,
     );
 
-    // rawW = (10 + 16) * 1 = 26px -> min 44px. cx = 15. left = 15 - 22 = -7px.
+    // rawW = (10 + 16) * 1 = 26px -> min 44px. cx = 15. Clamp the padded area at the left edge.
     // rawH = (50 + 16) * 1 = 66px -> unchanged 66px. cy = 35. top = 35 - 33 = 2px.
     expect(html).toContain("width:44px");
     expect(html).toContain("height:66px");
-    expect(html).toContain("left:-7px");
+    expect(html).toContain("left:0px");
+    expect(html).not.toContain("left:-7px");
     expect(html).toContain("top:2px");
   });
 

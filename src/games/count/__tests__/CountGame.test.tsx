@@ -681,7 +681,8 @@ describe("CountGame stage critter positioning", () => {
     const size = parseFloat(critter.style.width);
 
     // Corner sprite must be padded away from the stage card top and right edges
-    expect(top).toBe(STAGE_PADDING);
+    // A four-pixel inset within the cell protects the badge at the top.
+    expect(top).toBeCloseTo(STAGE_PADDING + 4);
     expect(left).toBe(stageW - STAGE_PADDING - size);
 
     // Tapping renders the checkmark badge at top: -4, right: -4

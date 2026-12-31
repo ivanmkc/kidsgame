@@ -18,4 +18,3 @@ describe("Scene hit areas", () => {
     }
   });
 });
-
