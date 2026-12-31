@@ -1,3 +1,4 @@
+import { Prop } from "../../components/Playroom";
 import { isMuted } from "../../sound";
 import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -204,11 +205,12 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
   };
 
   const { width, height } = useWindowDimensions();
-  const { bellSize, gap, shortH } = bellsLayout(
+  const { bellSize: baseSize, gap, shortH } = bellsLayout(
     width,
     height,
     round.bells.length,
   );
+  const bellSize = width>=680 && height>=560 ? Math.max(baseSize, Math.floor(Math.min(222, width*.8/round.bells.length-16,(height-300)/(1.12+.2*(round.bells.length-1))))) : baseSize;
 
   const earPulse = useRef(new Animated.Value(1)).current;
   const bellBounce = useRef(new Animated.Value(0)).current;
@@ -314,15 +316,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                 ]}
               >
                 {phase === "listen" || wrongFlash ? (
-                  <Animated.Text
-                    style={[
-                      styles.statusEmoji,
-                      shortH && styles.statusEmojiShort,
-                      { transform: [{ scale: earPulse }] },
-                    ]}
-                  >
-                    👂
-                  </Animated.Text>
+                  <Animated.View style={{ transform: [{ scale: earPulse }] }}><Prop art="listener" size={height<530?30:50}/></Animated.View>
                 ) : (
                   <Text
                     style={[
@@ -402,7 +396,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
             >
               <Pressable
                 onPress={() => onBellTap(i)}
-                testID={`bell-${i}`}
+                testID={`bell-${i}`} nativeID={glowIdx===i?"bell-lit":undefined}
                 accessibilityRole="button"
                 accessibilityLabel={bellLabel(i, lang)}
                 style={({ pressed }) => [
@@ -410,22 +404,18 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                   {
                     width: bellSize,
                     height:bellSize*1.12, borderTopLeftRadius:bellSize/2,borderTopRightRadius:bellSize/2,
-                    backgroundColor: bell.color,
+                    backgroundColor: "transparent",
                     borderColor: glowIdx === i ? colors.paper : bell.color,
                     opacity: phase === "listen" && glowIdx !== i ? 0.5 : 1,
                   },
-                  phase === "play" && !wrongFlash && shadows.glowGold,
                   glowIdx === i && styles.bellGlow,
                   pressed && styles.pressed,
                 ]}
               >
-                <View pointerEvents="none" style={{position:"absolute",top:-bellSize*.16,width:bellSize*.34,height:bellSize*.32,borderWidth:bellSize*.07,borderColor:"#ac6b2c",borderRadius:bellSize*.18,zIndex:-1}}/>
-                <View pointerEvents="none" style={{position:"absolute",top:"12%",left:"18%",width:"15%",height:"24%",borderRadius:bellSize*.1,backgroundColor:"#ffffff77",transform:[{rotate:"24deg"}]}}/>
-                <View style={{marginTop:bellSize*.18,backgroundColor:"#fff6d2",width:bellSize*.44,height:bellSize*.44,borderRadius:bellSize*.22,justifyContent:"center"}}>
-                  <Text style={[styles.bellText, {fontSize:bellSize*.26,color:"#462e39"}]}>{BELL_MARKS[i]}</Text>
+                <Prop art={["bell-red","bell-yellow","bell-green","bell-teal","bell-purple"][i]} size={bellSize}/>
+                <View pointerEvents="none" style={{position:"absolute",top:"43%",backgroundColor:"#fff6d2",width:bellSize*.27,height:bellSize*.27,borderRadius:bellSize*.14,justifyContent:"center"}}>
+                  <Text style={[styles.bellText, {fontSize:bellSize*.175,color:"#462e39"}]}>{BELL_MARKS[i]}</Text>
                 </View>
-                <View pointerEvents="none" style={{position:"absolute",bottom:-bellSize*.07,width:bellSize*.32,height:bellSize*.16,borderRadius:bellSize*.1,backgroundColor:"#834920"}}/>
-                <View pointerEvents="none" style={{position:"absolute",bottom:0,width:bellSize*1.03,height:bellSize*.17,borderRadius:bellSize*.08,backgroundColor:bell.color,borderBottomWidth:bellSize*.055,borderBottomColor:"#43282755",borderTopWidth:2,borderTopColor:"#ffffff8a"}}/>
                 {sparkKey > 0 && (
                   <SparkleBurst
                     trigger={`${sparkKey}-${i}`}
@@ -481,7 +471,7 @@ const styles = StyleSheet.create({
   yourTurnCard: { borderColor: colors.green, backgroundColor: "#E8F5E9" },
   wrongCard: {
     borderColor: colors.red,
-    backgroundColor: "rgba(232,86,79,0.12)",
+    backgroundColor: "#ffe8e2",
   },
   statusEmoji: { fontSize: 30 },
   statusEmojiShort: { fontSize: 24 },
@@ -513,10 +503,8 @@ const styles = StyleSheet.create({
   bellRow: { flexDirection: "row", gap: 14, alignItems: "flex-end",marginTop:16 },
   bell: {
     borderRadius: 20,
-    borderWidth: 4,
     alignItems: "center",
     justifyContent: "center",
-    ...shadows.soft,
   },
   bellGlow: {
     shadowColor: colors.paper,

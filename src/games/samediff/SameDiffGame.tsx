@@ -1,3 +1,4 @@
+import { Prop } from "../../components/Playroom";
 import { useLearning } from "../../curriculum/learning";
 import {GALLERY} from "../../assets/images";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -537,14 +538,10 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.pickEmoji,
-                      isLandscape && styles.pickEmojiLandscape,
-                    ]}
-                  >
-                    👯
-                  </Text>
+                  <View pointerEvents="none" style={{flexDirection:"row",justifyContent:"center"}}>
+                    <Prop art="up" size={Math.min(isLandscape?42:52, (width-98)/4)}/>
+                    <Prop art="up" size={Math.min(isLandscape?42:52, (width-98)/4)}/>
+                  </View>
                   <Text
                     style={[
                       styles.pickLabel,
@@ -600,14 +597,10 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.pickEmoji,
-                      isLandscape && styles.pickEmojiLandscape,
-                    ]}
-                  >
-                    🔀
-                  </Text>
+                  <View pointerEvents="none" style={{flexDirection:"row",justifyContent:"center"}}>
+                    <Prop art="up" size={Math.min(isLandscape?42:52, (width-98)/4)}/>
+                    <Prop art="down" size={Math.min(isLandscape?42:52, (width-98)/4)}/>
+                  </View>
                   <Text
                     style={[
                       styles.pickLabel,

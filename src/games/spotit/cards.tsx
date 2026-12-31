@@ -70,7 +70,7 @@ export function SpotCard({
   lang?: Lang;
 }) {
   return (
-    <View style={[styles.card, shadows.sticker, { width: size, height: size, borderRadius: size / 2, borderColor: tint }]}>
+    <View nativeID={`disc-${testIDPrefix}`} style={[styles.card, shadows.sticker, { width: size, height: size, borderRadius: size / 2, borderColor: tint }]}>
       <View pointerEvents="none" style={{position:"absolute",top:4,left:4,right:4,bottom:4,borderRadius:size/2,borderWidth:2,borderStyle:"dashed",borderColor:tint,opacity:.5}}/>
       {card.map((sym, i) => {
         const slot = slots[i];

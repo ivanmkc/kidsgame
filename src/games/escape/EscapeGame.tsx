@@ -428,7 +428,7 @@ export function EscapeGame({
       }
     >
       <ScrollView contentContainerStyle={styles.wrap}>
-        <View
+        <View nativeID="picture-frame"
           onLayout={(e) => {
             framePos.current = {
               x: e.nativeEvent.layout.x,
@@ -634,7 +634,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 8,
   },
-  trayEmpty: { fontFamily: fonts.bodyReg, fontSize: 14, color: colors.inkSoft },
+  trayEmpty: { fontFamily: fonts.bodyReg, fontSize: 16, color: colors.ink },
   trayItem: {
     width: 62,
     height: 62,

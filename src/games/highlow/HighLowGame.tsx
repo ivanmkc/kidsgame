@@ -398,7 +398,14 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
 
   const visiblePitch = showContour || phase === "celebrate";
   const renderMelodyDots = (allFilled: boolean) => (
-    <View style={[styles.melodyDotRow, { height: layout.melodyDotRowHeight }]}>
+    <View nativeID="pitch-staff" style={[styles.melodyDotRow, { height: layout.melodyDotRowHeight }]}>
+      {visiblePitch && (allFilled || listenNote === 1) && (
+        <View pointerEvents="none" style={{
+          position:"absolute", width:Math.hypot(52,40), height:4, borderRadius:2,
+          backgroundColor:"#ad8ed1",
+          transform:[{rotate:melodyDotOffsetY(round,0)>0 ? "-37.6deg" : "37.6deg"}],
+        }}/>
+      )}
       <View
         testID="melody-dot-0"
         style={[
@@ -538,7 +545,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                 >
                   <Image source={GALLERY.up} accessible={false} resizeMode="contain" style={{width:birdSize,height:birdSize}}/>
                   <View style={{flexDirection:"row",alignItems:"center",gap:5}}>
-                  <Text style={{fontSize:layout.pickLabelFontSize}}>↗️</Text>
+                  <Text style={{fontSize:layout.pickLabelFontSize,color:"#185887",fontWeight:"900"}}>↗️</Text>
                   <Text
                     adjustsFontSizeToFit
                     numberOfLines={1}
@@ -583,7 +590,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                 >
                   <Image source={GALLERY.down} accessible={false} resizeMode="contain" style={{width:birdSize,height:birdSize}}/>
                   <View style={{flexDirection:"row",alignItems:"center",gap:5}}>
-                  <Text style={{fontSize:layout.pickLabelFontSize}}>↘️</Text>
+                  <Text style={{fontSize:layout.pickLabelFontSize,color:"#923D15",fontWeight:"900"}}>↘️</Text>
                   <Text
                     adjustsFontSizeToFit
                     numberOfLines={1}

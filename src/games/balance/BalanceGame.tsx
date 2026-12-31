@@ -128,7 +128,7 @@ export function BalanceGame({ onHome, difficulty, lang }: Props) {
       }
     >
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={[styles.wholeBox, shadows.sticker]}>
+        <View nativeID="whole" style={[styles.wholeBox, shadows.sticker]}>
           <Text testID="balance-total" style={styles.wholeLabel}>
             {t(lang, 'shell.balance.title')}: {round.total}
           </Text>
@@ -139,14 +139,12 @@ export function BalanceGame({ onHome, difficulty, lang }: Props) {
           </View>
         </View>
 
-        <View style={styles.partsRow}>
+        <View nativeID="parts" style={styles.partsRow}>
           <View style={[styles.partBox, shadows.soft]}>
-            <Text testID="balance-left" style={styles.partLabel}>
+            <Text testID="balance-left" style={isLeftMissing && !revealed ? styles.questionMark : styles.partLabel}>
               {isLeftMissing && !revealed ? '?' : round.leftCount}
             </Text>
-            {isLeftMissing && !revealed ? (
-              <Text style={styles.questionMark}>?</Text>
-            ) : (
+            {isLeftMissing && !revealed ? null : (
               <View style={styles.itemsRowSmall}>
                 {Array.from({ length: round.leftCount }).map((_, i) => (
                   <Image key={i} source={iconSource} style={styles.iconSmallStyle} />
@@ -156,12 +154,10 @@ export function BalanceGame({ onHome, difficulty, lang }: Props) {
           </View>
 
           <View style={[styles.partBox, shadows.soft]}>
-            <Text testID="balance-right" style={styles.partLabel}>
+            <Text testID="balance-right" style={isRightMissing && !revealed ? styles.questionMark : styles.partLabel}>
               {isRightMissing && !revealed ? '?' : round.rightCount}
             </Text>
-            {isRightMissing && !revealed ? (
-              <Text style={styles.questionMark}>?</Text>
-            ) : (
+            {isRightMissing && !revealed ? null : (
               <View style={styles.itemsRowSmall}>
                 {Array.from({ length: round.rightCount }).map((_, i) => (
                   <Image key={i} source={iconSource} style={styles.iconSmallStyle} />

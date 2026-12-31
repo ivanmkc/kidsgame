@@ -77,7 +77,7 @@ export function TapScene({
   const MIN_TOUCH = 44; // minimum touch target in display px (Apple HIG / WCAG)
 
   return (
-    <Animated.View
+    <Animated.View nativeID="picture-frame"
       style={[
         styles.frame,
         shadows.sticker,

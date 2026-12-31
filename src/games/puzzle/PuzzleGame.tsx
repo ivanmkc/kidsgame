@@ -239,7 +239,7 @@ export function PuzzleGame({
       }
     >
       <View style={styles.center}>
-        <View
+        <View nativeID="picture-frame"
           style={[
             styles.board,
             shadows.sticker,
@@ -361,9 +361,9 @@ const styles = StyleSheet.create({
   },
   hint: {
     fontFamily: fonts.bodyReg,
-    color: colors.inkSoft,
-    fontSize: 13,
-    marginTop: 8,
+    color: "#fff4d9",
+    fontSize: 15,
+    marginTop: 14,
     textAlign: "center",
   },
 });

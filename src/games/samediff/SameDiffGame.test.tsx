@@ -73,7 +73,7 @@ describe("SameDiffGame UI", () => {
     vi.useRealTimers();
   });
 
-  it("Different choice button renders neutral comparison symbol 🔀 instead of negative 🙅", () => {
+  it("shows a pair of matching birds and a pair of different birds", () => {
     vi.useFakeTimers();
     render(<SameDiffGame onHome={() => {}} difficulty="easy" lang="en" />);
 
@@ -82,7 +82,10 @@ describe("SameDiffGame UI", () => {
     });
 
     const diffButton = screen.getByTestId("samediff-diff");
-    expect(diffButton.textContent).toContain("🔀");
+    const art = (button: HTMLElement) =>
+      Array.from(button.querySelectorAll('[data-testid^="prop-"]'), el => el.getAttribute('data-testid'));
+    expect(art(screen.getByTestId("samediff-same"))).toEqual(["prop-up","prop-up"]);
+    expect(art(diffButton)).toEqual(["prop-up","prop-down"]);
     expect(diffButton.textContent).not.toContain("🙅");
 
     vi.useRealTimers();
@@ -827,8 +830,8 @@ describe("SameDiffGame UI", () => {
     const diffBtn = screen.getByTestId("samediff-diff");
 
     // Before any tap, neither button should contain sparkle emojis
-    expect(sameBtn.textContent).toBe("👯Same");
-    expect(diffBtn.textContent).toBe("🔀Different");
+    expect(sameBtn.textContent).toBe("Same");
+    expect(diffBtn.textContent).toBe("Different");
 
     // Wrong pick: tapping 'different' when answer is 'same'
     act(() => {
@@ -836,8 +839,8 @@ describe("SameDiffGame UI", () => {
     });
 
     // Neither button should sparkle on wrong pick
-    expect(sameBtn.textContent).toBe("👯Same");
-    expect(diffBtn.textContent).toBe("🔀Different");
+    expect(sameBtn.textContent).toBe("Same");
+    expect(diffBtn.textContent).toBe("Different");
 
     // Wait for wrong penalty timer
     act(() => {
@@ -852,7 +855,7 @@ describe("SameDiffGame UI", () => {
     // During transition, only the correct button has celebration sparkles
     expect(sameBtn.textContent).toContain("✨");
     expect(sameBtn.textContent).toContain("⭐");
-    expect(diffBtn.textContent).toBe("🔀Different");
+    expect(diffBtn.textContent).toBe("Different");
 
     // Advance to round 2 pick phase
     act(() => {
@@ -863,8 +866,8 @@ describe("SameDiffGame UI", () => {
     const r2DiffBtn = screen.getByTestId("samediff-diff");
 
     // In round 2 before tap, neither button should sparkle
-    expect(r2SameBtn.textContent).toBe("👯Same");
-    expect(r2DiffBtn.textContent).toBe("🔀Different");
+    expect(r2SameBtn.textContent).toBe("Same");
+    expect(r2DiffBtn.textContent).toBe("Different");
 
     // Correct pick for round 2: tapping 'different'
     act(() => {
@@ -872,7 +875,7 @@ describe("SameDiffGame UI", () => {
     });
 
     // Only 'different' sparkles in round 2 transition
-    expect(r2SameBtn.textContent).toBe("👯Same");
+    expect(r2SameBtn.textContent).toBe("Same");
     expect(r2DiffBtn.textContent).toContain("✨");
     expect(r2DiffBtn.textContent).toContain("⭐");
 

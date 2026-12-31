@@ -1,3 +1,4 @@
+import { Prop } from "../../components/Playroom";
 import { useLearning } from "../../curriculum/learning";
 import { GALLERY } from "../../assets/images";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -41,8 +42,9 @@ interface Props {
 
 export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
   const learning = useLearning();
-  const { height } = useWindowDimensions();
-  const { circleSize, gap } = steadyBeatLayout(height);
+  const { width, height } = useWindowDimensions();
+  const { circleSize: baseSize, gap } = steadyBeatLayout(height);
+  const circleSize = width>=680 && height>=560 ? Math.max(baseSize, Math.floor(Math.min(334, width*.6, (height-250)*.7))) : baseSize;
   useLangEpoch(lang);
   const langRef = useRef(lang);
   langRef.current = lang;
@@ -279,12 +281,8 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
     >
       <View testID="steadybeat-board" style={[styles.board, { gap }]}>
         {phase === "listen" ? (
-          <View style={[styles.statusCard, shadows.soft]}>
-            <Animated.Text
-              style={[styles.statusEmoji, { transform: [{ scale: earPulse }] }]}
-            >
-              👂
-            </Animated.Text>
+          <View nativeID="beat-cue" style={[styles.statusCard, shadows.soft]}>
+            <Animated.View style={{ transform: [{ scale: earPulse }] }}><Prop art="listener" size={height<530?30:50}/></Animated.View>
             <Text style={styles.statusText}>
               {t(lang, "music.listen" as never)}
             </Text>
@@ -308,11 +306,11 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
             </View>
           </View>
         ) : phase === "result" ? (
-          <View style={[styles.statusCard, shadows.soft]}>
+          <View nativeID="beat-cue" style={[styles.statusCard, shadows.soft]}>
             <View style={styles.resultRow}>{resultStars}</View>
           </View>
         ) : (
-          <View style={[styles.statusCard, shadows.soft, styles.yourTurnCard]}>
+          <View nativeID="beat-cue" style={[styles.statusCard, shadows.soft, styles.yourTurnCard]}>
             <Text style={styles.statusEmoji}>👆</Text>
             <Text style={styles.statusText}>
               {t(lang, "music.yourTurn" as never)}
@@ -452,7 +450,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   circlePressed: { transform: [{ scale: 0.92 }] },
-  circleDimmed: { opacity: 0.45 },
+  circleDimmed: { opacity: 0.76 },
   circleFlash: {
     borderColor: colors.gold,
     backgroundColor: "#B89FED",

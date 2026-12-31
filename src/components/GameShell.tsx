@@ -7,7 +7,8 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import { Mark, Scenery } from './Storybook';
+import { Mark } from './Storybook';
+import { Playroom } from './Playroom';
 import { prefersReducedMotion } from '../motion';
 import { FeedbackChip } from './Feedback';
 import { sfx } from '../sound';
@@ -46,11 +47,11 @@ export function GameShell({
 }: Props) {
   const langCtx = useContext(LangContext);
   const { width, height } = useWindowDimensions();
-  const small = width < 680;
+  const small = width < 760;
   const short = height < 480;
   return (
-    <View style={styles.root}>
-      <Scenery game={langCtx?.game} />
+    <View nativeID={`play-${langCtx?.game ?? "game"}`} style={styles.root}>
+      <Playroom game={langCtx?.game ?? ""} />
       <View
         testID="game-banner"
         style={[
@@ -86,7 +87,7 @@ export function GameShell({
             <Text style={styles.backLabel}>{t(lang, 'shell.levels')}</Text>
           ) : null}
         </Pressable>
-        <View style={[styles.titles, { minWidth: small ? 116 : 210 }]}>
+        <View nativeID="play-title" style={[styles.titles, { minWidth: small ? 116 : 210 }]}>
           <Text
             accessibilityRole="header"
             style={[styles.title, small && { fontSize: 18, lineHeight: 21 }]}
@@ -107,14 +108,14 @@ export function GameShell({
           ) : null}
         </View>
         {(!small || short) && right ? (
-          <View style={styles.right}>{right}</View>
+          <View nativeID="play-score" style={styles.right}>{right}</View>
         ) : null}
         {langCtx ? (
           <LangCycleChip lang={langCtx.lang} onCycle={langCtx.onCycle} />
         ) : null}
         <FeedbackChip compact lang={lang} />
         {small && !short && right ? (
-          <View
+          <View nativeID="play-score"
             style={[styles.right, { width: '100%', justifyContent: 'center' }]}
           >
             {right}
@@ -126,7 +127,7 @@ export function GameShell({
   );
 }
 
-// Compact 44px lang chip: globe + current-language emoji (🌐🌸). Tap cycles
+// Compact language control. Tap cycles
 // through en→ja→cmn→yue exactly like the home-menu chip.
 function LangCycleChip({ lang, onCycle }: { lang: Lang; onCycle: () => void }) {
   const meta = LANGS.find((l) => l.id === lang);
@@ -176,7 +177,7 @@ export function ScoreChip({
     ? Math.min(1, Number(progress[1]) / Math.max(1, Number(progress[2])))
     : 0;
   return (
-    <Animated.View
+    <Animated.View nativeID="round-counter"
       style={[
         styles.chip,
         compact && { paddingHorizontal: 8 },
@@ -184,8 +185,9 @@ export function ScoreChip({
       ]}
     >
       {progress && !compact && (
-        <View style={styles.track}>
+        <View nativeID="round-track" style={styles.track}>
           <View style={[styles.fill, { width: `${fraction * 100}%` }]} />
+          {Array.from({ length: Math.min(12, Number(progress[2]))-1 }, (_,i) => <View key={i} style={{position:'absolute', left:`${100*(i+1)/Math.min(12,Number(progress[2]))}%`, top:0, bottom:0, width:2, backgroundColor:'#fff3cd'}}/>)}
         </View>
       )}
       <Text style={styles.chipText} testID={testID}>

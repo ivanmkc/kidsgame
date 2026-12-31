@@ -29,12 +29,12 @@ export function ReadingScreen({ lang, letterCount, onHome, mode, board }: Readin
     right={<ScoreChip label={`★ ${state.solved} / ${ROUNDS}`} testID="reading-score" />}>
     <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: compact ? 4 : 20 }}>
       <View testID="reading-round" style={{ alignItems: 'center', gap: compact ? 8 : 22 }}>
-        {!compact && !quiet && <Text style={{ color: colors.inkSoft, fontFamily: fonts.body, fontSize: 19, textAlign: 'center' }}>
+        {!compact && !quiet && <Text style={{ color: "#fff7d8", fontFamily: fonts.body, fontSize: 19, textAlign: 'center' }}>
           {t(lang, doors ? 'card.phonicsdoors.blurb' : 'card.missingletter.blurb')}
         </Text>}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           {(quiet || controller.showModel) && <Text testID="reading-model" style={{
-            fontSize: compact ? 28 : 36, fontFamily: fonts.display, color: colors.ink,
+            fontSize: compact ? 28 : 36, fontFamily: fonts.display, color: "#fff7d8",
           }}>{state.round.target}</Text>}
           <ReadingAudioButton lang={lang} replay={replay} disabled={state.phase !== 'choosing'}
             muted={quiet} onEnable={() => setQuiet(false)} />

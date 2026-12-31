@@ -323,6 +323,11 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
               isLandscape && styles.progressWrapLandscape,
             ]}
           >
+            <View nativeID="bead-string" pointerEvents="none" style={{flexDirection:'row',gap:4,alignSelf:'center'}}>
+              {Array.from({length:round.n}, (_, i) => (
+                <View key={i} style={{width:14,height:14,borderRadius:7,borderWidth:2,borderColor:"#155663",backgroundColor:tapped.filter(x=>x>0).length>i ? "#10b599" : "#fffbe9"}}/>
+              ))}
+            </View>
             <Text
               style={[styles.hint, isLandscape && styles.hintLandscape]}
               testID="count-progress"

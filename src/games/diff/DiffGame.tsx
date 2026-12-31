@@ -478,8 +478,8 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontFamily: fonts.displayMed,
-    color: colors.inkSoft,
-    marginBottom: 2,
+    color: "#fff4d9",
+    marginBottom: 8,
   },
   hintSlot: {
     height: 44,

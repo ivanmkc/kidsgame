@@ -1,3 +1,4 @@
+import { playroomStyles } from "./playroomStyles";
 import React from "react";
 import { Platform } from "react-native";
 
@@ -9,6 +10,7 @@ export function BookMotion() {
     "style",
     null,
     `
+${playroomStyles()}
 [data-testid="box-title"], [data-testid="box-title"] * {
  paint-order:stroke fill;
  -webkit-text-stroke:.105em #fff9df;

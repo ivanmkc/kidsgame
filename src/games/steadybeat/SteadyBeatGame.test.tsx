@@ -1152,13 +1152,13 @@ it("renders all 8 tap progress dots in tap phase on compact landscape viewport w
   vi.useRealTimers();
 });
 
-it("renders default 180px circle and 28px gap on standard viewport", () => {
+it("renders tablet 334px circle and 28px gap on standard viewport", () => {
   setViewport(1024, 768);
   render(<SteadyBeatGame onHome={() => {}} difficulty="easy" lang="en" />);
 
   const circle = screen.getByTestId("steadybeat-circle");
-  expect(circle.style.width).toBe("180px");
-  expect(circle.style.height).toBe("180px");
+  expect(circle.style.width).toBe("334px");
+  expect(circle.style.height).toBe("334px");
 
   const board = screen.getByTestId("steadybeat-board");
   expect(board.style.gap).toBe("28px");

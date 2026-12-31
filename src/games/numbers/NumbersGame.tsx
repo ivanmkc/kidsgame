@@ -1,3 +1,4 @@
+import { Prop } from "../../components/Playroom";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -311,12 +312,9 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
           ]}
           testID={`numbers-prompt-${round.targetKey}`}
         >
-          <Animated.Text
-            style={[styles.speakerIcon, { transform: [{ scale: pulse }] }]}
-            testID="speaker-icon"
-          >
-            {isMuted() ? "🔎" : "🔊"}
-          </Animated.Text>
+          <Animated.View testID="speaker-icon" style={{transform:[{scale:pulse}]}}>
+            {isMuted() ? <Prop art="pearl" size={40}/> : <Text style={styles.speakerIcon}>🔊</Text>}
+          </Animated.View>
           <View style={styles.promptTextContainer}>
             <Text style={styles.promptText}>{showNumber ? round.displayText : "?"}</Text>
             {caption ? <Text style={styles.caption}>{caption}</Text> : null}

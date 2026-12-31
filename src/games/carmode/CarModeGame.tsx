@@ -395,7 +395,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
   const done = isComplete(state);
   const bgColor = PACK_COLORS[packId];
   const { width, height } = useWindowDimensions();
-  const buttonSize = Math.min(width, height) * 0.5;
+  const buttonSize = Math.min(width*.86, height*.58);
 
   useEffect(() => {
     if (state.phase === "gap" || state.phase === "reveal") {
@@ -447,7 +447,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
       }
     >
       <View
-        style={[styles.surface, hasStarted && { backgroundColor: bgColor }]}
+        style={styles.surface}
         testID="carmode-surface"
       >
         {!done && (
@@ -464,6 +464,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
               </Text>
             )}
             <Animated.View
+              nativeID={hasStarted?"driver":undefined}
               testID={boopFlash ? "carmode-boop-flash" : undefined}
               style={[
                 styles.bigButton,
@@ -478,8 +479,12 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
                 isWrong && styles.bigButtonWrong,
               ]}
             >
+              {hasStarted && <>
+                <Image accessible={false} resizeMode="contain" source={GALLERY.wheel} style={{position:"absolute",width:buttonSize,height:buttonSize}}/>
+                <View pointerEvents="none" style={{position:"absolute",width:buttonSize*.59,height:buttonSize*.59,borderRadius:buttonSize*.3,backgroundColor:isRight?"#92eba2":isWrong?"#ffb7ac":boopFlash?"#fff8cd":bgColor,borderWidth:5,borderColor:"#fff1c3"}}/>
+              </>}
               {!hasStarted ? <Image testID="carmode-start-art" source={GALLERY.carmode} accessible={false} style={{width:buttonSize*.75,height:buttonSize*.49,borderRadius:buttonSize*.22}}/> : <Text
-                style={styles.phaseEmoji}
+                style={[styles.phaseEmoji,{fontSize:Math.min(60,buttonSize*.16)}]}
                 testID={
                   isRight
                     ? "carmode-emoji-right"
@@ -500,7 +505,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
                             ? "🔄"
                             : "👆"}
               </Text>}
-              <Text style={styles.phaseText}>
+              <Text style={[styles.phaseText,hasStarted && {maxWidth:buttonSize*.5,fontSize:Math.min(28,buttonSize*.072),marginTop:0}]}>
                 {!hasStarted
                   ? t(lang, "carmode.tap")
                   : state.phase === "prompt"

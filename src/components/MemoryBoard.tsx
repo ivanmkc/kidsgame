@@ -71,6 +71,7 @@ function CardBack({ size }: { size: number }) {
         borderRadius: radius,
       }}
     >
+      <Image accessible={false} source={GALLERY.velvet} resizeMode="stretch" style={{ ...StyleSheet.absoluteFill, width:"100%", height:"100%", borderRadius: radius, opacity: 0.48 }} />
       <View
         style={{
           position: "absolute",
@@ -213,7 +214,7 @@ export function MemoryBoard({
         ? 3
         : 4;
   const rows = Math.ceil(count / cols);
-  const gap = 12;
+  const gap = width >= 850 && count<=8 ? 18 : 12;
   const availW = Math.min(width - 32, 1100) - extraPaddingW;
   const availH = height - 84 - extraPaddingH;
   const cardW = Math.max(
@@ -221,7 +222,7 @@ export function MemoryBoard({
     Math.min(
       (availW - (cols - 1) * gap) / cols,
       (availH - (rows - 1) * gap) / rows / 1.15,
-      150,
+      width >= 850 && height >= 680 ? 222 : 150,
     ),
   );
 

@@ -1,3 +1,4 @@
+import { Prop } from "../../components/Playroom";
 import { useLearning } from "../../curriculum/learning";
 import { GALLERY } from "../../assets/images";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -42,10 +43,11 @@ interface Props {
 export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
   const learning = useLearning();
   const { width, height } = useWindowDimensions();
-  const { drumSize, gap, shortH } = echoBeatLayout(
+  const { drumSize: baseSize, gap, shortH } = echoBeatLayout(
     width,
     height,
   );
+  const drumSize = width>=680 && height>=560 ? Math.max(baseSize, Math.floor(Math.min(334, width*.6, (height-250)*.7))) : baseSize;
   const total = roundsToWin(difficulty);
   const rngRef = useRef(makeRng(Math.floor(Math.random() * 1e9)));
   const [round, setRound] = useState<EchoBeatRound>(() =>
@@ -367,22 +369,14 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
     >
       <View testID="echobeat-board" style={[styles.board, { gap }]}>
         {phase === "listen" ? (
-          <View
+          <View nativeID="beat-cue"
             style={[
               styles.statusCard,
               shadows.soft,
               shortH && styles.statusCardShort,
             ]}
           >
-            <Animated.Text
-              style={[
-                styles.statusEmoji,
-                shortH && styles.statusEmojiShort,
-                { transform: [{ scale: earPulse }] },
-              ]}
-            >
-              👂
-            </Animated.Text>
+            <Animated.View style={{ transform: [{ scale: earPulse }] }}><Prop art="listener" size={height<530?30:50}/></Animated.View>
             <Text style={[styles.statusText, shortH && styles.statusTextShort]}>
               {t(lang, "music.listen" as never)}
             </Text>
@@ -395,7 +389,7 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
             />
           </View>
         ) : (
-          <View
+          <View nativeID="beat-cue"
             style={[
               styles.statusCard,
               shadows.soft,
@@ -533,7 +527,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   drumPressed: { transform: [{ scale: 0.92 }] },
-  drumDimmed: { opacity: 0.45 },
+  drumDimmed: { opacity: 0.76 },
   drumFlash: {
     borderColor: colors.gold,
     backgroundColor: "#FFA25B",

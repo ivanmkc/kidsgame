@@ -395,7 +395,7 @@ describe("BellsGame", () => {
     // During the 800ms wrong flash penalty: status card says "Listen..." not "Your turn!", replay button hidden
     expect(screen.queryByText("Your turn!")).toBeNull();
     expect(statusCard.textContent).toContain("Listen...");
-    expect(statusCard.textContent).toContain("👂");
+    expect(statusCard.contains(screen.getByTestId("prop-listener"))).toBe(true);
     expect(screen.queryByTestId("replay-button")).toBeNull();
 
     // Advance 800ms to end wrong flash and restart demo

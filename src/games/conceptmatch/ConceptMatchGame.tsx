@@ -184,7 +184,11 @@ export function ConceptMatchGame({
             accessibilityLabel={{en:"Show partner symbols",ja:"ペアのしるし",cmn:"配对标记",yue:"配對標記"}[lang]}
             testID="pair-symbols" style={[styles.captionsToggle,{minHeight:44,justifyContent:"center",backgroundColor:symbols?"#bbefd9":"white"}]}
             onPress={()=>{learning.hint();setSymbols(v=>!v)}}>
-            <Text style={{fontSize:18}}>◆◆ {symbols?"✓":"+"}</Text>
+            <View style={{flexDirection:"row",gap:4,alignItems:"center"}}>
+              {[0,1].map(n=><View key={n} style={{backgroundColor:"#246e74",borderRadius:4,width:16,height:21,alignItems:"center",justifyContent:"center"}}>
+                <Text style={{color:"#fff0b0",fontSize:12}}>◆</Text></View>)}
+              <Text style={{fontSize:16,color:"#154659"}}>{symbols?"✓":"+"}</Text>
+            </View>
           </Pressable>
           {audible && !won && !isMuted() && (
             <Pressable testID="concept-replay" accessibilityRole="button"
