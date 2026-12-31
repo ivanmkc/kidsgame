@@ -663,7 +663,7 @@ describe("SpellGame", () => {
     render(<SpellGame onHome={() => {}} difficulty="hard" lang="en" />);
 
     const tile = screen.getByTestId("spell-tile-1");
-    expect(tile.style.width).toBe("28px");
+    expect(tile.style.width).toBe("50px");
     const slot = screen.getByTestId("spell-slot-0");
     expect(slot.style.width).toBe("24px");
   });
@@ -706,14 +706,14 @@ describe("SpellGame", () => {
     render(<SpellGame onHome={() => {}} difficulty="hard" lang="en" />);
 
     const tile = screen.getByTestId("spell-tile-1");
-    // With 360px viewport and 8 tiles, tileSize is 32.25px.
-    // borderRadius scales to Math.min(16, Math.round(32.25 * 0.22)) = 7px.
-    // fontSize scales to Math.min(32, Math.round(32.25 * 0.55)) = 18px.
-    expect(tile.style.width).toBe("32.25px");
-    expect(tile.style.borderRadius).toBe("7px");
+    // The eight-tile rack now wraps into two rows of four. The height
+    // budget limits each piece to 60px. Eight would overflow one row.
+    expect(tile.style.width).toBe("60px");
+    expect(tile.parentElement?.parentElement?.style.width).toBe("270px");
+    expect(tile.style.borderRadius).toBe("13px");
 
     const tileText = within(tile).getByText("Z");
-    expect(tileText.style.fontSize).toBe("18px");
+    expect(tileText.style.fontSize).toBe("32px");
   });
 
   it("caps tile font size and border radius at default maximums on wide viewport", () => {
@@ -792,7 +792,7 @@ describe("SpellGame", () => {
     expect(slot.style.width).toBe("48px");
 
     const tile = screen.getByTestId("spell-tile-1");
-    expect(tile.style.width).toBe("51.2px");
+    expect(tile.style.width).toBe("51px");
   });
 
   describe("language switch safety", () => {

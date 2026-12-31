@@ -24,7 +24,9 @@ import { isMuted, say, sayThen, sfx, stopNarration } from "../../sound";
 import {
   CountRound,
   applyTap,
-  countLayout, gridFor,
+  countLayout,
+  gridFor,
+  positionInCell,
   countSettings,
   critterLabel,
   applyPickAnswer,
@@ -45,12 +47,6 @@ interface Props {
  * picks the numeral. Pre-readers play entirely by ear; the numerals on the
  * answer buttons are just glyphs to match the ones they hear.
  */
-function alignCell(percent: number, cells: number) {
-  const step = 100 / cells;
-  const center = (Math.floor(percent / step) + 0.5) * step;
-  return center + (percent - center) * 0.15;
-}
-
 export function CountGame({ onHome, difficulty, lang }: Props) {
   const learning = useLearning();
   const { epoch, isValid } = useLangEpoch(lang);
@@ -208,7 +204,12 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
   );
   const promptText = t(lang, "shell.count.prompt");
 
-  const critterSize = Math.max(44, idealSize);
+  const { cols, rows } = gridFor(round.n);
+  const insideW = stageW - 2 * STAGE_PADDING;
+  const insideH = stageH - 2 * STAGE_PADDING;
+  const critterSize = Math.max(44, Math.min(
+    idealSize, Math.floor(insideW / cols - 8), Math.floor(insideH / rows - 8),
+  ));
   return (
     <GameShell
       title={t(lang, "shell.count.title")}
@@ -245,9 +246,8 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
           <View pointerEvents="none" style={styles.stitching}/>
           {round.positions.map((p, i) => {
             const { left, top } = spriteLT(
-              // Soften jitter on compact trays to keep neighboring taps distinct.
-              idealSize < 48 ? alignCell(p.x, gridFor(round.n).cols) : p.x,
-              idealSize < 48 ? alignCell(p.y, gridFor(round.n).rows) : p.y,
+              positionInCell(p.x, cols, insideW, critterSize),
+              positionInCell(p.y, rows, insideH, critterSize),
               critterSize,
               stageW,
               stageH,

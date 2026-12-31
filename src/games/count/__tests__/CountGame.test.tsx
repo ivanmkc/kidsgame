@@ -1170,3 +1170,14 @@ describe("CountGame mobile landscape layout", () => {
     }
   });
 });
+
+describe("touch separation", () => {
+  it("keeps the facing edges of neighboring animals at least 8px apart", () => {
+    for (const [span, cells, size] of [[345,4,58],[256,4,44],[200,3,44]]) {
+      const left = countLogic.positionInCell(0.72 * 100 / cells, cells, span, size);
+      const right = countLogic.positionInCell(1.28 * 100 / cells, cells, span, size);
+      expect(((right-left)*span/100)-size).toBeGreaterThanOrEqual(7.999);
+    }
+  });
+});
+

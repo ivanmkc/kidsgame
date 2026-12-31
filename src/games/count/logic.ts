@@ -136,6 +136,15 @@ export function scatterPositions(
   return shuffle(rng, cells).slice(0, n);
 }
 
+// Keep four pixels clear on either side of a cell boundary, even when
+// two randomly scattered animals both move towards that boundary.
+export function positionInCell(percent: number, cells: number, span: number, size: number) {
+  const step = 100 / cells;
+  const center = (Math.floor(percent / step) + 0.5) * step;
+  const jitter = Math.max(0, (step - 100 * (size + 8) / Math.max(1, span)) / 2);
+  return Math.max(center - jitter, Math.min(center + jitter, percent));
+}
+
 /** Three unique choices in [1..upper], answer always included. */
 export function makeCountChoices(
   rng: Rng,
