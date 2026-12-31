@@ -1,6 +1,6 @@
 import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { useWindowDimensions, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SHAPE_ICONS, SPOTIT_ICONS, RHYME_SPRITES } from "../../assets/images";
 import { GameShell, ScoreChip } from "../../components/GameShell";
 import { FlipCard, MemoryBoard } from "../../components/MemoryBoard";
@@ -50,6 +50,8 @@ export function ConceptMatchGame({
   useLangEpoch(lang);
 
   const [symbols, setSymbols] = useState(false);
+  const {width}=useWindowDimensions();
+  const compact=width<460;
   const [captions, setCaptions] = useState(isMuted);
   const [roundKey, setRoundKey] = useState(0);
   const [board, setBoard] = useState<ConceptMatchCard[]>(() =>
@@ -177,7 +179,7 @@ export function ConceptMatchGame({
       onBack={onHome ?? (() => {})}
       lang={lang}
       right={
-        <View style={styles.headerRight}>
+        <View style={[styles.headerRight,compact&&{gap:5}]}>
           <Pressable accessibilityRole="switch" accessibilityState={{checked:symbols}}
             accessibilityLabel={{en:"Show partner symbols",ja:"ペアのしるし",cmn:"配对标记",yue:"配對標記"}[lang]}
             testID="pair-symbols" style={[styles.captionsToggle,{minHeight:44,justifyContent:"center",backgroundColor:symbols?"#bbefd9":"white"}]}
@@ -197,21 +199,22 @@ export function ConceptMatchGame({
               onPress={() => setCaptions((c) => !c)}
               testID="captions-toggle"
               accessibilityRole="button"
-              hitSlop={12}
+              accessibilityLabel={t(lang, "listenchoose.captions")}
+              accessibilityState={{selected:captions}}
               style={({ pressed }) => [
                 styles.captionsToggle,
                 pressed && { opacity: 0.6 },
               ]}
             >
               <Text style={styles.captionsToggleText}>
-                💬 {t(lang, "listenchoose.captions")}:{" "}
+                💬 {compact?"":t(lang, "listenchoose.captions")+": "}
                 {t(lang, captions ? "listenchoose.on" : "listenchoose.off")}
               </Text>
             </Pressable>
           )}
           <ScoreChip
             label={`🧠 ${matchedPairs}/${totalPairs}`}
-            testID="concept-score"
+            testID="concept-score" compact={compact}
           />
         </View>
       }
@@ -380,7 +383,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
     backgroundColor: "rgba(255,255,255,0.6)",
     borderRadius: 999,
-    paddingHorizontal: 12,
+    paddingHorizontal: 7,
     paddingVertical: 8,
     alignItems: "center",
     justifyContent: "center",
@@ -441,6 +444,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyReg,
     color: colors.inkSoft,
     fontSize: 15,
-    paddingTop: 10,
+    backgroundColor:"#fffdf2",paddingHorizontal:12,paddingVertical:3,marginTop:4,borderRadius:14,
   },
 });

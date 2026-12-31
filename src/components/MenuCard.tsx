@@ -1,196 +1,171 @@
+import React from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Example } from "./Example";
 import { difficultyDetail } from "../curriculum/details";
 import { useLearning } from "../curriculum/learning";
-import React, { useEffect, useRef } from "react";
-import { Animated, AccessibilityInfo, Pressable, StyleSheet, Text, View } from "react-native";
 import { CardDef } from "../menuCards";
 import { Lang } from "../lang";
 import { t } from "../i18n";
 import { colors, fonts, shadows } from "../theme";
+import { GALLERY } from "../assets/images";
+import { Mark } from "./Storybook";
 
-export function MenuCard(props: {
+export function MenuCard({
+  g,
+  summary,
+  lang,
+  cardWidth: width,
+  onNavigate,
+  preview,
+}: {
   g: CardDef;
   summary?: string;
   lang: Lang;
   cardWidth: number;
   onNavigate: (route: string) => void;
-  preview: React.ReactNode;
+  preview?: React.ReactNode;
 }) {
-  const g = props.g;
-  const lang = props.lang;
-  const cardWidth = props.cardWidth;
-  const onNavigate = props.onNavigate;
-  const preview = props.preview;
-
   const learning = useLearning();
   const level = learning.suggestedLevel(g.key);
-  const detail = props.summary ?? difficultyDetail(g.key, level, lang,
-    learning.automatic ? learning.report(g.key)?.evidence ?? [] : undefined);
+  const detail =
+    summary ??
+    difficultyDetail(
+      g.key,
+      level,
+      lang,
+      learning.automatic ? (learning.report(g.key)?.evidence ?? []) : undefined,
+    );
+  const info = detail ? `${t(lang, `filter.${level}`)} · ${detail}` : "";
   const title = t(lang, `card.${g.key}.title` as const);
   const blurb = t(lang, `card.${g.key}.blurb` as const);
-  const onPress = () => onNavigate(g.route);
-  const testID = `menu-${g.route}`;
-
+  const start = () => onNavigate(g.route);
+  const testID = "menu-" + g.route;
+  const compact = width < 218;
   return (
-    <View style={{width:cardWidth}}>
-    <GameCard
-      lang={lang}
-      detail={detail ? `${t(lang, `filter.${level}`)} · ${detail}` : ""}
-      color={g.color}
-      title={title}
-      blurb={blurb}
-      onPress={onPress}
-      testID={testID}
-      preview={preview}
-      width={cardWidth}
-      beta={g.beta}
-    />
-    <Example game={g.key} lang={lang} start={onPress}/>
+    <View style={{ width }}>
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        onPress={start}
+        accessibilityLabel={`${title}${g.beta ? " " + t(lang, "badge.beta") : ""} — ${blurb}`}
+        accessibilityHint={info || undefined}
+        style={({ pressed }) => [
+          s.card,
+          shadows.sticker,
+          { borderRadius: compact ? 21 : 28 },
+          pressed && { transform: [{ scale: 0.965 }] },
+        ]}
+      >
+        <View
+          aria-hidden
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{
+            height: Math.round(width * (compact ? 0.63 : 0.535)),
+            borderRadius: compact ? 16 : 23,
+            overflow: "hidden",
+            backgroundColor: colors.blush,
+          }}
+        >
+          {GALLERY[g.key] ? (
+            <Image
+              source={GALLERY[g.key]}
+              resizeMode="cover"
+              style={{ width: "100%", height: "100%" }}
+              accessible={false}
+            />
+          ) : (
+            preview
+          )}
+        </View>
+        {g.beta && (
+          <View style={s.beta} testID={testID + "-beta"}>
+            <Text style={s.betaText}>{t(lang, "badge.beta")}</Text>
+          </View>
+        )}
+        <View
+          style={[
+            s.caption,
+            {
+              paddingHorizontal: compact ? 5 : 11,
+              minHeight: compact ? 66 : 78,
+            },
+          ]}
+        >
+          <View style={{ flex: 1 }}>
+            <Text
+              style={[
+                s.title,
+                {
+                  fontSize: compact ? 16 : width < 262 ? 19 : 22,
+                  lineHeight: compact ? 18 : 25,
+                },
+              ]}
+              numberOfLines={2}
+            >
+              {title}
+            </Text>
+            {!!info && (
+              <Text
+                style={[s.detail, { fontSize: compact ? 11 : 14 }]}
+                numberOfLines={2}
+                testID={testID + "-detail"}
+              >
+                {info}
+              </Text>
+            )}
+          </View>
+          {!compact && (
+            <View style={s.play}>
+              <Mark name="play" size={18} color="white" />
+            </View>
+          )}
+        </View>
+      </Pressable>
+      <Example game={g.key} lang={lang} start={start} />
     </View>
   );
 }
-
-function GameCard({
-  lang,
-  color,
-  title,
-  blurb,
-  preview,
-  onPress,
-  testID,
-  width,
-  beta,
-  detail,
-}: {
-  lang: Lang;
-  color: string;
-  title: string;
-  blurb: string;
-  preview: React.ReactNode;
-  onPress: () => void;
-  testID: string;
-  width: number;
-  detail: string;
-  beta?: boolean;
-}) {
-  const pulse = useRef(new Animated.Value(1)).current;
-  const previous = useRef(detail);
-  useEffect(() => {
-    if (!detail || detail === previous.current) return;
-    previous.current = detail;
-    let active = true;
-    AccessibilityInfo.isReduceMotionEnabled().then(reduce => {
-      if (!active || reduce) return;
-      Animated.sequence([
-        Animated.timing(pulse, { toValue: 1.07, duration: 110, useNativeDriver: true }),
-        Animated.timing(pulse, { toValue: 1, duration: 160, useNativeDriver: true }),
-      ]).start();
-    }).catch(() => {});
-    return () => {
-      active = false;
-      pulse.stopAnimation();
-      pulse.setValue(1);
-    };
-  }, [detail, pulse]);
-  const accessibilityLabel = beta
-    ? `${title} ${t(lang, "badge.beta")} — ${blurb}`
-    : `${title} — ${blurb}`;
-
-  return (
-    <Pressable
-      onPress={onPress}
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityHint={detail || undefined}
-      style={({ pressed }) => [
-        styles.gameCard,
-        shadows.sticker,
-        { borderColor: color, width },
-        pressed && styles.pressed,
-      ]}
-    >
-      {/* decorative preview: keep it out of the accessible name */}
-      <View
-        style={styles.previewWrap}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        aria-hidden
-      >
-        {preview}
-      </View>
-      {detail ? (
-        <Animated.Text
-          style={[styles.detail, { transform: [{ scale: pulse }], maxWidth: beta ? "62%" : "92%" }]}
-          testID={`${testID}-detail`}
-        >{detail}</Animated.Text>
-      ) : null}
-      {beta ? (
-        <View style={styles.betaBadge} testID={`${testID}-beta`}>
-          <Text style={styles.betaBadgeText}>{t(lang, "badge.beta")}</Text>
-        </View>
-      ) : null}
-      <View style={styles.cardBody}>
-        <Text style={[styles.gameTitle, { color }]}>{title}</Text>
-        <Text style={styles.gameBlurb}>{blurb}</Text>
-      </View>
-      <View style={[styles.playBadge, { backgroundColor: color }]}>
-        <Text style={styles.playBadgeText}>{t(lang, "menu.play")}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
-const styles = StyleSheet.create({
-  gameCard: {
-    backgroundColor: colors.paper,
-    borderRadius: 26,
-    borderWidth: 4,
-    overflow: "hidden",
+const s = StyleSheet.create({
+  card: {
+    backgroundColor: "#fffdf4",
+    padding: 5,
+    flex: 1,
+    borderBottomWidth: 4,
+    borderBottomColor: "#e3d5b5",
   },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
-  previewWrap: { height: 104, backgroundColor: colors.blush },
-  detail: {
-    position: "absolute", top: 8, left: 8,
-    backgroundColor: colors.paper, color: colors.ink,
-    fontFamily: fonts.display, fontSize: 13,
-    borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4,
+  caption: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingTop: 8,
+    paddingBottom: 5,
   },
-  betaBadge: {
+  title: { color: colors.ink, fontFamily: fonts.display },
+  detail: { color: colors.inkSoft, fontFamily: fonts.body, marginTop: 2 },
+  play: {
+    width: 39,
+    height: 39,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 24,
+    backgroundColor: "#138179",
+    borderBottomColor: "#0d6359",
+    borderBottomWidth: 3,
+  },
+  beta: {
     position: "absolute",
-    top: 10,
-    right: 10,
-    backgroundColor: "rgba(60,45,70,0.85)",
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    top: 14,
+    left: 14,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    backgroundColor: "#312953d9",
   },
-  betaBadgeText: {
-    color: colors.gold,
+  betaText: {
+    color: "#fff4c4",
     fontFamily: fonts.display,
-    fontSize: 12,
-    letterSpacing: 1.5,
-  },
-  cardBody: { paddingHorizontal: 18, paddingVertical: 12, paddingRight: 86 },
-  gameTitle: { fontSize: 22, fontFamily: fonts.display },
-  gameBlurb: {
-    fontSize: 13,
-    fontFamily: fonts.bodyReg,
-    color: colors.inkSoft,
-    marginTop: 1,
-  },
-  playBadge: {
-    position: "absolute",
-    right: 14,
-    bottom: 14,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  playBadgeText: {
-    color: "#fff",
-    fontFamily: fonts.display,
-    fontSize: 15,
-    letterSpacing: 1,
+    fontSize: 11,
+    letterSpacing: 0.8,
   },
 });

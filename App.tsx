@@ -1,13 +1,12 @@
+import { BookMotion } from "./src/components/BookMotion";
 import { Learning, useBook } from './src/curriculum/learning';
 import { CURRICULUM_PATH } from './src/curriculum/path';
 import { Baloo2_600SemiBold, Baloo2_800ExtraBold } from '@expo-google-fonts/baloo-2';
 import { Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Animated,
-  Image,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -17,7 +16,8 @@ import {
   useWindowDimensions,
   Platform,
 } from 'react-native';
-import { UI_IMAGES } from './src/assets/images';
+import { Mark, Scenery, Masthead, ShelfTabs, type Shelf, s as book } from './src/components/Storybook';
+import { Guide } from './src/components/Example';
 import { track } from './src/analytics';
 import { Lang, LANGS, loadLang, nextLang, saveLang } from './src/lang';
 import { t } from './src/i18n';
@@ -39,8 +39,6 @@ import { ListenChooseGame } from './src/games/listenchoose/ListenChooseGame';
 import { FeedbackChip } from './src/components/Feedback';
 import { MenuCard } from "./src/components/MenuCard";
 import { LangContext } from './src/components/GameShell';
-import { FilterCycleChip } from './src/components/ScenePicker';
-import { TwinkleField } from './src/components/Sparkles';
 import { DiffGame } from './src/games/diff/DiffGame';
 import { HiddenGame } from './src/games/hidden/HiddenGame';
 import { MemoryGame } from './src/games/memory/MemoryGame';
@@ -62,13 +60,12 @@ import { SameDiffGame } from './src/games/samediff/SameDiffGame';
 import { RulesGame } from './src/games/rules/RulesGame';
 import { SpotItGame } from './src/games/spotit/SpotItGame';
 import { ConceptMatchGame } from './src/games/conceptmatch/ConceptMatchGame';
-import { previewFor } from './src/components/MenuPreviews';
 import { KGB_BUILD } from './src/assets/build';
 import { DifficultyFilter, loadFilter, nextFilter, saveFilter } from './src/difficulty';
 import { useTwoPlayer } from './src/multiplayer';
 import { isMuted, say, setMuted, sfx, setSpeechLang, stopNarration } from './src/sound';
 import { routeParts, useRoute } from './src/nav';
-import { colors, fonts } from './src/theme';
+import { colors, fonts, shadows } from './src/theme';
 import { useLockdown, effectiveLang, visibleCards } from './src/lockdown';
 import { AdultGate } from './src/components/AdultGate';
 import { LockdownSettings } from './src/components/LockdownSettings';
@@ -129,6 +126,7 @@ export default function App() {
     Nunito_600SemiBold,
     Nunito_700Bold,
   });
+  const [shelf, setShelf] = useState<Shelf>('all');
   const [shortListening, setShortListening] = useState(false);
   const [readingCount, setReadingCount] = useState(loadReadingLetterCount);
   const [filter, setFilter] = useState<DifficultyFilter>(() => loadFilter());
@@ -177,6 +175,7 @@ export default function App() {
   return (
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
+      <BookMotion/>
       <LangContext.Provider value={{ lang, onCycle: cycleLangLocked, game: screen }}>
       <Learning.Provider key={screen === 'menu' ? 'menu' : key} value={learning}>
       {screen === 'phonicsdoors' && <PhonicsDoorsGame key={`doors-${readingCount}`} onHome={goHome} lang={lang} letterCount={readingCount} />}
@@ -192,7 +191,7 @@ export default function App() {
       {screen === 'balance' && <BalanceGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'sums' && <SumsGame onHome={goHome} difficulty={difficulty} lang={lang} />}
       {screen === 'menu' && (
-        <Menu shortListening={shortListening} setShortListening={setShortListening} readingCount={readingCount} onReadingCount={n => { setReadingCount(n); saveReadingLetterCount(n); }}
+        <Menu shelf={shelf} setShelf={setShelf} shortListening={shortListening} setShortListening={setShortListening} readingCount={readingCount} onReadingCount={n => { setReadingCount(n); saveReadingLetterCount(n); }}
           suggestion={suggestion} player={player} switchPlayer={() => { setSuggestion(undefined); setShortListening(false); switchPlayer(); }} filter={filter} onPickFilter={pickFilter} onNavigate={navigate} twoPlayer={twoPlayer} onToggleTwoPlayer={setTwoPlayer} lang={lang} onCycleLang={cycleLangLocked} lockdown={lockdown} />
       )}
       {screen === 'spotit' && <SpotItGame onHome={goHome} difficulty={difficulty} twoPlayerEnabled={twoPlayer} lang={lang} />}
@@ -301,11 +300,27 @@ export default function App() {
 }
 
 function Menu({
-  shortListening, setShortListening, readingCount, onReadingCount,
-  suggestion, player, switchPlayer,
-  filter, onPickFilter, onNavigate, twoPlayer, onToggleTwoPlayer, lang, onCycleLang, lockdown,
+  shelf,
+  setShelf,
+  shortListening,
+  setShortListening,
+  readingCount,
+  onReadingCount,
+  suggestion,
+  player,
+  switchPlayer,
+  filter,
+  onPickFilter,
+  onNavigate,
+  twoPlayer,
+  onToggleTwoPlayer,
+  lang,
+  onCycleLang,
+  lockdown,
 }: {
   lang: Lang;
+  shelf: Shelf;
+  setShelf: (name: Shelf) => void;
   shortListening: boolean;
   setShortListening: (short: boolean) => void;
   readingCount: LetterCount;
@@ -324,20 +339,37 @@ function Menu({
   const [muted, setMutedState] = React.useState(isMuted());
   const [showGate, setShowGate] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const deckOrder = ['memory','cm-shapes','cm-animals','cm-picspeak','cm-colors','cm-letters','cm-picword','cm-numdots','cm-numhan','cm-mixed'];
+  const deckOrder = [
+    'memory',
+    'cm-shapes',
+    'cm-animals',
+    'cm-picspeak',
+    'cm-colors',
+    'cm-letters',
+    'cm-picword',
+    'cm-numdots',
+    'cm-numhan',
+    'cm-mixed',
+  ];
   const regular = (g: CardDef) => !deckOrder.includes(g.route);
   const games = visibleCards(GAME_CARDS, lockdown.state.hiddenGames);
   const words = visibleCards(WORD_CARDS, lockdown.state.hiddenGames);
   const numbers = visibleCards(NUMBER_CARDS, lockdown.state.hiddenGames);
   const visGames = games.filter(regular);
   const visWords = words.filter(regular);
-  const numberOrder = ['count','numbers','compare','sums','balance'];
-  const visNumbers = numbers.filter(regular).sort((a,b)=>numberOrder.indexOf(a.route)-numberOrder.indexOf(b.route));
-  const matching = [...games, ...words, ...numbers].filter(g => !regular(g)).sort((a,b)=>deckOrder.indexOf(a.route)-deckOrder.indexOf(b.route));
+  const numberOrder = ['count', 'numbers', 'compare', 'sums', 'balance'];
+  const visNumbers = numbers
+    .filter(regular)
+    .sort((a, b) => numberOrder.indexOf(a.route) - numberOrder.indexOf(b.route));
+  const matching = [...games, ...words, ...numbers]
+    .filter((g) => !regular(g))
+    .sort((a, b) => deckOrder.indexOf(a.route) - deckOrder.indexOf(b.route));
   const visMusic = visibleCards(MUSIC_CARDS, lockdown.state.hiddenGames);
-  const listening = visMusic.filter(g => ['highlow', 'fastslow', 'samediff'].includes(g.route));
-  const performing = visMusic.filter(g => !listening.includes(g));
-  const next = [...visWords, ...visGames, ...visMusic, ...visNumbers, ...matching].find(g => g.route === suggestion);
+  const listening = visMusic.filter((g) => ['highlow', 'fastslow', 'samediff'].includes(g.route));
+  const performing = visMusic.filter((g) => !listening.includes(g));
+  const next = [...visWords, ...visGames, ...visMusic, ...visNumbers, ...matching].find(
+    (g) => g.route === suggestion,
+  );
   const toggleMute = () => {
     const m = !muted;
     setMuted(m);
@@ -345,158 +377,223 @@ function Menu({
     if (m) stopNarration(); // 🔇 must silence the CURRENT voice too
     if (!m) sfx.good();
   };
-  const { width, height } = useWindowDimensions();
-  const isLandscape = width > height;
-  const cardWidth = isLandscape ? Math.min(430, (Math.min(width, 1100) - 72) / 2) : Math.min(460, width - 32);
-
+  const { width } = useWindowDimensions();
+  const small = width < 760;
+  const narrow = width < 480;
+  const margin = small ? 10 : 28;
+  const span = Math.min(1160, width - 2 * margin);
+  const columns = span >= 1010 ? 4 : span >= 660 ? 3 : 2;
+  const gap = narrow ? 10 : small ? 14 : 22;
+  const cardWidth = Math.floor((span - gap * (columns - 1)) / columns);
+  const visible = {
+    all: true,
+    explore: !!visGames.length,
+    words: !!visWords.length,
+    numbers: !!visNumbers.length,
+    pairs: !!matching.length,
+    music: !!visMusic.length,
+  };
+  const selected = visible[shelf] ? shelf : 'all';
+  const show = (name: Shelf) => visible[name] && (selected === 'all' || selected === name);
+  const label = LANGS.find((l) => l.id === lang)?.label ?? '';
+  const tool = [book.tool, shadows.soft, narrow && { paddingHorizontal: 7 }];
+  const grid = (cards: CardDef[], summary?: string) => (
+    <View style={[styles.cards, { gap, width: span }]}>
+      {cards.map((g) => (
+        <MenuCard
+          key={g.route}
+          g={g}
+          lang={lang}
+          cardWidth={cardWidth}
+          onNavigate={onNavigate}
+          summary={summary}
+        />
+      ))}
+    </View>
+  );
+  const heading = (name: Shelf, text: string) =>
+    selected === 'all' && (
+      <View style={[styles.sectionHead, shadows.soft]}>
+        <Mark name={name} />
+        <Text style={styles.activityTitle}>{text}</Text>
+      </View>
+    );
   return (
-    <AppBackground>
-      <TwinkleField count={9} />
-      <ScrollView contentContainerStyle={styles.menu}>
-        <Reveal delay={0}>
-          <View style={styles.headerRow}>
-            <BobbingLogo small={isLandscape} />
-            <View style={{ alignItems: isLandscape ? 'flex-start' : 'center', flexShrink: 1, minWidth: 0, maxWidth: '100%' }}>
-              <Text style={styles.heading}>{t(lang, 'menu.heading')}</Text>
-              <View style={styles.diffRow}>
-                <Pressable testID="player-cycle" accessibilityRole="button"
-                  accessibilityLabel={t(lang, 'menu.player', { n: player + 1 })}
-                  style={[styles.diffChip, styles.soundChip]} onPress={switchPlayer}>
-                  <Text style={styles.diffText}>{player ? '🐼 2' : '🐰 1'}</Text>
-                </Pressable>
-                <FilterCycleChip filter={filter} onCycle={() => onPickFilter(nextFilter(filter))} verbose lang={lang} />
-                <Pressable
-                  onPress={lockdown.allowedLangs.length > 1 ? onCycleLang : undefined}
-                  testID="lang-cycle"
-                  accessibilityRole="button"
-                  accessibilityLabel={t(lang, 'a11y.langCycle', { name: LANGS.find((l) => l.id === lang)?.label ?? '' })}
-                  style={[styles.diffChip, styles.soundChip, lockdown.allowedLangs.length <= 1 && { opacity: 0.5 }]}
-                  disabled={lockdown.allowedLangs.length <= 1}
-                >
-                  <Text style={styles.diffText}>{LANGS.find((l) => l.id === lang)?.emoji} {LANGS.find((l) => l.id === lang)?.label}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={toggleMute}
-                  testID="sound-toggle"
-                  accessibilityRole="button"
-                  accessibilityLabel={muted ? t(lang, 'a11y.soundOn') : t(lang, 'a11y.soundOff')}
-                  style={[styles.diffChip, styles.soundChip]}
-                >
-                  <Text style={styles.diffText}>{muted ? t(lang, 'chip.muted') : t(lang, 'chip.sound')}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => {
-                    const on = !twoPlayer;
-                    onToggleTwoPlayer(on);
-                    sfx.tap();
-                    // Spoken cue stays English on purpose — voice clips are keyed
-                    // per language elsewhere; this trigger only speaks in EN.
-                    if (on) say('Two player mode is on!');
-                  }}
-                  testID="mp-toggle"
-                  accessibilityRole="button"
-                  accessibilityLabel={t(lang, 'a11y.twoPlayer')}
-                  style={[styles.diffChip, styles.soundChip, twoPlayer && styles.diffChipOn]}
-                >
-                  <Text style={[styles.diffText, twoPlayer && styles.diffTextOn]}>{twoPlayer ? t(lang, 'chip.twoPlayersOn') : t(lang, 'chip.twoPlayers')}</Text>
-                </Pressable>
-              </View>
-            </View>
+    <View style={styles.bg}>
+      <Scenery menu />
+      <ScrollView contentContainerStyle={[styles.menu, { paddingHorizontal: margin }]}>
+        <View style={[styles.headerRow, { maxWidth: 1280 }]}>
+          <View style={styles.tools}>
+            <Pressable
+              testID="player-cycle"
+              accessibilityRole="button"
+              accessibilityLabel={t(lang, 'menu.player', { n: player + 1 })}
+              style={tool}
+              onPress={switchPlayer}
+            >
+              <Guide game={player ? 'spotit' : 'letters'} size={30} />
+              <Text style={book.toolText}>{player + 1}</Text>
+            </Pressable>
+            <Pressable
+              testID="difficulty-cycle"
+              accessibilityRole="button"
+              accessibilityLabel={t(lang, 'a11y.diffCycle', { name: t(lang, `filter.${filter}`) })}
+              onPress={() => onPickFilter(nextFilter(filter))}
+              style={tool}
+            >
+              <Mark name="level" size={17} color="#126b65" />
+              <Text style={book.toolText}>
+                {narrow && filter === 'all'
+                  ? { en: 'Auto', ja: '自動', cmn: '自动', yue: '自動' }[lang]
+                  : t(lang, narrow ? `filter.${filter}` : `filter.${filter}Levels`)}
+              </Text>
+            </Pressable>
           </View>
-        </Reveal>
-        {next && <Pressable testID="suggested-game" accessibilityRole="button"
-          style={[styles.diffChip, { backgroundColor: next.color }]} onPress={() => onNavigate(next.route)}>
-          <Text style={styles.diffText}>🚀 {t(lang, `card.${next.key}.title` as const)}</Text>
-        </Pressable>}
-        {visGames.length > 0 && (
-        <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
-          {visGames.map((g, i) => (
-            <Reveal key={g.route} delay={120 + i * 80}>
-              <MenuCard g={g} lang={lang} cardWidth={cardWidth} onNavigate={onNavigate} preview={previewFor(g.preview, lang)} />
-            </Reveal>
-          ))}
-        </View>
-        )}
-        {visWords.length > 0 && (<>
-        <Reveal delay={200}><Text style={styles.sectionHead}>{t(lang, 'menu.word')}</Text></Reveal>
-        {visWords.some(g => g.key === 'phonicsdoors' || g.key === 'missingletter') &&
-          <ReadingLengthPicker value={readingCount} onChange={onReadingCount} lang={lang} />}
-        <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
-          {visWords.map((g, i) => (
-            <Reveal key={g.route} delay={160 + i * 80}>
-              <MenuCard g={g} lang={lang} cardWidth={cardWidth} onNavigate={onNavigate} preview={previewFor(g.preview, lang)} />
-            </Reveal>
-          ))}
-        </View>
-        </>)}
-        {visNumbers.length > 0 && (<>
-        <Reveal delay={220}><Text style={styles.sectionHead}>{t(lang, 'menu.number')}</Text></Reveal>
-        <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
-          {visNumbers.map((g, i) => (
-            <Reveal key={g.route} delay={180 + i * 80}>
-              <MenuCard g={g} lang={lang} cardWidth={cardWidth} onNavigate={onNavigate} preview={previewFor(g.preview, lang)} />
-            </Reveal>
-          ))}
-        </View>
-        </>)}
-        {matching.length > 0 && <>
-          <Text style={styles.sectionHead}>{t(lang, 'activity.match')}</Text>
-          <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
-            {matching.map(g => (
-              <MenuCard key={g.route} g={g} lang={lang} cardWidth={cardWidth} onNavigate={onNavigate} preview={previewFor(g.preview, lang)} />
-            ))}
-          </View>
-        </>}
-        {visMusic.length > 0 && <>
-          <Text style={styles.sectionHead}>{t(lang, 'menu.music')}</Text>
-          {[listening, performing].map((group, index) => group.length > 0 && (
-            <View key={index} style={{ alignItems: 'center', width: '100%', gap: 8 }}>
-              <Text style={styles.activityTitle}>{t(lang, index === 0 ? 'activity.listen' : 'activity.play')}</Text>
-              {index === 0 && <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
-                {[true, false].map(short => (
-                  <Pressable key={String(short)} testID={short ? 'listen-short' : 'listen-full'}
-                    accessibilityRole="button" accessibilityState={{ selected: shortListening === short }}
-                    onPress={() => setShortListening(short)}
-                    style={[styles.diffChip, { minHeight: 48 }, shortListening === short && styles.diffChipOn]}>
-                    <Text style={[styles.diffText, shortListening === short && styles.diffTextOn]}>{shortListening === short ? '✓ ' : ''}{t(lang, short ? 'activity.quick' : 'activity.full')}</Text>
-                  </Pressable>
-                ))}
-              </View>}
-              <View style={[styles.cards, { maxWidth: isLandscape ? 1100 : 460 }]}>
-                {group.map(g => (
-                  <MenuCard key={g.route} g={g} lang={lang} cardWidth={cardWidth} onNavigate={onNavigate}
-                    summary={index === 0 && shortListening ? t(lang, 'detail.rounds', { n: 3 }) : undefined}
-                    preview={previewFor(g.preview, lang)} />
-                ))}
-              </View>
-            </View>
-          ))}
-        </>}
-        <Reveal delay={240}>
-          <View style={styles.grownups}>
-            <Text style={styles.grownupsHead}>{t(lang, 'menu.grownups')}</Text>
-            <View style={styles.grownupsRow}>
-              <InstallChip lang={lang} />
-              <ShareChip lang={lang} />
-              <FeedbackChip lang={lang} />
-              <Pressable
-                onPress={() => setShowGate(true)}
-                testID="parental-controls"
-                accessibilityRole="button"
-                accessibilityLabel="Parental Controls"
-                style={({ pressed }) => [styles.grownupsBtn, pressed && { opacity: 0.8 }]}
-              >
-                <Text style={styles.grownupsBtnText}>
-                  Parental Controls{lockdown.isActive ? ' (active)' : ''}
+          <View style={styles.tools}>
+            <Pressable
+              testID="mp-toggle"
+              accessibilityRole="button"
+              accessibilityLabel={t(lang, 'a11y.twoPlayer')}
+              accessibilityState={{ selected: twoPlayer }}
+              style={[...tool, twoPlayer && styles.diffChipOn]}
+              onPress={() => {
+                onToggleTwoPlayer(!twoPlayer);
+                sfx.tap();
+                if (!twoPlayer) say(lang === 'en' ? 'Two player mode is on!' : t(lang, 'a11y.twoPlayer'));
+              }}
+            >
+              <Mark name="players" />
+              {!small && (
+                <Text style={book.toolText}>
+                  {t(lang, twoPlayer ? 'chip.twoPlayersOn' : 'chip.twoPlayers').replace(/^[^\p{L}\p{N}]+/u, '')}
                 </Text>
-              </Pressable>
-            </View>
+              )}
+            </Pressable>
+            <Pressable
+              testID="lang-cycle"
+              accessibilityRole="button"
+              accessibilityLabel={t(lang, 'a11y.langCycle', { name: label })}
+              onPress={onCycleLang}
+              disabled={lockdown.allowedLangs.length <= 1}
+              style={[...tool, lockdown.allowedLangs.length <= 1 && { opacity: 0.65 }]}
+            >
+              <Mark name="globe" size={20} />
+              {!narrow && <Text style={book.toolText}>{label}</Text>}
+            </Pressable>
+            <Pressable
+              testID="sound-toggle"
+              accessibilityRole="button"
+              onPress={toggleMute}
+              style={tool}
+              accessibilityLabel={muted ? t(lang, 'a11y.soundOn') : t(lang, 'a11y.soundOff')}
+            >
+              <Mark name={muted ? 'mute' : 'sound'} />
+            </Pressable>
           </View>
-        </Reveal>
+        </View>
+        <Masthead lang={lang} />
+        <ShelfTabs
+          lang={lang}
+          visible={visible}
+          value={selected}
+          onChange={(k) => {
+            sfx.tap();
+            setShelf(k);
+          }}
+        />
+        {next && selected === 'all' && (
+          <Pressable
+            testID="suggested-game"
+            accessibilityRole="button"
+            style={[book.tool, shadows.soft, { marginTop: 14 }]}
+            onPress={() => onNavigate(next.route)}
+          >
+            <Mark name="play" size={16} color="#188271" />
+            <Text style={book.toolText}>{t(lang, `card.${next.key}.title`)}</Text>
+          </Pressable>
+        )}
+        {show('explore') && grid(visGames)}
+        {show('words') && (
+          <>
+            {heading('words', t(lang, 'menu.section.word'))}
+            {visWords.some((g) => g.key === 'phonicsdoors' || g.key === 'missingletter') && (
+              <ReadingLengthPicker value={readingCount} onChange={onReadingCount} lang={lang} />
+            )}
+            {grid(visWords)}
+          </>
+        )}
+        {show('numbers') && (
+          <>
+            {heading('numbers', t(lang, 'menu.section.number'))}
+            {grid(visNumbers)}
+          </>
+        )}
+        {show('pairs') && (
+          <>
+            {heading('pairs', t(lang, 'activity.match'))}
+            {grid(matching)}
+          </>
+        )}
+        {show('music') && (
+          <>
+            {heading('music', t(lang, 'menu.section.music'))}
+            {[listening, performing].map(
+              (group, index) =>
+                group.length > 0 && (
+                  <View key={index} style={{ alignItems: 'center', width: '100%', marginTop: 14 }}>
+                    <View style={[styles.musicBar, shadows.soft]}>
+                      <Text style={book.toolText}>
+                        {t(lang, index === 0 ? 'activity.listen' : 'activity.play')}
+                      </Text>
+                      {index === 0 && (
+                        <View style={{ flexDirection: 'row', gap: 6 }}>
+                          {[true, false].map((short) => (
+                            <Pressable
+                              key={String(short)}
+                              testID={short ? 'listen-short' : 'listen-full'}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: shortListening === short }}
+                              onPress={() => setShortListening(short)}
+                              style={[book.tool, shortListening === short && styles.diffChipOn]}
+                            >
+                              <Text style={book.toolText}>
+                                {t(lang, short ? 'activity.quick' : 'activity.full')}
+                              </Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      )}
+                    </View>
+                    {grid(group, index === 0 && shortListening ? t(lang, 'detail.rounds', { n: 3 }) : undefined)}
+                  </View>
+                ),
+            )}
+          </>
+        )}
+        <View style={styles.grownups}>
+          <Text style={styles.grownupsHead}>{t(lang, 'menu.grownups')}</Text>
+          <View style={styles.grownupsRow}>
+            <InstallChip lang={lang} />
+            <ShareChip lang={lang} />
+            <FeedbackChip lang={lang} />
+            <Pressable
+              onPress={() => setShowGate(true)}
+              testID="parental-controls"
+              accessibilityRole="button"
+              accessibilityLabel="Parental Controls"
+              style={({ pressed }) => [styles.grownupsBtn, pressed && { opacity: 0.8 }]}
+            >
+              <Text style={styles.grownupsBtnText}>Parental Controls{lockdown.isActive ? ' (active)' : ''}</Text>
+            </Pressable>
+          </View>
+        </View>
       </ScrollView>
       {showGate && (
         <AdultGate
-          onPass={() => { setShowGate(false); setShowSettings(true); }}
+          onPass={() => {
+            setShowGate(false);
+            setShowSettings(true);
+          }}
           onCancel={() => setShowGate(false)}
         />
       )}
@@ -509,66 +606,7 @@ function Menu({
           onDone={() => setShowSettings(false)}
         />
       )}
-    </AppBackground>
-  );
-}
-
-// Full-bleed background that actually covers any viewport: an explicit
-// absolute-fill <Image>, because rn-web sizes ImageBackground's inner image
-// at its intrinsic 768px and leaves a hard seam on wide screens.
-function AppBackground({ children }: { children: React.ReactNode }) {
-  return (
-    <View style={styles.bg}>
-      <Image
-        source={UI_IMAGES.menu_bg}
-        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}
-        resizeMode="cover"
-      />
-      {children}
     </View>
-  );
-}
-
-function BobbingLogo({ small }: { small: boolean }) {
-  const t = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(t, { toValue: 1, duration: 1800, useNativeDriver: true }),
-        Animated.timing(t, { toValue: 0, duration: 1800, useNativeDriver: true }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [t]);
-  return (
-    <Animated.View
-      style={{
-        transform: [
-          { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, -7] }) },
-          { rotate: t.interpolate({ inputRange: [0, 1], outputRange: ['-2deg', '2deg'] }) },
-        ],
-      }}
-    >
-      <Image source={UI_IMAGES.logo} style={small ? styles.logoSmall : styles.logo} resizeMode="contain" />
-    </Animated.View>
-  );
-}
-
-function Reveal({ delay, children }: { delay: number; children: React.ReactNode }) {
-  const t = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.spring(t, { toValue: 1, useNativeDriver: true, friction: 7, delay }).start();
-  }, [t, delay]);
-  return (
-    <Animated.View
-      style={{
-        opacity: t,
-        transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [26, 0] }) }],
-      }}
-    >
-      {children}
-    </Animated.View>
   );
 }
 
@@ -649,12 +687,25 @@ function ShareChip({ lang }: { lang: Lang }) {
 const styles = StyleSheet.create({
   activityTitle: { fontFamily: fonts.display, fontSize: 21, color: colors.ink },
   sectionHead: {
-    fontFamily: fonts.display,
-    fontSize: 22,
-    color: colors.ink,
-    marginTop: 18,
-    marginBottom: 2,
-    textAlign: 'center',
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'center',
+    backgroundColor: '#fff9e9',
+    paddingHorizontal: 22,
+    paddingVertical: 8,
+    borderRadius: 28,
+    marginTop: 36,
+  },
+  musicBar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+    padding: 5,
+    paddingHorizontal: 15,
+    backgroundColor: colors.paper,
+    borderRadius: 28,
+    justifyContent: 'center',
   },
   iosHelp: {
     position: 'absolute',
@@ -672,28 +723,25 @@ const styles = StyleSheet.create({
   // at its intrinsic width and forces horizontal scroll on small phones
   safe: { flex: 1, backgroundColor: colors.bg, overflow: 'hidden' },
   bg: { flex: 1, overflow: 'hidden' },
-  menu: { alignItems: 'center', paddingVertical: 20, paddingHorizontal: 16 },
+  menu: { alignItems: 'center', paddingTop: 14, paddingBottom: 34 },
   headerRow: {
     flexDirection: 'row',
+    width: '100%',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 14,
+    justifyContent: 'space-between',
     flexWrap: 'wrap',
+    gap: 6,
   },
-  logo: { width: 104, height: 104 },
-  logoSmall: { width: 72, height: 72 },
-  heading: { fontSize: 36, fontFamily: fonts.display, color: colors.ink },
-  diffRow: { flexDirection: 'row', gap: 8, marginTop: 6, flexWrap: 'wrap', justifyContent: 'center' , maxWidth: '100%' },
-  diffChip: {
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    minHeight: 44,
-    justifyContent: 'center',
-    backgroundColor: colors.card,
+  tools: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  grownups: {
+    alignItems: 'center',
+    marginTop: 36,
+    marginBottom: 10,
+    gap: 8,
+    backgroundColor: '#fffbedf5',
+    borderRadius: 30,
+    padding: 16,
   },
-  soundChip: { paddingHorizontal: 10 },
-  grownups: { alignItems: 'center', marginTop: 26, marginBottom: 10, gap: 8 },
   grownupsHead: { fontFamily: fonts.displayMed, fontSize: 15, color: colors.inkSoft },
   grownupsRow: { flexDirection: 'row', gap: 10, flexWrap: 'wrap', justifyContent: 'center' },
   grownupsBtn: {
@@ -708,14 +756,5 @@ const styles = StyleSheet.create({
   },
   grownupsBtnText: { fontFamily: fonts.displayMed, fontSize: 14, color: colors.ink },
   diffChipOn: { backgroundColor: colors.gold },
-  diffText: { fontSize: 14, fontFamily: fonts.body, color: colors.inkSoft },
-  diffTextOn: { color: colors.ink },
-  cards: {
-    gap: 16,
-    width: '100%',
-    marginTop: 16,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-  },
+  cards: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 20, justifyContent: 'center' },
 });

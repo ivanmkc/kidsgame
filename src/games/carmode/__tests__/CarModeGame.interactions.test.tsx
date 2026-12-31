@@ -22,7 +22,7 @@ const noop = () => {};
 
 const renderAndStart = (ui: React.ReactElement) => {
   const result = render(ui);
-  if (screen.queryByText("▶️")) {
+  if (screen.queryByTestId("carmode-start-art")) {
     const origNow = Date.now;
     Date.now = () => origNow() - 500;
     try {

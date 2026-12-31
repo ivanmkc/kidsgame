@@ -123,6 +123,12 @@ function generateImagesTs(manifest, root) {
     "export * from './images/icons';",
     "export * from './images/rhyme';",
     "",
+    "export const GALLERY: Record<string, number> = {",
+    ...(exists("gallery") ? fs.readdirSync(path.join(root, "assets/game/gallery")).sort() : [])
+      .filter(file => /^[a-z-]+\.(jpg|png)$/.test(file))
+      .map(file => `  '${file.split(".")[0]}': require('../../assets/game/gallery/${file}'),`),
+    "};",
+    "",
     "export const GUIDE_PORTRAITS: number[] = [",
     ...Array.from({ length: 9 }, (_, i) => `guides/${i}.png`)
       .filter(exists)

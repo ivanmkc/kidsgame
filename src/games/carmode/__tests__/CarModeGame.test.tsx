@@ -42,7 +42,7 @@ describe("CarModeGame", () => {
     expect(primeMusicSpy).not.toHaveBeenCalled();
     expect(playSequenceSpy).not.toHaveBeenCalled();
     expect(sayThenSpy).not.toHaveBeenCalled();
-    expect(screen.getByText("▶️")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Tap!" })).toBeDefined();
 
     // Now tap the start screen
     const tapBtn = screen.getByTestId("carmode-tap");
@@ -67,7 +67,7 @@ describe("CarModeGame", () => {
     expect(screen.getByText("Car Mode")).toBeDefined();
     expect(screen.getByText("Listen, answer, and tap!")).toBeDefined();
     expect(screen.getByText("1/10")).toBeDefined();
-    expect(screen.getByText("▶️")).toBeDefined();
+    expect(screen.getByRole("button", { name: "Tap!" })).toBeDefined();
     expect(screen.getByText("Tap!")).toBeDefined();
 
     const tapBtn = screen.getByTestId("carmode-tap");

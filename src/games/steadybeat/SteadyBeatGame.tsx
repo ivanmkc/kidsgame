@@ -1,4 +1,5 @@
 import { useLearning } from "../../curriculum/learning";
+import { GALLERY } from "../../assets/images";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -6,6 +7,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  Image,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -356,7 +358,7 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
               },
             ]}
           >
-            <Text style={styles.circleEmoji}>💓</Text>
+            <Image accessible={false} resizeMode="contain" source={GALLERY.heart} style={{width: circleSize*.74, height: circleSize*.74}}/>
             {phase === "tap" && pulseNumber > 0 && (
               <Text
                 testID="steady-pulse"
@@ -466,7 +468,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   alternateBeat: { backgroundColor: "#512544", color: "white" },
-  circleEmoji: { fontSize: 56 },
   dotsRow: { flexDirection: "row", gap: 12, marginTop: 8 },
   dot: {
     width: 20,

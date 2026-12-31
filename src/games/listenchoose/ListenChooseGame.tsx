@@ -1,3 +1,5 @@
+import { GALLERY } from "../../assets/images";
+import {Image as Cover} from "react-native";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -268,6 +270,7 @@ export function ListenChooseGame({
               layout.shortH && styles.startScreenShort,
             ]}
           >
+            {height>600&&<Cover source={GALLERY.listenchoose} style={{width:"100%",height:Math.min(height*.22,190),borderRadius:22}} resizeMode="cover" accessible={false}/>}
             <Text style={styles.startTitle}>
               {t(lang, "shell.listenchoose.title")}
             </Text>
@@ -578,12 +581,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 6,
   },
-  startScreen: {
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 16,
-    maxWidth: 420,
-    padding: 24,
+  startScreen:{width:"100%",maxWidth:396,padding:16,borderRadius:32,backgroundColor:colors.paper,alignItems:"center",gap:10,...shadows.sticker,
   },
   startScreenShort: {
     gap: 10,
@@ -602,13 +600,13 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   playButton: {
+    minWidth:"76%",borderBottomWidth:4,borderBottomColor:"#125b53",
     backgroundColor: colors.teal,
     borderRadius: 24,
     paddingVertical: 14,
     paddingHorizontal: 36,
     alignItems: "center",
     justifyContent: "center",
-    minWidth: 160,
   },
   playButtonText: {
     fontFamily: fonts.display,

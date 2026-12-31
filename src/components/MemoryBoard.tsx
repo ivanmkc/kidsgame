@@ -1,6 +1,9 @@
+import { GALLERY } from "../assets/images";
+import { LangContext } from "./GameShell";
 import React, { useEffect, useRef } from "react";
 import {
   Animated,
+  Image,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -30,6 +33,68 @@ export interface FlipCardProps {
   sparkleTrigger?: string | number;
 }
 
+// Each deck has a single reverse so its design never gives away a pair.
+const deckDesigns: Record<string, [string, string]> = {
+  "cm-animals": ["hare", "#126b67"],
+  "cm-picword": ["book", "#42619a"],
+  "cm-letters": ["owl", "#793a65"],
+  "cm-numdots": ["star", "#217397"],
+  "cm-numhan": ["turtle", "#b74a32"],
+  "cm-mixed": ["pilot", "#274c75"],
+  "cm-colors": ["balloon", "#6d4499"],
+  "cm-shapes": ["heart", "#326473"],
+  "cm-picspeak": ["up", "#34507e"],
+};
+
+function CardBack({ size }: { size: number }) {
+  const game = React.useContext(LangContext)?.game;
+  const design = game && deckDesigns[game];
+  const radius = Math.min(size * 0.12, 15);
+  if (!design)
+    return (
+      <Image
+        testID="deck-reverse"
+        source={GALLERY.reward}
+        accessible={false}
+        resizeMode="cover"
+        style={{ width: "100%", height: "100%", borderRadius: radius }}
+      />
+    );
+  return (
+    <View
+      style={{
+        width: "100%",
+        height: "100%",
+        alignItems: "center",
+        justifyContent: "center",
+        backgroundColor: design[1],
+        borderRadius: radius,
+      }}
+    >
+      <View
+        style={{
+          position: "absolute",
+          top: 4,
+          bottom: 4,
+          left: 4,
+          right: 4,
+          borderRadius: radius * 0.8,
+          borderColor: "#fff5bf",
+          borderStyle: "dashed",
+          borderWidth: 1.5,
+        }}
+      />
+      <Image
+        testID="deck-reverse"
+        source={GALLERY[design[0]]}
+        accessible={false}
+        resizeMode="contain"
+        style={{ width: "77%", height: "76%" }}
+      />
+    </View>
+  );
+}
+
 export function FlipCard({
   size,
   up,
@@ -43,7 +108,10 @@ export function FlipCard({
 }: FlipCardProps) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    if (prefersReducedMotion()) { t.setValue(up ? 1 : 0); return; }
+    if (prefersReducedMotion()) {
+      t.setValue(up ? 1 : 0);
+      return;
+    }
     Animated.spring(t, {
       toValue: up ? 1 : 0,
       useNativeDriver: true,
@@ -66,7 +134,7 @@ export function FlipCard({
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
-      accessibilityState={{ disabled:up || matched, selected:up }}
+      accessibilityState={{ disabled: up || matched, selected: up }}
       disabled={up || matched}
       style={{ width: size, height: size * 1.15 }}
     >
@@ -78,15 +146,7 @@ export function FlipCard({
           { transform: [{ perspective: 700 }, { rotateY: frontRot }] },
         ]}
       >
-        <View style={styles.backRim}>
-          <View style={styles.backBadge}>
-            <Text style={{ fontSize: size * 0.3 }}>❓</Text>
-          </View>
-          <View style={[styles.backDot, { top: 7, left: 7 }]} />
-          <View style={[styles.backDot, { top: 7, right: 7 }]} />
-          <View style={[styles.backDot, { bottom: 7, left: 7 }]} />
-          <View style={[styles.backDot, { bottom: 7, right: 7 }]} />
-        </View>
+        <CardBack size={size} />
       </Animated.View>
       <Animated.View
         style={[
@@ -104,7 +164,19 @@ export function FlipCard({
         ]}
       >
         {renderCardFace(size)}
-        {matched && <Text style={{position:"absolute",top:1,left:4,color:"#146547",fontSize:18}}>✓</Text>}
+        {matched && (
+          <Text
+            style={{
+              position: "absolute",
+              top: 1,
+              left: 4,
+              color: "#146547",
+              fontSize: 18,
+            }}
+          >
+            ✓
+          </Text>
+        )}
         {matched ? (
           <SparkleBurst trigger={sparkleTrigger ?? 1} count={5} size={13} />
         ) : null}
@@ -184,30 +256,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backfaceVisibility: "hidden",
   },
-  faceDown: { backgroundColor: colors.teal, padding: 5 },
-  backRim: {
-    flex: 1,
-    alignSelf: "stretch",
-    borderRadius: 13,
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.55)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backBadge: {
-    width: "58%",
-    aspectRatio: 1,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.28)",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  backDot: {
-    position: "absolute",
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "rgba(255,255,255,0.6)",
+  faceDown: {
+    backgroundColor: "#fff7db",
+    padding: 4,
+    borderBottomWidth: 4,
+    borderBottomColor: "#e0b971",
   },
   faceUp: {
     backgroundColor: colors.card,
@@ -216,6 +269,6 @@ const styles = StyleSheet.create({
   },
   faceMatched: {
     borderColor: colors.green,
-    backgroundColor: "rgba(95,191,110,0.12)",
+    backgroundColor: "#eaf8dc",
   },
 });

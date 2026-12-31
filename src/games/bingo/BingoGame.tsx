@@ -422,16 +422,16 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tile: {
-    backgroundColor: colors.card,
-    borderRadius: 18,
+    backgroundColor: colors.paper,
+    borderRadius: 16,
     borderWidth: 3,
-    borderColor: colors.blush,
+    borderColor: "#e4ad5e",
     alignItems: "center",
     justifyContent: "center",
   },
   tileMarked: {
     borderColor: colors.green,
-    backgroundColor: "rgba(95,191,110,0.14)",
+    backgroundColor: "#d8f8cd",
   },
   tileWin: {
     borderColor: colors.gold,

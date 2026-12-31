@@ -54,7 +54,7 @@ describe("FlipCard", () => {
     const card = screen.getByTestId("card-1");
     expect(card).toBeDefined();
     expect(card.getAttribute("aria-label")).toBe("face-down card");
-    expect(screen.getByText("❓")).toBeDefined();
+    expect(screen.getByTestId("deck-reverse")).toBeDefined();
 
     fireEvent.click(card);
     expect(onFlip).toHaveBeenCalledTimes(1);

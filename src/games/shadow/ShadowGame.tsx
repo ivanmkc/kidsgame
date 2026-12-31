@@ -132,12 +132,12 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
   }, [difficulty, isChanging]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { width, height } = useWindowDimensions();
-  const shadowSize = Math.max(
-    64,
-    Math.min(width - 100, height - 84 - 210, 280),
-  );
+  const short = height < 480;
+  const shadowSize = short
+    ? Math.min(height * .4,width*.22)
+    : Math.max(64,Math.min(width-100,height-340,265));
   const optionSize = Math.min(
-    (Math.min(width, 640) - 32 - (diff.choices - 1) * 14) / diff.choices,
+    (Math.min(short?width-shadowSize-68:width, 640) - 32 - (diff.choices - 1) * 14) / diff.choices,
     108,
   );
 
@@ -169,12 +169,12 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
         </View>
       }
     >
-      <View style={styles.board}>
+      <View style={[styles.board,short&&{flexDirection:"row"}]}>
         <View
           style={[
             styles.shadowCard,
             shadows.sticker,
-            { width: shadowSize + 48, height: shadowSize + 48 },
+            { width: shadowSize + 48, height: shadowSize + 48, borderRadius:shadowSize+48 },
           ]}
           testID={`shadow-answer-${round.answer}`}
         >
@@ -192,6 +192,7 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
           />
           <SparkleBurst trigger={celebrate} count={7} />
         </View>
+        <View style={[{alignItems:"center",gap:10},short&&{flex:1}]}>
         <View style={styles.options}>
           {round.options.map((icon) => (
             <Pressable
@@ -221,6 +222,7 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
             ? t(lang, "shadow.hintTricky")
             : t(lang, "shadow.hint")}
         </Text>
+        </View>
       </View>
       <WinOverlay
         visible={won}
@@ -243,10 +245,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   shadowCard: {
-    backgroundColor: colors.paper,
-    borderRadius: 28,
-    borderWidth: 4,
-    borderColor: colors.purple,
+    backgroundColor: "#fff6cd",
+    borderWidth: 7,
+    borderColor: "#fffded",
+    shadowColor:"#fbc669",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -260,14 +262,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 20,
     borderWidth: 3,
-    borderColor: colors.blush,
+    borderColor: "#a59acd",
+    borderBottomWidth:6,
     alignItems: "center",
     justifyContent: "center",
   },
   wrong: { borderColor: colors.red, backgroundColor: "rgba(232,86,79,0.15)" },
   pressed: { transform: [{ scale: 0.94 }] },
   hint: {
-    fontFamily: fonts.bodyReg,
+    backgroundColor:"#fffcf2",borderRadius:14,paddingVertical:5,paddingHorizontal:12,
+    fontFamily: fonts.body,
     color: colors.inkSoft,
     fontSize: 14,
     textAlign: "center",

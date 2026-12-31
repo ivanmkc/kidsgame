@@ -374,6 +374,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.bodyReg,
     color: colors.inkSoft,
     fontSize: 15,
-    paddingTop: 10,
+    backgroundColor:"#fffdf2",paddingHorizontal:12,paddingVertical:3,marginTop:4,borderRadius:14,
   },
 });

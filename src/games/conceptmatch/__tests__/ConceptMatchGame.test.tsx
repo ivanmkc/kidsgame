@@ -62,6 +62,7 @@ vi.mock("../../../assets/images", () => {
     },
   );
   return {
+    GALLERY: spotitProxy,
     SPOTIT_ICONS: spotitProxy,
     SHAPE_ICONS: shapesProxy,
     RHYME_SPRITES: rhymeProxy,

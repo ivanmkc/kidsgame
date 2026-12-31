@@ -22,6 +22,7 @@ vi.mock("../../../assets/images", () => {
     },
   );
   return {
+    GALLERY: p,
     SPOTIT_ICONS: p,
     SPOTIT_SHADOWS: p,
     SCENE_IMAGES: p,
@@ -572,7 +573,7 @@ describe("SumsGame", () => {
       "rgba(232, 86, 79, 1.00)",
     );
     expect(window.getComputedStyle(correctBtn).borderTopColor).not.toBe(
-      "rgba(95, 191, 110, 1.00)",
+      "rgba(56, 150, 100, 1.00)",
     );
     expect(correctBtn.getAttribute("aria-selected")).toBe("false");
 
@@ -589,7 +590,7 @@ describe("SumsGame", () => {
     expect(correctBtn.getAttribute("aria-selected")).toBe("true");
     expect(otherBtn.getAttribute("aria-selected")).toBe("false");
     expect(window.getComputedStyle(correctBtn).borderTopColor).toBe(
-      "rgba(95, 191, 110, 1.00)",
+      "rgba(56, 150, 100, 1.00)",
     );
     expect(window.getComputedStyle(correctBtn).backgroundColor).toBe(
       "rgba(95, 191, 110, 0.14)",

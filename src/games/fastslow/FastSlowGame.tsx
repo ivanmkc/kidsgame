@@ -1,5 +1,6 @@
 import { isMuted } from "../../sound";
 import { useLearning } from "../../curriculum/learning";
+import { GALLERY } from "../../assets/images";
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -8,6 +9,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Image,
   useWindowDimensions,
 } from "react-native";
 import { GameShell, ScoreChip } from "../../components/GameShell";
@@ -47,7 +49,8 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
   useLayoutEffect(() => {
     primeMusic();
   }, []);
-  const { width } = useWindowDimensions();
+  const { width,height } = useWindowDimensions();
+  const animalSize=Math.min(width*.17,height*.23,147);
   const layout = fastSlowLayout(width);
   // A forced hint every three turns would make seven independent
   // answers in an eight-turn mastery window impossible.
@@ -376,16 +379,15 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
               guided && activeNote !== null && styles.listenCardActive,
             ]}
           >
-            <Animated.Text
+            <Animated.View
               testID="fastslow-note-pulse"
               aria-selected={guided && activeNote !== null}
               style={[
-                styles.listenEmoji,
                 { transform: [{ scale: guided ? notePulse : 1 }] },
               ]}
             >
-              🎶
-            </Animated.Text>
+              <Image accessible={false} resizeMode="contain" source={GALLERY.notes} style={{width: Math.min(height*.18,105), height: Math.min(height*.18,105)}}/>
+            </Animated.View>
             <View style={styles.melodyDots} accessible={false}>
               {round.notes.map((_, i) => (
                 <View
@@ -434,6 +436,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                     backgroundColor: "#FFF0E5",
                     borderColor: "#E8874F",
                     paddingHorizontal: layout.pickBtnPaddingHorizontal,
+                    paddingVertical: height<490?9:22,
                     minWidth: layout.pickBtnMinWidth,
                   },
                   shadows.glowGold,
@@ -441,7 +444,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.pickEmoji}>🐰</Text>
+                <Image accessible={false} resizeMode="contain" source={GALLERY.hare} style={{width: animalSize, height: animalSize}}/>
                 <Text style={[styles.pickLabel, { color: "#923D15" }]}>
                   {t(lang, "music.fast" as never)}
                 </Text>
@@ -494,6 +497,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                     backgroundColor: "#E3EEFB",
                     borderColor: "#5DA9E8",
                     paddingHorizontal: layout.pickBtnPaddingHorizontal,
+                    paddingVertical: height<490?9:22,
                     minWidth: layout.pickBtnMinWidth,
                   },
                   shadows.glowGold,
@@ -501,7 +505,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.pickEmoji}>🐢</Text>
+                <Image accessible={false} resizeMode="contain" source={GALLERY.turtle} style={{width: animalSize, height: animalSize}}/>
                 <Text style={[styles.pickLabel, { color: "#185887" }]}>
                   {t(lang, "music.slow" as never)}
                 </Text>
@@ -554,7 +558,6 @@ const styles = StyleSheet.create({
     borderColor: colors.ink, backgroundColor: "transparent",
   },
   melodyDotFilled: { backgroundColor: colors.gold },
-  listenEmoji: { fontSize: 56 },
   listenText: { fontFamily: fonts.display, fontSize: 22, color: colors.ink },
   instructionalText: {
     fontFamily: fonts.display,
@@ -574,7 +577,6 @@ const styles = StyleSheet.create({
     gap: 8,
     ...shadows.soft,
   },
-  pickEmoji: { fontSize: 56 },
   pickLabel: { fontFamily: fonts.display, fontSize: 22 },
   wrong: { borderColor: colors.red, backgroundColor: "rgba(232,86,79,0.12)" },
   pressed: { transform: [{ scale: 0.94 }] },

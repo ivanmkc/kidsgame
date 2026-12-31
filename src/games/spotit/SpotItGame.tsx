@@ -1,3 +1,4 @@
+import {Mark} from "../../components/Storybook";
 import { useLearning } from "../../curriculum/learning";
 import React, { useMemo, useRef, useState, useEffect } from "react";
 import { StyleSheet, Text, View, useWindowDimensions } from "react-native";
@@ -254,7 +255,7 @@ function SpotItSolo({
             {topCard}
           </DealIn>
         )}
-        <Text style={styles.vs}>👀</Text>
+        <View style={{backgroundColor:colors.paper,padding:6,borderRadius:22}}><Mark name="eye" size={20}/></View>
         <DealIn key={`b${roundKey}`} from={1}>
           <SpotCard
             card={round.bottom}

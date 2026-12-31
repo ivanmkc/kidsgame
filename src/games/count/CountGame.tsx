@@ -234,6 +234,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
           ]}
           testID={`count-stage-${round.icon}-${round.n}`}
         >
+          <View pointerEvents="none" style={styles.stitching}/>
           {round.positions.map((p, i) => {
             const { left, top } = spriteLT(
               p.x,
@@ -422,11 +423,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 20,
   },
+  stitching:{position:"absolute",left:5,top:5,right:5,bottom:5,borderRadius:17,borderStyle:"dashed",borderWidth:2,borderColor:"#bbd9dc"},
   stage: {
+    ...shadows.sticker,
     backgroundColor: colors.paper,
     borderRadius: 24,
     borderWidth: 3,
-    borderColor: colors.blush,
+    borderColor: "#528895",
     position: "relative",
     overflow: "hidden",
   },
@@ -470,7 +473,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 20,
     borderWidth: 3,
-    borderColor: colors.teal,
+    borderColor: "#39768c",
+    borderBottomWidth:6,
     paddingHorizontal: 26,
     paddingVertical: 14,
     minWidth: 74,
@@ -491,7 +495,7 @@ const styles = StyleSheet.create({
   },
   choiceText: { fontFamily: fonts.display, fontSize: 34, color: colors.ink },
   pressed: { transform: [{ scale: 0.94 }] },
-  progressWrap: { alignItems: "center" },
+  progressWrap: { alignItems: "center",backgroundColor:colors.paper,paddingVertical:5,paddingHorizontal:14,borderRadius:24 },
   progressWrapLandscape: {
     minWidth: 220,
     alignItems: "center",

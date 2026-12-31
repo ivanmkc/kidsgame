@@ -24,6 +24,7 @@ export const SPOTIT_SHADOWS = p;
 export const SCENE_IMAGES = p;
 export const SCENE_THUMBS = p;
 export const UI_IMAGES = p;
+export const GALLERY = p;
 export const GUIDE_PORTRAITS = p;
 export const MUSICBOX_IMAGES = p;
 export const DRESSUP_ICONS = p;

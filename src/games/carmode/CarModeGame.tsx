@@ -1,5 +1,6 @@
 import { useLearning } from "../../curriculum/learning";
 import { Example } from "../../components/Example";
+import { GALLERY } from "../../assets/images";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import {
   Animated,
@@ -8,6 +9,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Image,
   useWindowDimensions,
 } from "react-native";
 import { GameShell, ScoreChip } from "../../components/GameShell";
@@ -445,7 +447,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
       }
     >
       <View
-        style={[styles.surface, { backgroundColor: bgColor }]}
+        style={[styles.surface, hasStarted && { backgroundColor: bgColor }]}
         testID="carmode-surface"
       >
         {!done && (
@@ -476,7 +478,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
                 isWrong && styles.bigButtonWrong,
               ]}
             >
-              <Text
+              {!hasStarted ? <Image testID="carmode-start-art" source={GALLERY.carmode} accessible={false} style={{width:buttonSize*.75,height:buttonSize*.49,borderRadius:buttonSize*.22}}/> : <Text
                 style={styles.phaseEmoji}
                 testID={
                   isRight
@@ -486,9 +488,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
                       : undefined
                 }
               >
-                {!hasStarted
-                  ? "▶️"
-                  : boopFlash
+                {boopFlash
                     ? "🎵"
                     : state.phase === "prompt"
                       ? "👂"
@@ -499,7 +499,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
                           : isWrong
                             ? "🔄"
                             : "👆"}
-              </Text>
+              </Text>}
               <Text style={styles.phaseText}>
                 {!hasStarted
                   ? t(lang, "carmode.tap")

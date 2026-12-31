@@ -1,4 +1,5 @@
 import { useLearning } from "../../curriculum/learning";
+import {GALLERY} from "../../assets/images";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -7,6 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Image,
   useWindowDimensions,
 } from "react-native";
 import { GameShell, ScoreChip } from "../../components/GameShell";
@@ -358,15 +360,9 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
             isLandscape && styles.listenCardLandscape,
           ]}
         >
-          <Animated.Text
-            style={[
-              styles.listenEmoji,
-              isLandscape && styles.listenEmojiLandscape,
-              { transform: [{ scale: earPulse }] },
-            ]}
-          >
-            👂
-          </Animated.Text>
+          <Animated.View style={{transform:[{scale:earPulse}]}}>
+            <Image source={GALLERY.notes} resizeMode="contain" accessible={false} style={{width:isLandscape?36:68,height:isLandscape?32:60}}/>
+          </Animated.View>
           <View
             style={[
               styles.melodyRows,
@@ -656,7 +652,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   listenCard: {
-    backgroundColor: "#F7EDDA",
+    backgroundColor: "#fff9e9",
     borderRadius: 24,
     borderWidth: 3,
     borderColor: colors.gold,
@@ -665,7 +661,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
   },
-  listenEmoji: { fontSize: 56 },
   melodyRows: { flexDirection: "column", gap: 10, alignItems: "center" },
   melodyRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   melodyDotRow: { flexDirection: "row", gap: 12 },
@@ -685,10 +680,10 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    backgroundColor: "rgba(255, 255, 255, 0.45)",
+    backgroundColor: "#e2f2f5",
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: "#E8DBC5",
+    borderColor: "#94bfc7",
   },
   noteCueCol: {
     width: 26,
@@ -781,9 +776,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     gap: 6,
     borderRadius: 20,
-  },
-  listenEmojiLandscape: {
-    fontSize: 32,
   },
   melodyRowsLandscape: {
     gap: 6,

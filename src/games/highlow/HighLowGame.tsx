@@ -1,3 +1,6 @@
+import { Mark } from "../../components/Storybook";
+import { GALLERY } from "../../assets/images";
+import { Image } from "react-native";
 import { useLearning } from "../../curriculum/learning";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -44,6 +47,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
   const { epoch, isValid } = useLangEpoch(lang);
   const { width, height } = useWindowDimensions();
   const layout = highLowLayout(width, height);
+  const birdSize = Math.max(38,Math.min(175,width*.28,height*.215));
   // A forced hint every three turns would make seven independent
   // answers in an eight-turn mastery window impossible.
   const needsExample = () => !shortSession || !learning.report("highlow")?.evidence.includes(true);
@@ -435,15 +439,9 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
               shadows.soft,
             ]}
           >
-            <Animated.Text
-              style={[
-                styles.listenEmoji,
-                layout.shortH && styles.listenEmojiShort,
-                { transform: [{ scale: earPulse }] },
-              ]}
-            >
-              👂
-            </Animated.Text>
+            <Animated.View style={{transform:[{scale:earPulse}]}}>
+              <Mark name="music" color="#73599f" size={layout.shortH?32:58}/>
+            </Animated.View>
             {instructionalDirection ? (
               <Text
                 testID="highlow-instructional-direction"
@@ -471,8 +469,8 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
           <View
             style={{ alignItems: "center", gap: layout.gap, width: "100%" }}
           >
-            {renderMelodyDots(true)}
             <View style={styles.controls}>
+              {renderMelodyDots(true)}
               <Pressable
                 onPress={replay}
                 testID="highlow-replay"
@@ -489,13 +487,9 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                   pressed && styles.pressed,
                 ]}
               >
-                <Text
-                  style={[styles.replayText, { fontSize: layout.replayFontSize }]}
-                >
-                  {isMuted() ? "↻" : "🔊"}
-                </Text>
+                <Mark name={isMuted()?"replay":"sound"} size={layout.replayFontSize} color="#62478d"/>
               </Pressable>
-              <View style={{ width: layout.replaySize }}>
+              <View>
                 {!visiblePitch && (
                   <Pressable
                     accessibilityRole="button"
@@ -509,14 +503,14 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                       pressed && styles.pressed,
                     ]}
                   >
-                    <Text style={{ fontSize: layout.replayFontSize }}>👀</Text>
+                    <Mark name="eye" size={layout.replayFontSize}/>
                   </Pressable>
                 )}
               </View>
             </View>
             <View
               testID="highlow-pick-row"
-              style={[styles.pickRow, { gap: layout.gap, width: "100%" }]}
+              style={[styles.pickRow, { gap: width>680&&!layout.shortH?24:layout.gap, width: "100%", maxWidth:700 }]}
             >
               <Animated.View
                 style={{ flex: 1, transform: [{ scale: pickScale }] }}
@@ -531,25 +525,20 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                     { width: "100%" },
                     {
                       backgroundColor: "#E3EEFB",
-                      borderColor: "#5DA9E8",
+                      borderColor: "#fffdf5",borderBottomColor:"#89b3d5",borderBottomWidth:7,
                       paddingHorizontal: layout.pickBtnPaddingHorizontal,
-                      paddingVertical: layout.pickBtnPaddingVertical,
+                      paddingVertical: layout.shortH ? layout.pickBtnPaddingVertical : 18,
                       minWidth: layout.pickBtnMinWidth,
                     },
                     layout.shortH && styles.pickBtnShort,
-                    shadows.glowGold,
+                    shadows.sticker,
                     wrongPick === "high" && styles.wrong,
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.pickEmoji,
-                      { fontSize: layout.pickEmojiFontSize },
-                    ]}
-                  >
-                    ↗️
-                  </Text>
+                  <Image source={GALLERY.up} accessible={false} resizeMode="contain" style={{width:birdSize,height:birdSize}}/>
+                  <View style={{flexDirection:"row",alignItems:"center",gap:5}}>
+                  <Text style={{fontSize:layout.pickLabelFontSize}}>↗️</Text>
                   <Text
                     adjustsFontSizeToFit
                     numberOfLines={1}
@@ -560,6 +549,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                   >
                     {t(lang, "music.high" as never)}
                   </Text>
+                  </View>
                   {phase === "celebrate" &&
                   correctAnswer(round) === "high" &&
                   sparkKey > 0 ? (
@@ -580,25 +570,20 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                     { width: "100%" },
                     {
                       backgroundColor: "#FFF0E5",
-                      borderColor: "#E8874F",
+                      borderColor: "#fffdf5",borderBottomColor:"#d59668",borderBottomWidth:7,
                       paddingHorizontal: layout.pickBtnPaddingHorizontal,
-                      paddingVertical: layout.pickBtnPaddingVertical,
+                      paddingVertical: layout.shortH ? layout.pickBtnPaddingVertical : 18,
                       minWidth: layout.pickBtnMinWidth,
                     },
                     layout.shortH && styles.pickBtnShort,
-                    shadows.glowGold,
+                    shadows.sticker,
                     wrongPick === "low" && styles.wrong,
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.pickEmoji,
-                      { fontSize: layout.pickEmojiFontSize },
-                    ]}
-                  >
-                    ↘️
-                  </Text>
+                  <Image source={GALLERY.down} accessible={false} resizeMode="contain" style={{width:birdSize,height:birdSize}}/>
+                  <View style={{flexDirection:"row",alignItems:"center",gap:5}}>
+                  <Text style={{fontSize:layout.pickLabelFontSize}}>↘️</Text>
                   <Text
                     adjustsFontSizeToFit
                     numberOfLines={1}
@@ -609,6 +594,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                   >
                     {t(lang, "music.low" as never)}
                   </Text>
+                  </View>
                   {phase === "celebrate" &&
                   correctAnswer(round) === "low" &&
                   sparkKey > 0 ? (
@@ -640,10 +626,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   listenCard: {
-    backgroundColor: "#F7EDDA",
+    backgroundColor: "#fffaf2",
     borderRadius: 24,
     borderWidth: 3,
-    borderColor: colors.gold,
+    borderColor: "#fff8e9",
     paddingVertical: 32,
     paddingHorizontal: 40,
     alignItems: "center",
@@ -656,10 +642,11 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   melodyDotRow: {
+    minWidth:130,borderRadius:36,backgroundColor:"#fffbf0",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 12,
+    gap: 36,
     height: 60,
   },
   melodyDot: {
@@ -667,11 +654,11 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     borderWidth: 3,
-    borderColor: colors.gold,
+    borderColor: "#7756ad",
     backgroundColor: "transparent",
   },
-  melodyDotFilled: { backgroundColor: colors.gold },
-  controls: { flexDirection: "row", gap: 16 },
+  melodyDotFilled: { backgroundColor: "#7756ad" },
+  controls: { flexDirection: "row", alignItems:"center",justifyContent:"center", gap:10 },
   pickRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   pickBtn: {
     borderRadius: 28,

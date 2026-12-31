@@ -1,17 +1,28 @@
 import React, { createContext, useContext, useEffect, useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Guide } from './Example';
+import {
+  Animated,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
+import { Mark, Scenery } from './Storybook';
+import { prefersReducedMotion } from '../motion';
 import { FeedbackChip } from './Feedback';
 import { sfx } from '../sound';
 import { Lang, LANGS } from '../lang';
 import { t } from '../i18n';
 import { colors, fonts, shadows } from '../theme';
 
-
 // App wraps the game-routing layer in a provider; GameShell consumes.
 // Context (not prop-drilling) so 19 games don't have to relay a callback
 // they never touch — mirrors how the home menu's own chip cycles.
-export const LangContext = createContext<{ lang: Lang; onCycle: () => void; game?: string } | null>(null);
+export const LangContext = createContext<{
+  lang: Lang;
+  onCycle: () => void;
+  game?: string;
+} | null>(null);
 
 interface Props {
   title: string;
@@ -24,33 +35,91 @@ interface Props {
   lang?: Lang;
 }
 
-export function GameShell({ title, subtitle, onBack, right, children, backKind = 'menu', lang = 'en' }: Props) {
+export function GameShell({
+  title,
+  subtitle,
+  onBack,
+  right,
+  children,
+  backKind = 'menu',
+  lang = 'en',
+}: Props) {
   const langCtx = useContext(LangContext);
+  const { width, height } = useWindowDimensions();
+  const small = width < 680;
+  const short = height < 480;
   return (
     <View style={styles.root}>
-      <View style={styles.header}>
+      <Scenery game={langCtx?.game} />
+      <View
+        testID="game-banner"
+        style={[
+          styles.header,
+          shadows.soft,
+          small && { paddingHorizontal: 7, gap: 6, marginHorizontal: 7 },
+          short && { marginTop: 3, paddingVertical: 3 },
+        ]}
+      >
         <Pressable
-          onPress={() => { sfx.tap(); onBack(); }}
-          style={({ pressed }) => [styles.back, shadows.soft, pressed && styles.pressed]}
+          onPress={() => {
+            sfx.tap();
+            onBack();
+          }}
+          style={({ pressed }) => [
+            styles.back,
+            backKind === 'picker' && { minWidth: 58 },
+            pressed && styles.pressed,
+          ]}
           accessibilityRole="button"
-          accessibilityLabel={t(lang, backKind === 'picker' ? 'a11y.backPicker' : 'a11y.backMenu')}
+          accessibilityLabel={t(
+            lang,
+            backKind === 'picker' ? 'a11y.backPicker' : 'a11y.backMenu',
+          )}
           testID="back-button"
         >
-          <Text style={styles.backText}>{backKind === 'picker' ? '⬅️' : '🏠'}</Text>
-          {backKind === 'picker' ? <Text style={styles.backLabel}>{t(lang, 'shell.levels')}</Text> : null}
+          <Mark
+            name={backKind === 'picker' ? 'back' : 'home'}
+            color="white"
+            size={backKind === 'picker' ? 18 : 24}
+          />
+          {backKind === 'picker' ? (
+            <Text style={styles.backLabel}>{t(lang, 'shell.levels')}</Text>
+          ) : null}
         </Pressable>
-        <View style={styles.titles}>
-          <View style={{flexDirection:'row', alignItems:'center',gap:6}}>
-          {langCtx?.game && <Guide game={langCtx.game} size={32}/>}
-          <Text style={styles.title} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.6}>{title}</Text>
+        <View style={[styles.titles, { minWidth: small ? 116 : 210 }]}>
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, small && { fontSize: 18, lineHeight: 21 }]}
+            numberOfLines={2}
+          >
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text
+              style={[
+                styles.subtitle,
+                small && { fontSize: 13, lineHeight: 16 },
+              ]}
+              numberOfLines={2}
+            >
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+        {(!small || short) && right ? (
+          <View style={styles.right}>{right}</View>
+        ) : null}
+        {langCtx ? (
+          <LangCycleChip lang={langCtx.lang} onCycle={langCtx.onCycle} />
+        ) : null}
+        <FeedbackChip compact lang={lang} />
+        {small && !short && right ? (
+          <View
+            style={[styles.right, { width: '100%', justifyContent: 'center' }]}
+          >
+            {right}
           </View>
-          {subtitle ? <Text style={styles.subtitle} numberOfLines={2}>{subtitle}</Text> : null}
-        </View>
-        <View style={styles.right}>
-          {right}
-          {langCtx ? <LangCycleChip lang={langCtx.lang} onCycle={langCtx.onCycle} /> : null}
-          <FeedbackChip compact lang={lang} />
-        </View>
+        ) : null}
       </View>
       {children}
     </View>
@@ -66,27 +135,62 @@ function LangCycleChip({ lang, onCycle }: { lang: Lang; onCycle: () => void }) {
       onPress={onCycle}
       testID="lang-cycle"
       accessibilityRole="button"
-      accessibilityLabel={t(lang, 'a11y.langCycle', { name: meta?.label ?? '' })}
+      accessibilityLabel={t(lang, 'a11y.langCycle', {
+        name: meta?.label ?? '',
+      })}
       style={({ pressed }) => [styles.langChip, pressed && { opacity: 0.75 }]}
     >
-      <Text style={styles.langChipText}>🌐{meta?.emoji ?? ''}</Text>
+      <Mark name="globe" size={19} />
+      <Text style={styles.langChipText}>
+        {lang === 'en' ? 'EN' : meta?.label}
+      </Text>
     </Pressable>
   );
 }
 
-export function ScoreChip({ label, testID }: { label: string; testID?: string }) {
+export function ScoreChip({
+  label,
+  testID,
+  compact = false,
+}: {
+  label: string;
+  testID?: string;
+  compact?: boolean;
+}) {
   const pulse = useRef(new Animated.Value(1)).current;
   const prev = useRef(label);
   useEffect(() => {
     if (prev.current !== label) {
       prev.current = label;
-      pulse.setValue(1.35);
-      Animated.spring(pulse, { toValue: 1, friction: 4, useNativeDriver: true }).start();
+      if (prefersReducedMotion()) return;
+      pulse.setValue(1.12);
+      Animated.spring(pulse, {
+        toValue: 1,
+        friction: 4,
+        useNativeDriver: true,
+      }).start();
     }
   }, [label, pulse]);
+  const progress = label.match(/(\d+)\s*\/\s*(\d+)/);
+  const fraction = progress
+    ? Math.min(1, Number(progress[1]) / Math.max(1, Number(progress[2])))
+    : 0;
   return (
-    <Animated.View style={[styles.chip, shadows.soft, { transform: [{ scale: pulse }] }]}>
-      <Text style={styles.chipText} testID={testID}>{label}</Text>
+    <Animated.View
+      style={[
+        styles.chip,
+        compact && { paddingHorizontal: 8 },
+        { transform: [{ scale: pulse }] },
+      ]}
+    >
+      {progress && !compact && (
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${fraction * 100}%` }]} />
+        </View>
+      )}
+      <Text style={styles.chipText} testID={testID}>
+        {label}
+      </Text>
     </Animated.View>
   );
 }
@@ -96,47 +200,86 @@ const styles = StyleSheet.create({
   // last ~10px until scroll — keep gameplay rows off the very edge
   root: { flex: 1, backgroundColor: colors.bg, paddingBottom: 10 },
   header: {
+    marginTop: 12,
+    marginHorizontal: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    // On narrow screens the chip cluster wraps to its own line instead of
-    // crushing the title stack (RNW has no adjustsFontSizeToFit).
+    backgroundColor: '#fffdf5f5',
+    borderRadius: 30,
     flexWrap: 'wrap',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
     gap: 12,
-    rowGap: 8,
+    rowGap: 4,
   },
   back: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: colors.card,
+    minWidth: 48,
+    minHeight: 48,
+    borderRadius: 24,
+    backgroundColor: '#176e66',
+    borderBottomWidth: 3,
+    borderBottomColor: '#13534c',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 5,
   },
-  backLabel: { fontFamily: fonts.displayMed, fontSize: 11, color: colors.inkSoft, marginTop: -2 },
-  pressed: { opacity: 0.6, transform: [{ scale: 0.94 }] },
-  backText: { fontSize: 26 },
-  titles: { flex: 1, minWidth: 220 },
-  title: { fontSize: 22, fontFamily: fonts.display, color: colors.ink, flexShrink: 1 },
-  subtitle: { fontSize: 14, fontFamily: fonts.bodyReg, color: colors.inkSoft, marginTop: -2 },
-  right: { flexShrink: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginLeft: 'auto', maxWidth: '100%' },
+  backLabel: { fontFamily: fonts.displayMed, color: 'white', fontSize: 11 },
+  pressed: { transform: [{ scale: 0.94 }] },
+  titles: { flex: 1, justifyContent: 'center' },
+  title: {
+    fontFamily: fonts.display,
+    fontSize: 24,
+    lineHeight: 27,
+    color: colors.ink,
+  },
+  subtitle: {
+    fontFamily: fonts.body,
+    color: colors.inkSoft,
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  right: {
+    flexDirection: 'row',
+    gap: 8,
+    maxWidth: '100%',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
   chip: {
-    backgroundColor: colors.card,
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    backgroundColor: '#ffedbc',
+    borderRadius: 22,
   },
-  chipText: { fontSize: 16, fontFamily: fonts.body, color: colors.ink },
-  // Match FeedbackChip's compact size (44px round) so the header cluster
-  // reads as one row of equal-weight chrome.
+  chipText: {
+    fontFamily: fonts.display,
+    color: '#64441c',
+    fontSize: 16,
+    lineHeight: 20,
+  },
+  track: {
+    width: 68,
+    height: 9,
+    borderRadius: 7,
+    backgroundColor: '#e8ce95',
+    overflow: 'hidden',
+  },
+  fill: { height: 9, backgroundColor: '#148779', borderRadius: 7 },
   langChip: {
-    backgroundColor: 'rgba(255,255,255,0.6)',
-    borderRadius: 999,
-    width: 44,
+    backgroundColor: '#e7f1ec',
+    minWidth: 44,
     height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  langChipText: { fontSize: 16 },
+  langChipText: {
+    fontFamily: fonts.display,
+    fontSize: 10,
+    lineHeight: 12,
+    color: colors.ink,
+  },
 });

@@ -409,7 +409,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                   styles.bell,
                   {
                     width: bellSize,
-                    height: bellSize * 1.2,
+                    height:bellSize*1.12, borderTopLeftRadius:bellSize/2,borderTopRightRadius:bellSize/2,
                     backgroundColor: bell.color,
                     borderColor: glowIdx === i ? colors.paper : bell.color,
                     opacity: phase === "listen" && glowIdx !== i ? 0.5 : 1,
@@ -419,9 +419,13 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={[styles.bellText, { fontSize: bellSize * 0.4 }]}>
-                  {review===round?BELL_MARKS[i]:"🔔"}
-                </Text>
+                <View pointerEvents="none" style={{position:"absolute",top:-bellSize*.16,width:bellSize*.34,height:bellSize*.32,borderWidth:bellSize*.07,borderColor:"#ac6b2c",borderRadius:bellSize*.18,zIndex:-1}}/>
+                <View pointerEvents="none" style={{position:"absolute",top:"12%",left:"18%",width:"15%",height:"24%",borderRadius:bellSize*.1,backgroundColor:"#ffffff77",transform:[{rotate:"24deg"}]}}/>
+                <View style={{marginTop:bellSize*.18,backgroundColor:"#fff6d2",width:bellSize*.44,height:bellSize*.44,borderRadius:bellSize*.22,justifyContent:"center"}}>
+                  <Text style={[styles.bellText, {fontSize:bellSize*.26,color:"#462e39"}]}>{BELL_MARKS[i]}</Text>
+                </View>
+                <View pointerEvents="none" style={{position:"absolute",bottom:-bellSize*.07,width:bellSize*.32,height:bellSize*.16,borderRadius:bellSize*.1,backgroundColor:"#834920"}}/>
+                <View pointerEvents="none" style={{position:"absolute",bottom:0,width:bellSize*1.03,height:bellSize*.17,borderRadius:bellSize*.08,backgroundColor:bell.color,borderBottomWidth:bellSize*.055,borderBottomColor:"#43282755",borderTopWidth:2,borderTopColor:"#ffffff8a"}}/>
                 {sparkKey > 0 && (
                   <SparkleBurst
                     trigger={`${sparkKey}-${i}`}
@@ -506,7 +510,7 @@ const styles = StyleSheet.create({
   },
   replayText: { fontSize: 36 },
   replayTextShort: { fontSize: 24 },
-  bellRow: { flexDirection: "row", gap: 14, alignItems: "flex-end" },
+  bellRow: { flexDirection: "row", gap: 14, alignItems: "flex-end",marginTop:16 },
   bell: {
     borderRadius: 20,
     borderWidth: 4,

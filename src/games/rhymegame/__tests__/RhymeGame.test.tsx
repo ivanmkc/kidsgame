@@ -50,6 +50,7 @@ vi.mock("../../assets/images", () => {
     get: (t, prop) => (typeof prop === "string" && prop in t ? t[prop] : stub),
   });
   return {
+    GALLERY: p,
     SPOTIT_ICONS: p,
     RHYME_SPRITES: p,
   };

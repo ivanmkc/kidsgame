@@ -184,3 +184,16 @@ test.each(["highlow", "fastslow", "samediff"])("offers a three-turn %s game", ro
   fireEvent.click(screen.getByTestId("menu-" + route));
   expect(screen.getByTestId(route + "-score").textContent).toContain("0/3");
 });
+
+test("category shortcuts filter games and survive a round trip home", () => {
+  window.location.hash = "#/";
+  render(<App />);
+  fireEvent.click(screen.getByTestId("shelf-numbers"));
+  expect(screen.queryByTestId("menu-spotit")).toBeNull();
+  fireEvent.click(screen.getByTestId("menu-numbers"));
+  fireEvent.click(screen.getByTestId("back-button"));
+  expect(screen.getByTestId("shelf-numbers").getAttribute("aria-pressed")).toBe("true");
+  expect(screen.queryByTestId("menu-spotit")).toBeNull();
+  fireEvent.click(screen.getByTestId("shelf-all"));
+  expect(screen.getByTestId("menu-spotit")).toBeTruthy();
+});

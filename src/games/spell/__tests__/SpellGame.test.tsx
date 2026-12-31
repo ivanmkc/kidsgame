@@ -1337,11 +1337,11 @@ describe("SpellGame", () => {
     );
     expect(window.getComputedStyle(slot1).borderTopStyle).toBe("dashed");
     expect(window.getComputedStyle(slot1).borderTopColor).toBe(
-      "rgba(155, 126, 222, 1.00)",
+      "rgba(133, 102, 198, 1.00)",
     );
     expect(window.getComputedStyle(slot2).borderTopStyle).toBe("dashed");
     expect(window.getComputedStyle(slot2).borderTopColor).toBe(
-      "rgba(155, 126, 222, 1.00)",
+      "rgba(133, 102, 198, 1.00)",
     );
 
     // Tap first tile 'C'
@@ -1349,7 +1349,7 @@ describe("SpellGame", () => {
     // Slot 0 is now done (solid green border), slot 1 is active (solid gold), slot 2 remains inactive (dashed purple)
     expect(window.getComputedStyle(slot0).borderTopStyle).toBe("solid");
     expect(window.getComputedStyle(slot0).borderTopColor).toBe(
-      "rgba(95, 191, 110, 1.00)",
+      "rgba(56, 150, 100, 1.00)",
     );
     expect(window.getComputedStyle(slot1).borderTopStyle).toBe("solid");
     expect(window.getComputedStyle(slot1).borderTopColor).toBe(
@@ -1357,7 +1357,7 @@ describe("SpellGame", () => {
     );
     expect(window.getComputedStyle(slot2).borderTopStyle).toBe("dashed");
     expect(window.getComputedStyle(slot2).borderTopColor).toBe(
-      "rgba(155, 126, 222, 1.00)",
+      "rgba(133, 102, 198, 1.00)",
     );
 
     // Tap second tile 'A'
@@ -1365,7 +1365,7 @@ describe("SpellGame", () => {
 
     // Slots 0 and 1 are done, slot 2 is now active
     expect(window.getComputedStyle(slot1).borderTopColor).toBe(
-      "rgba(95, 191, 110, 1.00)",
+      "rgba(56, 150, 100, 1.00)",
     );
     expect(window.getComputedStyle(slot2).borderTopStyle).toBe("solid");
     expect(window.getComputedStyle(slot2).borderTopColor).toBe(

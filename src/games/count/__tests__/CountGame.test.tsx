@@ -11,6 +11,7 @@ import {
   cleanup,
   within,
 } from "@testing-library/react";
+import { colors } from "../../../theme";
 import * as sound from "../../../sound";
 import { t } from "../../../i18n";
 import { CountGame } from "../CountGame";
@@ -1014,7 +1015,7 @@ describe("CountGame affordances, prompt replay and ordinal badges", () => {
 
     // Before picking answer, winning button does not have choiceCorrect
     expect(getAnswerStyles()).not.toContainEqual(
-      expect.objectContaining({ borderColor: "#5FBF6E" }),
+      expect.objectContaining({ borderColor: colors.green }),
     );
 
     // Pick the correct answer
@@ -1023,7 +1024,7 @@ describe("CountGame affordances, prompt replay and ordinal badges", () => {
     // During praise audio (locked), winning button receives green choiceCorrect style
     expect(getAnswerStyles()).toContainEqual(
       expect.objectContaining({
-        borderColor: "#5FBF6E",
+        borderColor: colors.green,
         backgroundColor: "rgba(95,191,110,0.14)",
       }),
     );

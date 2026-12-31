@@ -1,4 +1,5 @@
 import { useLearning } from "../../curriculum/learning";
+import { GALLERY } from "../../assets/images";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -7,6 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
+  Image,
   useWindowDimensions,
 } from "react-native";
 import { GameShell, ScoreChip } from "../../components/GameShell";
@@ -40,7 +42,7 @@ interface Props {
 export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
   const learning = useLearning();
   const { width, height } = useWindowDimensions();
-  const { drumSize, drumEmojiSize, gap, shortH } = echoBeatLayout(
+  const { drumSize, gap, shortH } = echoBeatLayout(
     width,
     height,
   );
@@ -452,9 +454,7 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
             ]}
           >
             <Animated.View style={{ transform: [{ scale: pulseAnim }] }}>
-              <Text style={[styles.drumEmoji, { fontSize: drumEmojiSize }]}>
-                🥁
-              </Text>
+              <Image accessible={false} resizeMode="contain" source={GALLERY.drum} style={{width: drumSize*.78, height: drumSize*.78}}/>
             </Animated.View>
             <SparkleBurst trigger={sparkKey} count={6} size={14} />
           </Pressable>
@@ -526,9 +526,9 @@ const styles = StyleSheet.create({
     width: 180,
     height: 180,
     borderRadius: 90,
-    backgroundColor: "#E8874F",
+    backgroundColor: "#fff3ce",
     borderWidth: 6,
-    borderColor: "#C5693A",
+    borderColor: "#e5923d",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -538,7 +538,6 @@ const styles = StyleSheet.create({
     borderColor: colors.gold,
     backgroundColor: "#FFA25B",
   },
-  drumEmoji: { fontSize: 64 },
   tapDotRow: { flexDirection: "row", gap: 10, marginTop: 12 },
   tapDotRowShort: { marginTop: 0 },
   tapDotRowHidden: { opacity: 0 },
@@ -547,11 +546,11 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: "#C5693A",
+    borderColor: "#e5923d",
     backgroundColor: "transparent",
   },
   tapDotFilled: {
-    backgroundColor: "#E8874F",
+    backgroundColor: "#fff3ce",
   },
   tempoPulseDot: {
     width: 12,

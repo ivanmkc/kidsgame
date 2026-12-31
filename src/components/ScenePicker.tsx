@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import {
   Animated,
+  useWindowDimensions,
   Image,
   Pressable,
   ScrollView,
@@ -42,6 +43,11 @@ export function ScenePicker({
   filterChip,
   lang = "en",
 }: Props & { lang?: Lang }) {
+  const { width } = useWindowDimensions();
+  const columns = width >= 1020 ? 4 : width >= 690 ? 3 : 2;
+  const size = Math.floor(
+    (Math.min(width - 32, 1060) - 14 * (columns - 1)) / columns,
+  );
   return (
     <ScrollView contentContainerStyle={styles.wrap}>
       <Text style={styles.title}>{title}</Text>
@@ -64,7 +70,7 @@ export function ScenePicker({
         {options.map((o, i) => (
           <PopIn
             key={o.id}
-            delay={60 + i * 70}
+            delay={Math.min(i, 5) * 45}
             tilt={(i % 2 === 0 ? -1 : 1) * 0.9}
           >
             <Pressable
@@ -73,6 +79,7 @@ export function ScenePicker({
               accessibilityRole="button"
               style={({ pressed }) => [
                 styles.card,
+                { width: size },
                 shadows.sticker,
                 o.dimmed && styles.dimmed,
                 pressed && styles.pressed,
@@ -80,7 +87,7 @@ export function ScenePicker({
             >
               <Image
                 source={SCENE_THUMBS[o.image] ?? SCENE_IMAGES[o.image]}
-                style={styles.thumb}
+                style={[styles.thumb, { height: Math.round(size * 0.65) }]}
                 resizeMode="cover"
               />
               <Text style={styles.name}>{o.name}</Text>
@@ -191,6 +198,10 @@ function PopIn({
 const styles = StyleSheet.create({
   wrap: { alignItems: "center", paddingBottom: 28, paddingHorizontal: 14 },
   title: {
+    paddingHorizontal: 16,
+    paddingVertical: 5,
+    borderRadius: 18,
+    backgroundColor: colors.paper,
     fontSize: 20,
     fontFamily: fonts.display,
     color: colors.ink,
@@ -200,7 +211,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gold,
     borderRadius: 18,
     paddingVertical: 12,
-    paddingHorizontal: 26,
+    paddingHorizontal: 16,
   },
   surpriseText: { fontFamily: fonts.display, fontSize: 18, color: colors.ink },
   grid: {
@@ -209,10 +220,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 14,
     width: "100%",
-    maxWidth: 640,
+    maxWidth: 1060,
   },
   card: {
-    width: 190,
+    borderBottomWidth: 5,
+    borderBottomColor: "#dfc694",
     borderRadius: 20,
     backgroundColor: colors.paper,
     overflow: "hidden",
@@ -222,6 +234,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
   dimmed: { opacity: 0.32 },
   headerRow: {
+    flexWrap: "wrap",
+    justifyContent: "center",
     flexDirection: "row",
     gap: 10,
     alignItems: "center",
@@ -233,7 +247,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.blush,
     paddingVertical: 10,
-    paddingHorizontal: 18,
+    paddingHorizontal: 12,
   },
   filterText: { fontFamily: fonts.display, fontSize: 16, color: colors.ink },
   thumb: { width: "100%", height: 120 },

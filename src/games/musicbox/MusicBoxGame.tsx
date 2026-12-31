@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { useWindowDimensions, Image, Pressable, ScrollView, StyleSheet, Text } from "react-native";
 import { GameShell } from "../../components/GameShell";
 import { Lang, useLangEpoch } from "../../lang";
 import { t, UIKey } from "../../i18n";
@@ -51,6 +51,9 @@ export function MusicBoxGame({
     }
   }, [lang, scene?.id, settings.musicboxFreePlay]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const {width}=useWindowDimensions();
+  const small=width<560;
+  const size=small?Math.floor((width-36)/2):220;
   if (!scene) {
     return (
       <GameShell
@@ -62,7 +65,7 @@ export function MusicBoxGame({
         <ScrollView
           testID="musicbox-picker-scroll"
           style={{ flex: 1 }}
-          contentContainerStyle={styles.pickerWrap}
+          contentContainerStyle={[styles.pickerWrap,small&&{padding:12,gap:12}]}
         >
           {SCENES.map((s) => {
             const pickerSrc = MUSICBOX_IMAGES[`${s.id}/picker`];
@@ -74,13 +77,13 @@ export function MusicBoxGame({
                 accessibilityRole="button"
                 accessibilityLabel={t(lang, `song.${s.songId}` as UIKey)}
                 style={({ pressed }) => [
-                  styles.charCard,
+                  styles.charCard,{width:size,minHeight:size*1.25},
                   pressed && styles.charPressed,
                 ]}
               >
                 <Image
                   source={pickerSrc}
-                  style={styles.charPortrait}
+                  style={{width:size*.78,height:size*.78}}
                   resizeMode="contain"
                 />
                 <Text style={styles.charLabel}>
@@ -128,8 +131,9 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   charCard: {
-    width: 200,
-    height: 260,
+    padding:8,
+    borderBottomWidth:6,
+    borderBottomColor:"#beadd6",
     borderRadius: 28,
     backgroundColor: colors.paper,
     borderWidth: 3,
@@ -143,14 +147,11 @@ const styles = StyleSheet.create({
     opacity: 0.85,
     transform: [{ scale: 0.95 }],
   },
-  charPortrait: {
-    width: 140,
-    height: 160,
-  },
+
   charLabel: {
-    fontFamily: fonts.displayMed,
-    fontSize: 15,
-    color: colors.inkSoft,
+    fontFamily: fonts.display,
+    fontSize: 17,
+    color: "#483269",
     textAlign: "center",
   },
 });

@@ -18,6 +18,7 @@ vi.mock("../../assets/images", () => {
   const p = new Proxy({}, { get: () => ({ uri: "stub.png" }) });
   return {
     MUSICBOX_IMAGES: p,
+    GALLERY: p,
     SPOTIT_ICONS: p,
     SPOTIT_SHADOWS: p,
     SCENE_IMAGES: p,

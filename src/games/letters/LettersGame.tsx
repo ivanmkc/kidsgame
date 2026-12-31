@@ -1,3 +1,5 @@
+import { GALLERY } from "../../assets/images";
+import {Image as Cover} from "react-native";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -287,6 +289,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
       >
         {!started ? (
           <View style={[styles.startScreen, shortH && styles.startScreenShort]}>
+            {height>600&&<Cover source={GALLERY.letters} style={{width:"100%",height:Math.min(height*.22,190),borderRadius:22}} resizeMode="cover" accessible={false}/>}
             <Text style={[styles.startTitle, shortH && styles.startTitleShort]}>
               {title}
             </Text>
@@ -468,24 +471,23 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingHorizontal: 16,
   },
-  startScreen: {
-    alignItems: "center",
-    gap: 24,
+  startScreen:{width:"100%",maxWidth:396,padding:16,borderRadius:32,backgroundColor:colors.paper,alignItems:"center",gap:10,...shadows.sticker,
   },
   startTitle: {
     fontFamily: fonts.display,
-    fontSize: 48,
+    fontSize: 32,
     color: colors.ink,
     textAlign: "center",
   },
   startBlurb: {
     fontFamily: fonts.bodyReg,
-    fontSize: 24,
+    fontSize: 18,
     color: colors.inkSoft,
     textAlign: "center",
     maxWidth: 400,
   },
   playButton: {
+    minWidth:"76%",borderBottomWidth:4,borderBottomColor:"#125b53",
     backgroundColor: colors.teal,
     borderRadius: 24,
     paddingVertical: 14,
@@ -570,21 +572,22 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center" },
   tile: {
     backgroundColor: colors.paper,
-    borderRadius: 22,
-    borderWidth: 3,
-    borderColor: colors.blush,
+    borderRadius: 14,
+    borderWidth: 5,
+    borderBottomWidth: 8,
+    borderColor: "#d08442",
     alignItems: "center",
     justifyContent: "center",
   },
   glyph: {
     fontFamily: fonts.display,
-    color: colors.ink,
+    color: "#613c26",
     includeFontPadding: false,
   },
-  wrong: { borderColor: colors.red, backgroundColor: "rgba(232,86,79,0.15)" },
+  wrong: { borderColor: colors.red, backgroundColor: "#ffdccd" },
   correct: {
     borderColor: colors.teal,
-    backgroundColor: "rgba(34,166,153,0.15)",
+    backgroundColor: "#dbf5ce",
   },
   pressed: { transform: [{ scale: 0.94 }] },
   boardShort: {

@@ -309,7 +309,7 @@ describe("CompareGame prompt replay", () => {
 
     const promptBtn = screen.getByTestId("compare-prompt-more");
     const hint = within(promptBtn).getByText(t("en", "spell.hearAgain"));
-    expect(window.getComputedStyle(hint).color).toBe("rgba(110, 92, 123, 1.00)");
+    expect(window.getComputedStyle(hint).color).toBe("rgba(73, 95, 106, 1.00)");
   });
 
   it("disables prompt button and does not replay audio when game is won", () => {

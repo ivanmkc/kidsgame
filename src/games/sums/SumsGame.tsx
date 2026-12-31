@@ -284,6 +284,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
           ]}
           testID={`sums-stage-${round.a}+${round.b}`}
         >
+          <View pointerEvents="none" style={styles.stitching}/>
           {round.aPositions.map((p, i) => (
             <Critter
               key={`${roundNo}-a-${i}`}
@@ -504,11 +505,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 14,
   },
+  stitching:{position:"absolute",left:5,top:5,right:5,bottom:5,borderRadius:17,borderStyle:"dashed",borderWidth:2,borderColor:"#bbd9dc"},
   stage: {
     backgroundColor: colors.paper,
     borderRadius: 24,
     borderWidth: 3,
-    borderColor: colors.blush,
+    borderColor: "#528895",
     position: "relative",
     overflow: "hidden",
   },
@@ -527,7 +529,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: 20,
     borderWidth: 3,
-    borderColor: colors.teal,
+    borderColor: "#39768c",
+    borderBottomWidth:6,
     paddingHorizontal: 26,
     paddingVertical: 14,
     minWidth: 74,

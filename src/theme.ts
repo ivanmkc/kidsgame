@@ -1,16 +1,16 @@
 // Storybook-circus palette: warm cream paper, circus red, big-top teal,
 // sunshine gold. Chunky rounded "sticker" cards with soft drop shadows.
 export const colors = {
-  bg: '#FFF6E9',
+  bg: '#FFF5E3',
   paper: '#FFFDF7',
   card: '#FFFFFF',
-  ink: '#43304B', // deep plum, softer than black for storybook text
-  inkSoft: '#6E5C7B', // secondary text — keeps >=4.5:1 on the cream surfaces
+  ink: '#203C4A', // deep blue, softer than black for storybook text
+  inkSoft: '#495F6A', // secondary text — keeps >=4.5:1 on the cream surfaces
   red: '#E8564F',
-  teal: '#2FB8AC',
+  teal: '#15867B',
   gold: '#FFC24B',
-  purple: '#9B7EDE',
-  green: '#5FBF6E',
+  purple: '#8566C6',
+  green: '#389664',
   blush: '#FFE3D2',
 };
 
@@ -23,14 +23,14 @@ export const fonts = {
 
 export const shadows = {
   sticker: {
-    shadowColor: '#B8905F',
+    shadowColor: '#344442',
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.25,
     shadowRadius: 12,
     elevation: 6,
   },
   soft: {
-    shadowColor: '#B8905F',
+    shadowColor: '#344442',
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.18,
     shadowRadius: 6,
@@ -39,7 +39,7 @@ export const shadows = {
   // deeper warm ambient for hero cards; pair with `soft` on an inner view
   // for a layered two-shadow look
   lifted: {
-    shadowColor: '#8A5A3B',
+    shadowColor: '#273C44',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.22,
     shadowRadius: 22,

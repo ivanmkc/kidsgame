@@ -1,9 +1,12 @@
 import { exercises } from "../curriculum/bridges";
 import { Practice } from "./Practice";
 import { useLearning } from "../curriculum/learning";
+import { GALLERY } from "../assets/images";
+
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
+  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -52,8 +55,10 @@ export function WinOverlay({
   const [route, navigate] = useRoute();
   const { screen } = routeParts(route);
   const [practicing, setPracticing] = useState(false);
-  const nextKey = screen === "echobeat" && learning.needsPulse() ? "steadybeat"
-    : CURRICULUM_PATH[screen as CardKey];
+  const nextKey =
+    screen === "echobeat" && learning.needsPulse()
+      ? "steadybeat"
+      : CURRICULUM_PATH[screen as CardKey];
   const candidateCard = nextKey
     ? ALL_MENU_CARDS.find((c) => c.key === nextKey)
     : undefined;
@@ -107,11 +112,23 @@ export function WinOverlay({
 
   const rounds = exercises(screen, lang);
   const phonics = lang === "en" && learning.suggestedLevel("bingo") === "hard";
-  const nextTitle = nextCard?.key === "bingo" && phonics
-    ? "Phonics Bingo" : nextCard ? t(lang, `card.${nextCard.key}.title` as UIKey) : "";
-  const replayTitle = practice ? t(lang, "overlay.practice") : nextLabel ?? t(lang, "overlay.next");
+  const nextTitle =
+    nextCard?.key === "bingo" && phonics
+      ? "Phonics Bingo"
+      : nextCard
+        ? t(lang, `card.${nextCard.key}.title` as UIKey)
+        : "";
+  const replayTitle = practice
+    ? t(lang, "overlay.practice")
+    : (nextLabel ?? t(lang, "overlay.next"));
   if (practicing && nextCard && rounds.length) {
-    return <Practice rounds={rounds} next={nextTitle} proceed={() => navigate(nextCard.route)} />;
+    return (
+      <Practice
+        rounds={rounds}
+        next={nextTitle}
+        proceed={() => navigate(nextCard.route)}
+      />
+    );
   }
 
   const starSize = landscape ? 28 : 34;
@@ -127,6 +144,7 @@ export function WinOverlay({
       <Animated.View
         style={[
           styles.banner,
+          { maxWidth: landscape ? 760 : 440 },
           shadows.lifted,
           { transform: [{ translateY: slideY }] },
         ]}
@@ -137,10 +155,11 @@ export function WinOverlay({
           <View style={landscape ? styles.celebRow : styles.celebColPortrait}>
             <View style={styles.starRow}>
               {starAnims.map((s, i) => (
-                <Animated.Text
+                <Animated.View
                   key={i}
                   style={{
-                    fontSize: i === 1 ? bigStarSize : starSize,
+                    width: i === 1 ? bigStarSize : starSize,
+                    height: i === 1 ? bigStarSize : starSize,
                     opacity: s,
                     transform: [
                       {
@@ -158,8 +177,13 @@ export function WinOverlay({
                     ],
                   }}
                 >
-                  ⭐
-                </Animated.Text>
+                  <Image
+                    source={i === 1 ? GALLERY.trophy : GALLERY.star}
+                    accessible={false}
+                    resizeMode="contain"
+                    style={{ width: "100%", height: "100%" }}
+                  />
+                </Animated.View>
               ))}
             </View>
             <View style={styles.textCol}>
@@ -167,11 +191,22 @@ export function WinOverlay({
                 disabled={!armed}
                 accessibilityRole="button"
                 accessibilityLabel={t(lang, "spell.hearAgain")}
-                onPress={() => saySequence([message, replayTitle, nextTitle, t(lang, "overlay.allGames")])}
+                onPress={() =>
+                  saySequence([
+                    message,
+                    replayTitle,
+                    nextTitle,
+                    t(lang, "overlay.allGames"),
+                  ])
+                }
                 testID="repeat-win-options"
               >
-                <Text style={[styles.message, { fontSize: msgSize }]} numberOfLines={3}>
-                  {message}<Text> 🔊</Text>
+                <Text
+                  style={[styles.message, { fontSize: msgSize }]}
+                  numberOfLines={3}
+                >
+                  {message}
+                  <Text> 🔊</Text>
                 </Text>
               </Pressable>
               {sub ? (
@@ -190,7 +225,11 @@ export function WinOverlay({
               onPress={() => {
                 if (!armed) return;
                 learning.reset();
-                if (practice || (learning.changed() && !routeParts(route).param)) learning.replay();
+                if (
+                  practice ||
+                  (learning.changed() && !routeParts(route).param)
+                )
+                  learning.replay();
                 else onNext();
               }}
               testID="play-again"
@@ -202,8 +241,8 @@ export function WinOverlay({
             {nextCard ? (
               <ChunkyButton
                 label={`${practice ? "→" : "🚀"} ${nextTitle}`}
-                color={nextCard.color}
-                darkColor={darken(nextCard.color)}
+                color="#136e6c"
+                darkColor="#0e5450"
                 onPress={() => {
                   if (!armed) return;
                   if (learning.active && rounds.length) setPracticing(true);
@@ -242,14 +281,18 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     zIndex: 10,
-    justifyContent: "flex-end",
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#22374366",
+    padding: 10,
   },
   banner: {
     backgroundColor: colors.paper,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderRadius: 32,
+    width: "100%",
+    maxWidth: 740,
     borderWidth: 3,
-    borderBottomWidth: 0,
+    borderBottomWidth: 6,
     borderColor: colors.gold,
     paddingTop: 16,
     paddingBottom: 20,

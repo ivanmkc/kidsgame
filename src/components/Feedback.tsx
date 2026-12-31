@@ -1,3 +1,4 @@
+import {Mark} from "./Storybook";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Modal,
@@ -88,9 +89,7 @@ export function FeedbackChip({
           pressed && { opacity: 0.75 },
         ]}
       >
-        <Text style={compact ? styles.chipCompactText : styles.chipText}>
-          {compact ? "💬" : t(lang, "feedback.chip")}
-        </Text>
+        {compact?<Mark name="chat" size={21}/>:<Text style={styles.chipText}>{t(lang,"feedback.chip")}</Text>}
       </Pressable>
       <Modal
         visible={open}
@@ -196,7 +195,7 @@ const styles = StyleSheet.create({
   },
   chipText: { fontFamily: fonts.displayMed, fontSize: 14, color: colors.ink },
   chipCompact: {
-    backgroundColor: "rgba(255,255,255,0.6)",
+    backgroundColor: "#e7f1ec",
     borderRadius: 999,
     width: 44,
     height: 44,

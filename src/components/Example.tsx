@@ -1,3 +1,4 @@
+import {Mark} from "./Storybook";
 import React, { useState } from "react";
 import {
   Image,
@@ -95,7 +96,7 @@ export function Example({
   return (
     <>
       <Pressable
-        style={[s.launch, shadows.soft]}
+        style={[s.launch,game==="carmode" && {top:58}]}
         testID={"example-" + game}
         accessibilityRole="button"
         accessibilityLabel={
@@ -107,8 +108,7 @@ export function Example({
           narrate();
         }}
       >
-        <Guide game={game} size={40} />
-        <Text style={s.badge}>?</Text>
+        <View style={[s.badge,shadows.soft]}><Mark name="help" size={19}/></View>
       </Pressable>
       {open && (
         <Modal transparent onRequestClose={close}>
@@ -224,30 +224,8 @@ export function Example({
   );
 }
 const s = StyleSheet.create({
-  launch: {
-    position: "absolute",
-    right: 12,
-    top: 46,
-    width: 52,
-    height: 52,
-    backgroundColor: "#fff9df",
-    borderRadius: 26,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "white",
-  },
-  badge: {
-    position: "absolute",
-    right: -5,
-    bottom: -2,
-    color: "white",
-    backgroundColor: "#185c56",
-    fontFamily: fonts.display,
-    borderRadius: 12,
-    width: 22,
-    textAlign: "center",
-  },
+  launch: {position:"absolute", top:5,right:5,width:48,height:48,justifyContent:"center",alignItems:"center"},
+  badge:{width:30,height:30,alignItems:"center",justifyContent:"center",backgroundColor:"#fffcf1f5",borderRadius:16},
   backdrop: {
     backgroundColor: "#272039aa",
     flexGrow: 1,
