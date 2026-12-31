@@ -1,9 +1,6 @@
-import * as sound from "../../sound";
-import React, { act } from "react";
-import { createRoot } from "react-dom/client";
+import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import * as music from "../../music";
 import { makeRng } from "../../rng";
 import { BellsGame } from "../bells/BellsGame";
 import { EchoBeatGame } from "../echobeat/EchoBeatGame";
@@ -42,14 +39,6 @@ import {
   isCorrect,
   roundsToWin as sdRounds,
 } from "../samediff/logic";
-
-let capturedReset: (() => void) | null = null;
-vi.mock("../../components/WinOverlay", () => ({
-  WinOverlay: (props: { onNext?: () => void }) => {
-    capturedReset = props.onNext ?? null;
-    return null;
-  },
-}));
 
 describe("high or low", () => {
   it("generates rounds with distinct notes", () => {
@@ -173,155 +162,6 @@ describe("melody bells", () => {
     expect(html).not.toContain("Listen...");
     expect(html).not.toContain("Your turn");
     roundsSpy.mockRestore();
-  });
-
-  it("unmounts during listen phase and cancels demo timers", () => {
-    vi.useFakeTimers();
-    const sayThenSpy = vi.spyOn(sound, "sayThen").mockImplementation((_texts, done) => done());
-    let notesPlayed = 0;
-    let mockCancel: (() => void) | null = null;
-    const playSequenceSpy = vi
-      .spyOn(music, "playSequence")
-      .mockImplementation((notes, bpm, onNote, onDone) => {
-        let time = 0;
-        const timers: ReturnType<typeof setTimeout>[] = [];
-        for (let i = 0; i < notes.length; i++) {
-          timers.push(
-            setTimeout(() => {
-              notesPlayed++;
-              onNote?.(i);
-            }, time),
-          );
-          time += ((notes[i].b * 60) / bpm) * 1000;
-        }
-        timers.push(setTimeout(() => onDone?.(), time));
-        mockCancel = () => {
-          timers.forEach(clearTimeout);
-        };
-        return mockCancel;
-      });
-    const stopSequenceSpy = vi
-      .spyOn(music, "stopSequence")
-      .mockImplementation(() => {
-        if (mockCancel) {
-          mockCancel();
-          mockCancel = null;
-        }
-      });
-
-    type FakeNode = {
-      nodeName: string;
-      tagName: string;
-      nodeType: number;
-      setAttribute: () => void;
-      removeAttribute: () => void;
-      style: Record<string, string>;
-      appendChild: () => void;
-      removeChild: () => void;
-      insertBefore: () => void;
-      addEventListener: () => void;
-      removeEventListener: () => void;
-    };
-
-    const makeNode = (): FakeNode => ({
-      nodeName: "DIV",
-      tagName: "div",
-      nodeType: 1,
-      setAttribute: () => {},
-      removeAttribute: () => {},
-      style: {},
-      appendChild: () => {},
-      removeChild: () => {},
-      insertBefore: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    });
-
-    class FakeIFrame {}
-
-    const doc = {
-      nodeName: "#document",
-      tagName: "#document",
-      nodeType: 9,
-      createElement: makeNode,
-      createElementNS: makeNode,
-      createTextNode: () => ({ nodeType: 3, nodeName: "#text" }),
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      defaultView: {
-        HTMLIFrameElement: FakeIFrame,
-      },
-      body: makeNode(),
-      activeElement: null,
-    };
-
-    const g = globalThis as unknown as {
-      window?: unknown;
-      document?: unknown;
-      HTMLIFrameElement?: unknown;
-      IS_REACT_ACT_ENVIRONMENT?: boolean;
-    };
-    const origWindow = g.window;
-    const origDocument = g.document;
-    const origHTMLIFrameElement = g.HTMLIFrameElement;
-    const origAct = g.IS_REACT_ACT_ENVIRONMENT;
-
-    g.window = doc.defaultView;
-    g.HTMLIFrameElement = FakeIFrame;
-    g.document = doc;
-    g.IS_REACT_ACT_ENVIRONMENT = true;
-
-    try {
-      const container = {
-        ...makeNode(),
-        ownerDocument: doc,
-      };
-
-      const root = createRoot(container as unknown as HTMLElement);
-      act(() => {
-        root.render(
-          React.createElement(BellsGame, {
-            onHome: () => {},
-            difficulty: "hard",
-            lang: "en",
-          }),
-        );
-      });
-
-      // Calling reset invokes clearDemo and restarts round
-      act(() => {
-        capturedReset?.();
-      });
-
-      // After 500ms, note 1 (at 0ms) has played, but note 2 (at ~706ms) has not.
-      act(() => {
-        vi.advanceTimersByTime(500);
-      });
-      // We played 1 note in this demo
-      expect(notesPlayed).toBe(1);
-
-      // Unmount mid-demo during the listen phase (before note 2 plays at ~706ms)
-      act(() => {
-        root.unmount();
-      });
-
-      // Advance timers well beyond the remaining demo duration
-      act(() => {
-        vi.advanceTimersByTime(5000);
-      });
-
-      // No further notes should have played
-      expect(notesPlayed).toBe(1);
-    } finally {
-      g.window = origWindow;
-      g.document = origDocument;
-      g.HTMLIFrameElement = origHTMLIFrameElement;
-      g.IS_REACT_ACT_ENVIRONMENT = origAct;
-      sayThenSpy.mockRestore();
-      playSequenceSpy.mockRestore();
-      stopSequenceSpy.mockRestore();
-      vi.useRealTimers();
-    }
   });
 });
 

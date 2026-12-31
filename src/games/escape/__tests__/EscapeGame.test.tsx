@@ -729,7 +729,7 @@ describe("EscapeGame", () => {
       />,
     );
 
-    const img = container.querySelector("img");
+    const img = container.querySelector(`img[src$="${room.image}"]`);
     expect(img?.getAttribute("src")).toBe(`highres-${room.image}`);
     expect(img?.getAttribute("src")).not.toContain("thumb");
   });
@@ -752,7 +752,7 @@ describe("EscapeGame", () => {
         />,
       );
 
-      const img = container.querySelector("img");
+      const img = container.querySelector(`img[src$="${room.image}"]`);
       expect(img).toBeDefined();
       expect((img?.parentElement as HTMLElement)?.style.width).toBe("256px");
       expect((img?.parentElement as HTMLElement)?.style.height).toBe("144px");
@@ -779,7 +779,7 @@ describe("EscapeGame", () => {
         />,
       );
 
-      const img = container.querySelector("img");
+      const img = container.querySelector(`img[src$="${room.image}"]`);
       expect(img).toBeDefined();
       expect((img?.parentElement as HTMLElement)?.style.width).toBe("256px");
       expect((img?.parentElement as HTMLElement)?.style.height).toBe("144px");
@@ -806,7 +806,7 @@ describe("EscapeGame", () => {
         />,
       );
 
-      const img = container.querySelector("img");
+      const img = container.querySelector(`img[src$="${room.image}"]`);
       expect(img).toBeDefined();
       expect((img?.parentElement as HTMLElement)?.style.width).toBe("346px");
       expect((img?.parentElement as HTMLElement)?.style.height).toBe("194.625px");
