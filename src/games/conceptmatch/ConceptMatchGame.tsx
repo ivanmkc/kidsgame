@@ -180,9 +180,9 @@ export function ConceptMatchGame({
       lang={lang}
       right={
         <View style={[styles.headerRight,compact&&{gap:5}]}>
-          <Pressable accessibilityRole="switch" accessibilityState={{checked:symbols}}
+          <Pressable accessibilityRole="button" accessibilityState={{selected:symbols}}
             accessibilityLabel={{en:"Show partner symbols",ja:"ペアのしるし",cmn:"配对标记",yue:"配對標記"}[lang]}
-            testID="pair-symbols" aria-checked={symbols} style={[styles.captionsToggle,{minHeight:44,justifyContent:"center",backgroundColor:symbols?"#bbefd9":"white"}]}
+            testID="pair-symbols" aria-pressed={symbols} style={[styles.captionsToggle,{minHeight:44,justifyContent:"center",backgroundColor:symbols?"#bbefd9":"white"}]}
             onPress={()=>{learning.hint();setSymbols(v=>!v)}}>
             <View style={{flexDirection:"row",gap:4,alignItems:"center"}}>
               {[0,1].map(n=><View key={n} style={{backgroundColor:"#246e74",borderRadius:4,width:16,height:21,alignItems:"center",justifyContent:"center"}}>

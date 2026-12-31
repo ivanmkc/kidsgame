@@ -92,7 +92,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     ids = () =>
       p
         .locator("[data-testid]")
-        .evaluateAll((es) => es.map((e) => e.dataset.testid));
+        .evaluateAll((es) => es.map((e) => e.dataset.testid).filter(Boolean));
   p.on("pageerror", (e) => data.errors?.push(e.message));
   p.on("response", (r) => {
     if (r.status() >= 400) data.errors?.push([r.url(), r.status()]);
