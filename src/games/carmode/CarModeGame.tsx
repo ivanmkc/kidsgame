@@ -536,7 +536,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
                     pressed && { opacity: 0.7 },
                   ]}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: id === packId }}
+                  aria-pressed={id === packId} accessibilityState={{ selected: id === packId }}
                   accessibilityLabel={t(lang, `carmode.pack.${id}` as UIKey)}
                   testID={`carmode-pack-${id}`}
                 >

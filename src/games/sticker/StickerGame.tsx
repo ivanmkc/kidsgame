@@ -376,7 +376,7 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
                 <Pressable
                   key={tt.id}
                   onPress={() => { sfx.tap(); setTab(tt.id); }}
-                  accessibilityState={{selected: tab === tt.id}}
+                  aria-pressed={tab === tt.id} accessibilityState={{ selected: tab === tt.id}}
                   testID={`sticker-tab-${tt.id}`}
                   accessibilityLabel={t(lang, 'sticker.a11yTab', { name })}
                   accessibilityRole="button"

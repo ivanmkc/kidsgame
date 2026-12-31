@@ -320,7 +320,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
             </Pressable>
             {!isMuted() && <Pressable
               onPress={() => setCaptions(c => !c)}
-              testID="captions-toggle"
+              testID="captions-toggle" aria-pressed={captions}
               accessibilityRole="button"
               accessibilityLabel={`${t(lang, "listenchoose.captions")}: ${t(lang, captions ? "listenchoose.on" : "listenchoose.off")}`}
               style={({ pressed }) => [
@@ -397,7 +397,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
               {!isMuted() && <Pressable
                 onPress={() => setCaptions((c) => !c)}
                 disabled={won || isFinishing}
-                testID="captions-toggle"
+                testID="captions-toggle" aria-pressed={captions}
                 accessibilityRole="button"
                 accessibilityLabel={`${t(lang, "listenchoose.captions")}: ${t(lang, captions ? "listenchoose.on" : "listenchoose.off")}`}
                 hitSlop={12}

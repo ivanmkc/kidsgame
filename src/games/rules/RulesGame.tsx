@@ -283,7 +283,7 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
                   key={`${roundIdx}-${i}`}
                   onPress={() => onTile(i)}
                   testID={`rules-tile-${i}-${t.icon}-${t.isMatch ? "y" : "n"}`}
-                  accessibilityLabel={tileLabel(t.icon, lang)} disabled={done} accessibilityState={{selected:done,disabled:done}}
+                  accessibilityLabel={tileLabel(t.icon, lang)} disabled={done} aria-pressed={done} accessibilityState={{ selected:done,disabled:done}}
                   accessibilityRole="button"
                   style={({ pressed }) => [
                     styles.tile,
@@ -306,7 +306,7 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
                 {done ? (
                     <SparkleBurst trigger={i} count={4} size={13} />
                   ) : null}
-                  <PieceMark retry={wrongIdx === i} />
+                  <PieceMark retry={wrongIdx === i} chosen={done} />
                 </Pressable>
               );
             })}

@@ -182,7 +182,7 @@ export function ConceptMatchGame({
         <View style={[styles.headerRight,compact&&{gap:5}]}>
           <Pressable accessibilityRole="switch" accessibilityState={{checked:symbols}}
             accessibilityLabel={{en:"Show partner symbols",ja:"ペアのしるし",cmn:"配对标记",yue:"配對標記"}[lang]}
-            testID="pair-symbols" style={[styles.captionsToggle,{minHeight:44,justifyContent:"center",backgroundColor:symbols?"#bbefd9":"white"}]}
+            testID="pair-symbols" aria-checked={symbols} style={[styles.captionsToggle,{minHeight:44,justifyContent:"center",backgroundColor:symbols?"#bbefd9":"white"}]}
             onPress={()=>{learning.hint();setSymbols(v=>!v)}}>
             <View style={{flexDirection:"row",gap:4,alignItems:"center"}}>
               {[0,1].map(n=><View key={n} style={{backgroundColor:"#246e74",borderRadius:4,width:16,height:21,alignItems:"center",justifyContent:"center"}}>
@@ -194,7 +194,7 @@ export function ConceptMatchGame({
             <Pressable testID="concept-replay" accessibilityRole="button"
               accessibilityLabel={t(lang, "spell.hearAgain")}
               onPress={() => say(audible.speech)}
-              style={{ padding: 10 }}>
+              style={{ padding: 10, minWidth: 44, minHeight: 44 }}>
               <Text style={{ fontSize: 22 }}>🔊</Text>
             </Pressable>
           )}
@@ -204,7 +204,7 @@ export function ConceptMatchGame({
               testID="captions-toggle"
               accessibilityRole="button"
               accessibilityLabel={t(lang, "listenchoose.captions")}
-              accessibilityState={{selected:captions}}
+              aria-pressed={captions} accessibilityState={{ selected:captions}}
               style={({ pressed }) => [
                 styles.captionsToggle,
                 pressed && { opacity: 0.6 },

@@ -135,7 +135,7 @@ export function FlipCard({
       testID={testID}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
-      accessibilityState={{ disabled: up || matched, selected: up }}
+      aria-pressed={up} accessibilityState={{ disabled: up || matched, selected: up }}
       disabled={up || matched}
       style={{ width: size, height: size * 1.15 }}
     >

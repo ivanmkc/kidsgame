@@ -295,7 +295,7 @@ export function ListenChooseGame({
             </Pressable>
             <Pressable
               onPress={() => setCaptions((c) => !c)}
-              testID="captions-toggle"
+              testID="captions-toggle" aria-pressed={captions}
               accessibilityRole="button"
               hitSlop={12}
               style={({ pressed }) => [
@@ -367,7 +367,7 @@ export function ListenChooseGame({
               )}
               <Pressable
                 onPress={() => setCaptions((c) => !c)}
-                testID="captions-toggle"
+                testID="captions-toggle" aria-pressed={captions}
                 accessibilityRole="button"
                 hitSlop={12}
                 style={({ pressed }) => [

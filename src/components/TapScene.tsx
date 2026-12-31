@@ -146,7 +146,7 @@ export function TapScene({
               found ? "a11y.targetFound" : "a11y.target",
             )}
             disabled={disabled || found}
-            accessibilityState={{selected: found, disabled: disabled || found}}
+            aria-pressed={found} accessibilityState={{selected: found, disabled: disabled || found}}
             onPress={() => (disabled || found ? undefined : onHit(id))}
             style={{
               position: "absolute",

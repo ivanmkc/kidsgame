@@ -345,7 +345,7 @@ function BingoTile({
         testID={testID}
         accessibilityLabel={label}
         accessibilityRole="button"
-        disabled={marked} accessibilityState={{selected:marked,disabled:marked}}
+        disabled={marked} aria-pressed={marked} accessibilityState={{ selected:marked,disabled:marked}}
         style={({ pressed }) => [
           styles.tile,
           shadows.soft,

@@ -257,7 +257,8 @@ module.exports = async function journey({
             i,
             selected:
               el.getAttribute("aria-selected") === "true" ||
-              getComputedStyle(el).borderTopColor === "rgb(95, 191, 110)",
+              el.getAttribute("aria-pressed") === "true" ||
+              el.getAttribute("aria-disabled") === "true",
             cue: el.querySelector('[data-testid="review-link"]')?.innerText,
           }))
           .filter((c) => !c.selected),

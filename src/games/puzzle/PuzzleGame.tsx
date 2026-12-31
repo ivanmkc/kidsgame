@@ -261,7 +261,7 @@ export function PuzzleGame({
                   row: row + 1,
                   col: col + 1,
                 })}
-                accessibilityState={{selected:selected===pos}}
+                aria-pressed={selected === pos} accessibilityState={{ selected:selected===pos}}
                 onPress={() => onTile(pos)}
                 style={[
                   styles.tile,

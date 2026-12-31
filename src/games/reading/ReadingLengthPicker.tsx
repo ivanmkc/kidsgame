@@ -38,7 +38,7 @@ export function ReadingLengthPicker({
               key={n}
               testID={`reading-count-${n}`}
               accessibilityRole="button"
-              accessibilityState={{ selected: value === n }}
+              aria-pressed={value === n} accessibilityState={{ selected: value === n }}
               accessibilityLabel={`${t(lang, 'reading.length')} ${n}`}
               onPress={() => onChange(n)}
               style={{
