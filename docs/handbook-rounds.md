@@ -4,9 +4,17 @@
 
 ## TLDR
 
-All 41 activities reached a defined endpoint and restarted in automated Chromium sessions across the review builds. Thirty-seven used a win screen. Story Path used an ending, Car Mode used a pack, Music Box used a 43-tap sequence and Sticker Party used placement, undo and replacement.
+All 41 activities reached a defined endpoint and restarted in automated Chromium sessions on the full web export from `a307bfb` after the fixes. Thirty-seven used a win screen. Story Path used an ending, Car Mode used a pack, Music Box used a 43-tap sequence and Sticker Party used placement, undo and replacement.
 
 This count is separate from the public catalog. The public menu offers 37 games. Car Mode is link-only. Two reading betas await human phoneme and iPad Safari checks. Little Escapes is held for artwork review. The review export retains all 41.
+
+### Release checks
+
+- [GitHub Pages deployment](https://github.com/ivanmkc/kidsgame/actions/runs/52978162011) served `a307bfb-1798726121`. Chromium opened the 37 menu games and [Car Mode](https://ivanmkc.github.io/kidsgame/#/carmode). The 41 complete playthroughs used the full local export.
+- Live [High or Low](https://ivanmkc.github.io/kidsgame/#/highlow) advanced to 1/8 on a touch. The moving bird required a coordinate tap after the test runner timed out waiting for it to stay still. Live High or Low, Count With Me and Word Builder also produced sound.
+- On the sampled 320 × 568 hard rounds, the shortest side of a Word Builder key increased from 28 to 53 CSS pixels. The smallest Spot It! symbol went from 33 to 44, Count With Me animals from 38 to 44, and the Little Escapes pen from 42 to 44. Deals varied between captures.
+- The initial Echo Beat repeat timed out. The test used the drum animation container, which remains visible through playback. Waiting on the actual button’s enabled state allowed the script to follow each demo with a response.
+- TypeScript passed. All 2,665 tests passed across 162 files. The other checks below include evidence from intermediate revisions.
 
 ## What changed in each game
 
@@ -58,13 +66,61 @@ The actions below follow the guide's test of a toy, a gesture and a consequence.
 
 ## Evidence and limits
 
-- **Playthroughs** used the web export and real touch input in Chromium. The reader script used English, the default level, a 390 × 844 viewport and the game mute setting. Navigation and selected solutions can use control identifiers, partner hints and a walkthrough. These runs check interaction and recovery. They cannot measure unaided learning.
+- **Playthroughs** used the web export and Chromium’s emulated touchscreen. The reader script used English, the default level, a 390 × 844 viewport and the game mute setting. Navigation and selected solutions can use control identifiers, partner hints and a walkthrough. These runs check interaction and recovery. They cannot measure unaided learning.
 - **Pictures only** masked words and numbers, muted the game and tapped off-center in each game. This second pass checked entry and early responses. It did not repeat every ending.
 - **Phone layouts** sampled English at 320 × 568 and Cantonese at 844 × 390 on Hard. Both passes checked for clipped text and controls, undersized buttons and covered centers. Scrolling trays and all later deals require separate review. Counting targets are bounded by cell size to avoid collisions. Image targets share their padding at scene edges.
 - **Sound on** used a dedicated PulseAudio monitor. Every activity produced a measurable signal. The Story Path check also saw a decoded 1280 px video. Captures show that playback occurred. They cannot certify pronunciation, phone speaker quality or every transition.
 - **Keyboard** used Space and Enter under reduced motion. Tests distinguished focus from a selected puzzle tile, checked that the Music Box note advances only once per input and completed Shape Match through replay and Home. The partner cue now uses a toggle button because the previous web switch ignored Space.
 - **Repeat checks** covered card recognition, Rule Time selection, word rack sizing, count spacing and repeat taps on found targets. A disabled React Native Web Pressable can pass an extra tap to the backdrop. Keep the found ring in pointer hit testing and remove it from the tab order.
 - **Remaining human checks** include native devices, physical touch comfort, assistive technology, listening in each language, and actual children and caregivers. The rounds sampled here do not exhaust every random seed, level, scene or language.
+
+## Collection fit and next observations
+
+These are proposed follow-ups for players and reviewers. The [guide’s child ratings](playroom-design.md#score-the-observation) remain unverified. The nine matching decks share one interaction, with a separate relationship to learn in each. Keep them together as variations. The three release holds remain in place.
+
+| Game | Compare with | Distinction and follow-up |
+| --- | --- | --- |
+| Spot It! | Find the Difference | Look for one repeated object across unrelated arrangements. Change the size and location of the next common object. |
+| Shadow Match | Shape Match | The boundary of this particular object matters. Try two animals with similar profiles. |
+| Hidden Objects | Picture Bingo | The object is part of a scene. Ask for a new object at the edge of the picture. |
+| Find the Difference | Spot It! | The pictures share a layout. See whether the child compares the same location on each side after a miss. |
+| Picture Puzzle | Memory Match | The pieces remain visible. Try a swap that repairs a continuous edge through the picture. |
+| Memory Match | Mixed Match | Pairs are identical. Check recall of a location after another pair has been revealed. |
+| Shape Match | Shadow Match | The toy and its geometric form can differ in detail. Try another example of the same shape. |
+| Colors & Words | Picture & Word | The label names a color. Check recognition when position changes and the partner mark is off. |
+| Letter Match | Letter Hunt | Both forms of one letter must match. Try a letter whose two forms look different. |
+| Number Dots | Count With Me | The child connects quantity to a digit from memory. Ask for the same quantity with a new dot arrangement. |
+| Han Numbers | Number Dots | Two writing systems encode the same value. Try a new digit with the partner mark off. |
+| Animal Sounds | Picture & Audio | An animal call is the clue. Ask for the animal again after the card positions change. |
+| Picture & Audio | Listen and Choose | Remember where the spoken word came from. Compare performance with the pictures in view. |
+| Picture & Word | Picture & Audio | The word remains visible on the flipped card. Check a second word without the optional pairing mark. |
+| Mixed Match | Memory Match | The relationship can change between pairs. Check whether the player can switch from a shape to a quantity. |
+| Listen and Choose | Picture & Audio | All choices stay visible for a spoken request. Change the order and replay the word once. |
+| Letter Hunt | Letter Match | Find a single requested symbol among distractors. Use another letter and change the target position. |
+| Knock Knock Phonics | Letter Hunt | The intended cue is a phoneme. Ask a fluent speaker to flag any added vowel or use of a letter name. |
+| Monster’s Missing Letter | Word Builder | A partial word gives context. Check that a second picture and spoken word admit only the intended completion. |
+| First Sounds | Rhyme Time | The initial sound matters. Compare two new words with the same onset but different endings. |
+| Word Builder | Monster’s Missing Letter | The player constructs the whole sequence. Try a repeated letter and watch which spaces stay available. |
+| Rhyme Time | First Sounds | Compare the word endings aloud. Try a new pair with different initial sounds. |
+| Story Path | Little Escapes | A choice changes the narrative. Replay the scene and follow the other branch. |
+| Picture Bingo | Listen and Choose | Marks persist across calls. Try a second request and check that the first mark survives. |
+| Odd One Out | Rule Time! | The one exception matters. Ask a reader to describe how the remaining items go together. |
+| Rule Time! | Odd One Out | Select several members and recall the category. Change the rule while reusing one familiar item. |
+| Count With Me | Number Dots | One mark should correspond to one animal. Start at the opposite edge and check the total again. |
+| Number Hunt | Count With Me | Recognize a numeral from its spoken name. Shuffle the choices before asking again. |
+| More or Less | Little Sums | The relation between sets matters. Try two close quantities and vary the space they occupy. |
+| Little Sums | Number Balance | The total is unknown. Swap the two groups and ask what stayed the same. |
+| Number Balance | Little Sums | One part of a known total is missing. Change the visible part and see which answer restores balance. |
+| High or Low | Fast or Slow | Pitch changes. Keep the beat steady and ask for the opposite direction on the next pair. |
+| Fast or Slow | High or Low | The gaps between attacks change. Hold pitch steady while reversing the tempo order. |
+| Same or Different | High or Low | The whole pattern matters. Try a pair that changes only at the end. |
+| Melody Bells | Echo Beat | The order of the instruments matters. Repeat a sequence with one bell changed. |
+| Echo Beat | Steady Beat | The child reproduces a rhythm. Try one longer pause while keeping the tap count constant. |
+| Steady Beat | Echo Beat | Continue a regular pulse. Check whether missing one beat allows a return on the next beat. |
+| Music Box | Melody Bells | Each tap advances free play. Pause and resume without scoring or restarting the tune. |
+| Sticker Party | Picture Puzzle | The player chooses the composition. Undo a second placement and check that the first object stays put. |
+| Little Escapes | Story Path | A discovered item changes what the player can do. Try the locked object before and after finding the key. |
+| Car Mode | Listen and Choose | The whole surface accepts a tap. Ask a seated passenger to follow a new prompt without looking. |
 
 ## Reproduce
 

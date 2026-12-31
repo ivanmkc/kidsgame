@@ -226,6 +226,9 @@ fs.mkdirSync(dir, { recursive: true });
           cards = cards.and(
             p.locator(':not([data-testid="sticker-tray-scroll"])'),
           );
+        // The animated drum container also matches the prefix. Only the
+        // button reports when the demonstration has finished.
+        if (g === "echobeat") cards = id("echobeat-drum");
         if (g === "bells") cards = p.getByTestId(/^bell-\d+$/);
         if (g === "listenchoose") cards = p.getByTestId(/^choice-\d+$/);
         await cards.first().waitFor();
