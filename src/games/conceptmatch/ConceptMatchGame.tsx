@@ -270,6 +270,12 @@ export function ConceptMatchGame({
   );
 }
 
+// RN Web ignores adjustsFontSizeToFit. Budget for full-width glyphs too.
+function captionSize(text: string, size: number, fraction: number, max: number) {
+  const em = Array.from(text).reduce((sum, c) => sum + (/[a-z0-9]/.test(c) ? 0.64 : 1), 0);
+  return Math.min(size * fraction, max, (size - 10) / Math.max(1, em));
+}
+
 function renderCardFace(
   card: ConceptMatchCard,
   size: number,
@@ -290,7 +296,7 @@ function renderCardFace(
               fontSize:
                 display.text.length <= 2
                   ? size * 0.42
-                  : Math.min(size * 0.22, 24),
+                  : captionSize(display.text, size, 0.22, 24),
             },
           ]}
           numberOfLines={1}
@@ -323,7 +329,7 @@ function renderCardFace(
           style={[
             styles.colorSwatch,
             {
-              backgroundColor: display.color,
+              backgroundColor: display.color, borderWidth: 2, borderColor: "#223754",
               width: size * 0.62,
               height: size * 0.62,
               borderRadius: size * 0.16,
@@ -346,7 +352,7 @@ function renderCardFace(
               testID={`card-audio-text-${card.key}`}
               style={[
                 styles.audioText,
-                { fontSize: Math.min(size * 0.18, 22) },
+                { fontSize: captionSize(visualText, size, 0.18, 22) },
               ]}
               numberOfLines={1}
             >

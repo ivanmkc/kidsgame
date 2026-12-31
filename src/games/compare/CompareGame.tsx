@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -322,6 +323,7 @@ function Plate({
             resizeMode="contain"
           />
         ))}
+        <PieceMark retry={wrong} solved={isWinner} />
       </Pressable>
       <View style={styles.badgeSlot}>
         {showCount ? (

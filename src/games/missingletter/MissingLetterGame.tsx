@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Monster } from '../reading/Monster';
@@ -46,6 +47,7 @@ function Letters({ state, choose, rewardDone, height, width, reducedMotion }: Re
                 solved && i === round.answerIndex ? '#a4ecc0' : colors.gold,
             }]}>
             <Text style={{ color: colors.ink, fontSize: cell*.72, fontFamily: fonts.display }}>{letter}</Text>
+          <PieceMark retry={wrongIndex === i} solved={solved && i === round.answerIndex} />
           </Pressable>
         ))}
       </View>

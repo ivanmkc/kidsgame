@@ -1,6 +1,8 @@
+import { PieceMark } from "../../components/PieceMark";
 import { useLearning } from "../../curriculum/learning";
 import { Example } from "../../components/Example";
 import { GALLERY } from "../../assets/images";
+import { prefersReducedMotion } from "../../motion";
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import {
   Animated,
@@ -398,7 +400,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
   const buttonSize = Math.min(width*.86, height*.58);
 
   useEffect(() => {
-    if (state.phase === "gap" || state.phase === "reveal") {
+    if (!prefersReducedMotion() && (state.phase === "gap" || state.phase === "reveal")) {
       const loop = Animated.loop(
         Animated.sequence([
           Animated.timing(pulseAnim, {
@@ -541,6 +543,7 @@ export function CarModeGame({ onHome, lang, difficulty }: Props) {
                   <Text style={styles.packBtnText}>
                     {t(lang, `carmode.pack.${id}` as UIKey)}
                   </Text>
+                  <PieceMark chosen={id === packId} corner />
                 </Pressable>
               ))}
             </View>

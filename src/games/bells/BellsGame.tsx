@@ -1,6 +1,7 @@
 import { Prop } from "../../components/Playroom";
 import { isMuted } from "../../sound";
 import { useLearning } from "../../curriculum/learning";
+import { prefersReducedMotion } from "../../motion";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -216,7 +217,7 @@ export function BellsGame({ onHome, difficulty, lang }: Props) {
   const bellBounce = useRef(new Animated.Value(0)).current;
   const loopRef = useRef<Animated.CompositeAnimation | null>(null);
   useEffect(() => {
-    if (won) return;
+    if (won || prefersReducedMotion()) return;
     if (phase === "listen") {
       bellBounce.setValue(0);
       loopRef.current = Animated.loop(

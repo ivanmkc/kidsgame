@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { GALLERY } from "../../assets/images";
 import {Image as Cover} from "react-native";
 import { useLearning } from "../../curriculum/learning";
@@ -560,6 +561,7 @@ function ChoiceCard({
             {label}
           </Text>
         )}
+        <PieceMark retry={wobble} solved={correct} />
       </Pressable>
     </Animated.View>
   );

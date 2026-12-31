@@ -44,7 +44,11 @@ const ZONE_PLAYER: Record<ZoneId, PlayerIx> = { a: 0, b: 1 };
 // Bunny (player 1, rotated 180° in portrait). Each kid hunts a DIFFERENT
 // answer between her own card and her upright copy of the shared center card.
 export function SpotItDuel({ onHome, difficulty, seed, lang = 'en' }: Props) {
-  const order = orderForDifficulty(difficulty);
+  const { width, height } = useWindowDimensions();
+  // Two cards per child share the short side of a phone. Limit that deal
+  // to two rows, keeping the same deck when the device is turned.
+  const smallTable = useRef(Math.min(width, height) < 396).current;
+  const order = Math.min(orderForDifficulty(difficulty), smallTable ? 3 : 5);
   const cardCount = order + 1;
   const deck = useMemo(() => buildDeck(order), [order]);
   const settings = settingsFor(difficulty);
@@ -187,7 +191,6 @@ export function SpotItDuel({ onHome, difficulty, seed, lang = 'en' }: Props) {
     }
   };
 
-  const { width, height } = useWindowDimensions();
   const isLandscape = width > height;
   const cardSize = computeDuelCardSize(width, height);
 

@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -219,6 +220,7 @@ export function OddOneGame({ onHome, difficulty, lang = "en" }: Props) {
                 {celebratingIdx === i ? (
                 <SparkleBurst trigger={score} count={6} size={14} />
               ) : null}
+              <PieceMark retry={wrongIdx === i} solved={celebratingIdx === i} />
             </Pressable>
           ))}
         </View>

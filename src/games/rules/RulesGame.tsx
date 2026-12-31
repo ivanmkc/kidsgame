@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -305,6 +306,7 @@ export function RulesGame({ onHome, difficulty, lang = "en" }: Props) {
                 {done ? (
                     <SparkleBurst trigger={i} count={4} size={13} />
                   ) : null}
+                  <PieceMark retry={wrongIdx === i} />
                 </Pressable>
               );
             })}

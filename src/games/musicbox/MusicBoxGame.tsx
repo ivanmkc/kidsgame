@@ -104,7 +104,7 @@ export function MusicBoxGame({
         lang,
         settings.musicboxFreePlay
           ? "musicbox.introFree"
-          : "musicbox.intro",
+          : "shell.musicbox.subPlay",
       )}
       onBack={onBackToPicker}
       backKind="picker"

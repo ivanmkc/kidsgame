@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { isMuted } from "../../sound";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -311,6 +312,7 @@ export function RhymeGame({ onHome, difficulty, lang }: Props) {
                         <Text testID="review-link" style={{fontSize:17,color:"#154638"}}>{t.isAnswer?"★":"○"}</Text>
                         <Text style={{fontFamily:fonts.body,color:colors.ink}}>{t.word}</Text>
                       </View>}
+                      <PieceMark retry={wrongIdx === i} solved={correctIdx === i} />
                     </Pressable>
                   ))}
                 </View>

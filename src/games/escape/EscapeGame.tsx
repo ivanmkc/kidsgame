@@ -497,10 +497,10 @@ export function EscapeGame({
                 accessibilityLabel={h.id}
                 style={{
                   position: "absolute",
-                  left: (box.x - 8) * scale,
-                  top: (box.y - 8) * scale,
-                  width: (box.w + 16) * scale,
-                  height: (box.h + 16) * scale,
+                  left: Math.max(0, Math.min(displayWidth - 44, (box.x + box.w / 2) * scale - Math.max(22,(box.w / 2 + 8) * scale))),
+                  top: Math.max(0, Math.min(displayHeight - 44, (box.y + box.h / 2) * scale - Math.max(22,(box.h / 2 + 8) * scale))),
+                  width: Math.max(44, (box.w + 16) * scale),
+                  height: Math.max(44, (box.h + 16) * scale),
                   pointerEvents: inactive ? "none" : "auto",
                 }}
               >

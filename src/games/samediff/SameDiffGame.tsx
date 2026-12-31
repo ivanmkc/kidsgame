@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "../../motion";
+import { PieceMark } from "../../components/PieceMark";
 import { Prop } from "../../components/Playroom";
 import { useLearning } from "../../curriculum/learning";
 import {GALLERY} from "../../assets/images";
@@ -287,6 +289,7 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
   const earPulse = useRef(new Animated.Value(1)).current;
   const pickGlow = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     if (phase !== "pick") {
       pickGlow.setValue(0);
       Animated.loop(
@@ -333,7 +336,7 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
 
   const pickScale = pickGlow.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, 1.04],
+    outputRange: [1, 0.98],
   });
   const contours = guided || phase === "transition";
   const ratiosA = contours ? phrasePitchRatios(displayRound, displayRound.phraseA) : displayRound.phraseA.map(() => 0.5);
@@ -560,6 +563,7 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
                       size={14}
                     />
                   ) : null}
+                  <PieceMark retry={wrongPick === "same"} solved={correctPick === "same"} />
                 </Pressable>
               </Animated.View>
               <Animated.View
@@ -619,6 +623,7 @@ export function SameDiffGame({ onHome, difficulty, lang, shortSession }: Props) 
                       size={14}
                     />
                   ) : null}
+                  <PieceMark retry={wrongPick === "different"} solved={correctPick === "different"} />
                 </Pressable>
               </Animated.View>
             </View>

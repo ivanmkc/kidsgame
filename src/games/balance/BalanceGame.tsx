@@ -1,6 +1,7 @@
+import { PieceMark } from "../../components/PieceMark";
 import { useLearning } from '../../curriculum/learning';
 import React, { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SPOTIT_ICONS } from '../../assets/images';
 import { GameShell, ScoreChip } from '../../components/GameShell';
 import { TimerRing, useElapsed } from '../../components/TimerRing';
@@ -111,6 +112,8 @@ export function BalanceGame({ onHome, difficulty, lang }: Props) {
 
   const iconSource = SPOTIT_ICONS[round.icon as keyof typeof SPOTIT_ICONS] || SPOTIT_ICONS.apple;
 
+  const { height, width } = useWindowDimensions();
+  const compact = height < 500 || width < 380;
   const isLeftMissing = round.missingSide === 'left';
   const isRightMissing = round.missingSide === 'right';
 
@@ -122,45 +125,45 @@ export function BalanceGame({ onHome, difficulty, lang }: Props) {
       lang={lang}
       right={
         <View style={styles.headerRight}>
-          {showTimer && <TimerRing elapsed={elapsed} size={42} />}
+          {showTimer && <TimerRing elapsed={elapsed} size={46} stroke={5} showLabel />}
           <ScoreChip label={`${score} / ${roundsToWin}`} />
         </View>
       }
     >
-      <ScrollView contentContainerStyle={styles.container}>
-        <View nativeID="whole" style={[styles.wholeBox, shadows.sticker]}>
+      <ScrollView contentContainerStyle={[styles.container, compact && {gap: 10, paddingVertical: 8}]}>
+        <View nativeID="whole" style={[styles.wholeBox, shadows.sticker, compact && {padding: 6}]}>
           <Text testID="balance-total" style={styles.wholeLabel}>
             {t(lang, 'shell.balance.title')}: {round.total}
           </Text>
           <View style={styles.itemsRow}>
             {Array.from({ length: round.total }).map((_, i) => (
-              <Image key={i} source={iconSource} style={[styles.iconStyle,wrongPick!==null && i>=(isLeftMissing?round.rightCount:round.leftCount) && {backgroundColor:"#ffe39b",borderRadius:10}]} />
+              <Image key={i} source={iconSource} style={[styles.iconStyle, compact && {width: 26, height: 26},wrongPick!==null && i>=(isLeftMissing?round.rightCount:round.leftCount) && {backgroundColor:"#ffe39b",borderRadius:10}]} />
             ))}
           </View>
         </View>
 
         <View nativeID="parts" style={styles.partsRow}>
-          <View style={[styles.partBox, shadows.soft]}>
+          <View style={[styles.partBox, shadows.soft, compact && {padding: 6, minHeight: 76}]}>
             <Text testID="balance-left" style={isLeftMissing && !revealed ? styles.questionMark : styles.partLabel}>
               {isLeftMissing && !revealed ? '?' : round.leftCount}
             </Text>
             {isLeftMissing && !revealed ? null : (
               <View style={styles.itemsRowSmall}>
                 {Array.from({ length: round.leftCount }).map((_, i) => (
-                  <Image key={i} source={iconSource} style={styles.iconSmallStyle} />
+                  <Image key={i} source={iconSource} style={[styles.iconSmallStyle, compact && {width: 21, height: 21}]} />
                 ))}
               </View>
             )}
           </View>
 
-          <View style={[styles.partBox, shadows.soft]}>
+          <View style={[styles.partBox, shadows.soft, compact && {padding: 6, minHeight: 76}]}>
             <Text testID="balance-right" style={isRightMissing && !revealed ? styles.questionMark : styles.partLabel}>
               {isRightMissing && !revealed ? '?' : round.rightCount}
             </Text>
             {isRightMissing && !revealed ? null : (
               <View style={styles.itemsRowSmall}>
                 {Array.from({ length: round.rightCount }).map((_, i) => (
-                  <Image key={i} source={iconSource} style={styles.iconSmallStyle} />
+                  <Image key={i} source={iconSource} style={[styles.iconSmallStyle, compact && {width: 21, height: 21}]} />
                 ))}
               </View>
             )}
@@ -192,6 +195,7 @@ export function BalanceGame({ onHome, difficulty, lang }: Props) {
                     ))}
                   </View>
                 </View>
+                <PieceMark retry={isWrong} solved={revealed && val === round.answer} />
               </Pressable>
             );
           })}
@@ -294,10 +298,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 16,
-    marginTop: 10,
+    marginTop: 0,
   },
   choiceButton: {
-    backgroundColor: colors.teal,
+    backgroundColor: "#c1f0eb",
     borderRadius: 20,
     width: 84,
     minHeight: 84,
@@ -317,7 +321,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: 22,
     color: '#241A32',
-    lineHeight: 24,
+    minWidth: 34,
+    textAlign: "center",
   },
   itemsRowTiny: {
     flexDirection: 'row',

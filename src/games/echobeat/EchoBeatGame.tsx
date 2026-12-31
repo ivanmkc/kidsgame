@@ -1,6 +1,8 @@
+import { PieceMark } from "../../components/PieceMark";
 import { Prop } from "../../components/Playroom";
 import { useLearning } from "../../curriculum/learning";
 import { GALLERY } from "../../assets/images";
+import { prefersReducedMotion } from "../../motion";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -118,7 +120,7 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
         r.gaps,
         (i) => {
           setFlash(i);
-          pulseAnim.setValue(1.25);
+          if (!prefersReducedMotion()) pulseAnim.setValue(1.25);
           Animated.spring(pulseAnim, {
             toValue: 1,
             friction: 4,
@@ -224,8 +226,8 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
 
   const onTap = () => {
     if (!canTap(round, tapCountRef.current, phase, won, result)) return;
-    playDrum();
     const now = performance.now();
+    playDrum();
     tapTimesRef.current.push(now);
     tapCountRef.current += 1;
     const nextTimes = [...tapTimesRef.current];
@@ -269,7 +271,7 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
   };
 
   useEffect(() => {
-    if (phase === "tap" && tapCount > 0) {
+    if (!prefersReducedMotion() && phase === "tap" && tapCount > 0) {
       pulseAnim.setValue(1.25);
       Animated.spring(pulseAnim, {
         toValue: 1,
@@ -282,6 +284,7 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
   const earPulse = useRef(new Animated.Value(1)).current;
   const drumGlow = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     let drumLoop: Animated.CompositeAnimation | null = null;
     if (phase === "listen") {
       drumGlow.setValue(0);
@@ -451,6 +454,7 @@ export function EchoBeatGame({ onHome, difficulty, lang }: Props) {
               <Image accessible={false} resizeMode="contain" source={GALLERY.drum} style={{width: drumSize*.78, height: drumSize*.78}}/>
             </Animated.View>
             <SparkleBurst trigger={sparkKey} count={6} size={14} />
+            <PieceMark retry={result === "bad"} solved={result === "good"} />
           </Pressable>
         </Animated.View>
         <View

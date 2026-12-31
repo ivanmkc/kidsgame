@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -270,6 +271,7 @@ export function SoundsGame({ onHome, difficulty, lang }: Props) {
                   <Text numberOfLines={1} style={{flexShrink:1,fontFamily:fonts.body,fontSize:15,color:colors.ink}}>{wordFor(WORDS[t.wordIdx], lang).text}</Text>
                 </View>}
                 {correctIdx === i ? <SparkleBurst trigger={correctIdx} /> : null}
+              <PieceMark retry={wrongIdx === i} solved={correctIdx === i} />
             </Pressable>
           ))}
         </View>

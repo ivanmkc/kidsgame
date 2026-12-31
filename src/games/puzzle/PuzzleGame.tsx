@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -298,6 +299,7 @@ export function PuzzleGame({
                     testID="puzzle-selected-overlay"
                   />
                 ) : null}
+                <PieceMark chosen={selected === pos} />
               </Pressable>
             );
           })}

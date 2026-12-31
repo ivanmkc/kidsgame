@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, darken, fonts, shadows } from '../../theme';
@@ -53,6 +54,7 @@ export function DoorChoice({ label, index, state, disabled, onPress, width, heig
       </Animated.View>)}
       <Text style={[styles.plaque, { fontSize: Math.min(46, width / 3, height / 4) },
         open && { fontSize: Math.min(24, height / 6), bottom: 2 }]}>{label}</Text>
+    <PieceMark retry={wrong} solved={open} />
     </Pressable>
   </Animated.View>;
 }

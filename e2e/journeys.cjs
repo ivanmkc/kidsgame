@@ -44,7 +44,7 @@ module.exports = async function journey({
         const observer = new MutationObserver(() => {
           if (e.getAttribute("aria-disabled") !== "true") return;
           const face = plain
-            ? e.querySelector("img")?.currentSrc
+            ? e.getAttribute("aria-label")
             : e.querySelector('[data-testid="pair-symbol"]')?.innerText;
           if (face) {
             e.seenFace = face;

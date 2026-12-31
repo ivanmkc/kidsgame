@@ -1,7 +1,7 @@
 import { sfx } from "../sound";
 import React, { useRef } from "react";
 import { Animated, Pressable, StyleSheet, Text } from "react-native";
-import { fonts } from "../theme";
+import { colors, fonts } from "../theme";
 
 // Kid-app "chunky" 3D button: solid face on a darker base edge; pressing
 // squashes it onto the base, releasing springs back.
@@ -28,6 +28,11 @@ export function ChunkyButton({
   paddingVertical?: number;
   disabled?: boolean;
 }) {
+  const face = color === colors.teal ? "#126364"
+    : color === colors.red ? "#ac392f"
+    : color === colors.green ? "#187451"
+    : color === colors.purple ? "#6746a7"
+    : color;
   const press = useRef(new Animated.Value(0)).current;
   return (
     <Pressable
@@ -58,7 +63,7 @@ export function ChunkyButton({
       <Animated.View
         style={[
           styles.face,
-          { backgroundColor: color, minWidth, paddingVertical },
+          { backgroundColor: face, minWidth, paddingVertical },
           {
             transform: [
               {
@@ -71,7 +76,7 @@ export function ChunkyButton({
           },
         ]}
       >
-        <Text style={[styles.label, { fontSize }]}>{label}</Text>
+        <Text style={[styles.label, { fontSize, color: face === colors.gold ? colors.ink : "#fff" }]}>{label}</Text>
       </Animated.View>
     </Pressable>
   );

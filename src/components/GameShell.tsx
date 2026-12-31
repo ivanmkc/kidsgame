@@ -101,8 +101,7 @@ export function GameShell({
                 styles.subtitle,
                 small && { fontSize: 13, lineHeight: 16 },
               ]}
-              numberOfLines={2}
-            >
+              >
               {subtitle}
             </Text>
           ) : null}
@@ -177,7 +176,7 @@ export function ScoreChip({
     ? Math.min(1, Number(progress[1]) / Math.max(1, Number(progress[2])))
     : 0;
   return (
-    <Animated.View nativeID="round-counter"
+    <Animated.View nativeID="round-counter" accessibilityLiveRegion="polite"
       style={[
         styles.chip,
         compact && { paddingHorizontal: 8 },

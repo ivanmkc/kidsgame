@@ -1,6 +1,7 @@
 import { Prop } from "../../components/Playroom";
 import { useLearning } from "../../curriculum/learning";
 import { GALLERY } from "../../assets/images";
+import { prefersReducedMotion } from "../../motion";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -234,7 +235,7 @@ export function SteadyBeatGame({ onHome, difficulty, lang }: Props) {
 
   const earPulse = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    if (phase === "listen") {
+    if (phase === "listen" && !prefersReducedMotion()) {
       Animated.loop(
         Animated.sequence([
           Animated.timing(earPulse, {

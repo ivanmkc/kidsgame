@@ -17,7 +17,7 @@ ${playroomStyles()}
 }
 [data-testid="box-title"] {filter:drop-shadow(0 .045em 0 #d5bb86) drop-shadow(0 .06em .045em #203c4a33)}
 [role="button"]:focus-visible,[role="switch"]:focus-visible {
- outline:4px solid #174274;outline-offset:3px;box-shadow:0 0 0 4px #fff!important
+ outline:3px solid #174274!important;outline-offset:3px;box-shadow:0 0 0 3px #fffdf7!important;z-index:5
 }
 @media (prefers-reduced-motion:no-preference) {
  @keyframes glide {0%,100%{transform:translateY(1%) rotate(-3deg)}50%{transform:translateY(-3%) rotate(2deg)}}

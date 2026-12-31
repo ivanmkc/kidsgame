@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Animated, StyleSheet, Text, View, PointerEvent } from "react-native";
+import { Pressable, Animated, StyleSheet, Text, View, PointerEvent } from "react-native";
 import { playNote, primeMusic } from "../../music";
 import {
   BoxState,
@@ -325,8 +325,17 @@ export function JourneyScene({
 
       {song && <View pointerEvents="none" style={{position:"absolute",bottom:12,left:"15%",width:"70%",height:18,borderRadius:9,backgroundColor:"#ffffffcc"}}>
         <View testID="musicbox-progress" style={{backgroundColor:"#15665e",height:18,borderRadius:9,width:`${100*(state.idx===0?0:1+(state.idx-1)%song.notes.length)/song.notes.length}%`}}/>
-        <View style={{position:"absolute",right:-41,top:-14}}><Prop art="notes" size={44}/></View>
+
       </View>}
+      <Pressable testID="musicbox-note" accessibilityRole="button"
+        accessibilityLabel={t(lang, freePlay ? "musicbox.introFree" : "shell.musicbox.subPlay")}
+        onPointerDown={(event) => event.stopPropagation()}
+        onPress={() => doTap(stageSize.current.w / 2, stageSize.current.h / 2, 1)}
+        style={({pressed})=>({position:"absolute", bottom:4, right:4, width:52, height:52,
+          borderRadius:26, alignItems:"center", justifyContent:"center", backgroundColor: pressed ? "#ffdc84" : "#fff9e3",
+          borderWidth:3,borderColor:"#126364"})}>
+        <Prop art="notes" size={40}/>
+      </Pressable>
       {celebrate > 0 ? <Confetti key={celebrate} count={24} /> : null}
     </View>
   );

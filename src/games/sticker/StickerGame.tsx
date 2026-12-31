@@ -1,3 +1,5 @@
+import { PieceMark } from "../../components/PieceMark";
+import { prefersReducedMotion } from "../../motion";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Image, PanResponder, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { CHARACTER_ICONS, DRESSUP_ICONS, SCENE_IMAGES, SCENE_THUMBS, SPOTIT_ICONS } from '../../assets/images';
@@ -374,6 +376,7 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
                 <Pressable
                   key={tt.id}
                   onPress={() => { sfx.tap(); setTab(tt.id); }}
+                  accessibilityState={{selected: tab === tt.id}}
                   testID={`sticker-tab-${tt.id}`}
                   accessibilityLabel={t(lang, 'sticker.a11yTab', { name })}
                   accessibilityRole="button"
@@ -382,6 +385,7 @@ export function StickerGame({ onHome, sceneId, onPickScene, onBackToPicker, lang
                 >
                   <Text style={styles.tabEmoji}>{tt.emoji}</Text>
                   <Text style={[styles.tabLabel, tab === tt.id && styles.tabLabelOn]}>{name}</Text>
+                  <PieceMark chosen={tab === tt.id} corner />
                 </Pressable>
               );
             })}
@@ -549,7 +553,7 @@ const DraggableSticker = React.memo(function DraggableSticker({
   // something IS happening during the ~30s wait.
   const pulse = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    if (!pending) { pulse.setValue(1); return; }
+    if (!pending || prefersReducedMotion()) { pulse.setValue(1); return; }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, { toValue: 0.55, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),

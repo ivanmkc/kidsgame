@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from "../motion";
 import { exercises } from "../curriculum/bridges";
 import { Practice } from "./Practice";
 import { useLearning } from "../curriculum/learning";
@@ -83,6 +84,11 @@ export function WinOverlay({
       sfx.win();
       setArmed(false);
       const timer = setTimeout(() => setArmed(true), 600);
+      if (prefersReducedMotion()) {
+        slideY.setValue(0);
+        starAnims.forEach((s) => s.setValue(1));
+        return () => clearTimeout(timer);
+      }
       slideY.setValue(300);
       starAnims.forEach((s) => s.setValue(0));
       Animated.spring(slideY, {
@@ -107,6 +113,38 @@ export function WinOverlay({
       starAnims.forEach((s) => s.setValue(0));
     }
   }, [visible]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The sheet is nested inside a game. Inert siblings at each level, never
+  // the sheet itself. Restore the previous state even when leaving the route.
+  useEffect(() => {
+    if (!visible || practicing || typeof document === "undefined") return;
+    const sheet = document.querySelector<HTMLElement>('[data-testid="win-overlay"]');
+    if (!sheet) return;
+    const previous = document.activeElement;
+    const muted: HTMLElement[] = [];
+    for (let child: HTMLElement | null = sheet; child && child.parentElement && child.parentElement !== document.body; child = child.parentElement) {
+      for (const sibling of Array.from(child.parentElement.children)) {
+        if (sibling instanceof HTMLElement && sibling !== child && !sibling.inert) {
+          sibling.inert = true;
+          muted.push(sibling);
+        }
+      }
+    }
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.tabIndex = -1;
+    sheet.focus({preventScroll:true});
+    return () => {
+      muted.forEach((node) => {node.inert = false;});
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({preventScroll:true});
+    };
+  }, [visible, practicing]);
+
+  useEffect(() => {
+    if (visible && armed && !practicing && typeof document !== "undefined") {
+      document.querySelector<HTMLElement>('[data-testid="win-overlay"] [role="button"]:not([aria-disabled=true])')?.focus({preventScroll:true});
+    }
+  }, [visible, armed, practicing]);
 
   if (!visible) return null;
 
@@ -139,7 +177,7 @@ export function WinOverlay({
   const btnPad = landscape ? 10 : 12;
 
   return (
-    <View style={styles.wrapper} pointerEvents="box-none" testID="win-overlay">
+    <View style={styles.wrapper} accessibilityLabel={message} accessibilityViewIsModal testID="win-overlay">
       <Confetti />
       <Animated.View
         style={[

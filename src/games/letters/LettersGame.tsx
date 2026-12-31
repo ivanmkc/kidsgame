@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { GALLERY } from "../../assets/images";
 import {Image as Cover} from "react-native";
 import { useLearning } from "../../curriculum/learning";
@@ -443,6 +444,7 @@ export function LettersGame({ onHome, difficulty, lang }: Props) {
                   {correctIdx === i ? (
                     <SparkleBurst trigger={correctIdx} />
                   ) : null}
+                  <PieceMark retry={wrongIdx === i} solved={correctIdx === i} />
                 </Pressable>
               ))}
             </View>

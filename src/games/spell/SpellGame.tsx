@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -214,20 +215,19 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
       height * 0.15,
     ),
   );
-  const tileSize = Math.max(
-    28,
-    Math.min(
-      (Math.min(width - 32, 560) - (tileCount - 1) * 10) / tileCount,
-      74,
-      height * 0.16,
-    ),
-  );
+  // Keep a balanced second row instead of shrinking a long word into keycaps.
+  const rackWidth = Math.min(width - 40, 620);
+  const rows = Math.ceil(tileCount / Math.max(1, Math.floor((rackWidth + 10) / 58)));
+  const columns = Math.ceil(tileCount / rows);
+  const tileSize = Math.max(44, Math.floor(Math.min(
+    (rackWidth + 10) / columns - 10, 74, height * (rows > 1 ? 0.095 : 0.16)
+  )));
   const shortH = height < 480;
   const bigIcon = Math.max(
     56,
     Math.min(
       width * 0.4,
-      height - 84 - slot * 1.15 - tileSize * 1.15 - (shortH ? 130 : 190),
+      height - 84 - slot * 1.15 - rows * (tileSize * 1.15 + 10) - (shortH ? 130 : 190),
       220,
     ),
   );
@@ -308,7 +308,7 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
                 ]}
               >
                 {done ? (
-                  <Text style={styles.slotText}>{filledChar}</Text>
+                  <Text style={ [styles.slotText, {fontSize: Math.min(30,slot * .72)}]}>{filledChar}</Text>
                 ) : (
                   <Text style={styles.slotGhost}>{guided ? round.chars[i] : ""}</Text>
                 )}
@@ -324,7 +324,7 @@ export function SpellGame({ onHome, difficulty, lang }: Props) {
           })}
         </View>
 
-        <View style={[styles.tileRow, { gap: 10 }]}>
+        <View style={[styles.tileRow, { gap: 10, width: columns * (tileSize + 10) - 10 }]}>
           {round.tiles.map((tile) => {
             const consumed = placedIds.includes(tile.id);
             return (
@@ -440,6 +440,7 @@ function LetterTile({
         ]}
       >
         <Text style={[styles.tileText, { fontSize }]}>{tile.char}</Text>
+        <PieceMark retry={wobble} />
       </Pressable>
     </Animated.View>
   );

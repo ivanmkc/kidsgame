@@ -505,12 +505,15 @@ function ChoiceSpot({ choice, label, index, scale, onPick }: {
 }) {
   const pulse = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.loop(
+    if (prefersStill()) { pulse.setValue(1); return; }
+    const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, { toValue: 1, duration: 750, useNativeDriver: true }),
         Animated.timing(pulse, { toValue: 0, duration: 750, useNativeDriver: true }),
       ])
-    ).start();
+    );
+    loop.start();
+    return () => loop.stop();
   }, [pulse]);
   const h = choice.hot!;
   const color = index === 0 ? colors.teal : colors.gold;
@@ -520,7 +523,7 @@ function ChoiceSpot({ choice, label, index, scale, onPick }: {
       testID={`story-choice-${choice.next}`}
       accessibilityLabel={label ?? choice.label}
       accessibilityRole="button"
-      style={{ position: 'absolute', left: h.x * scale, top: h.y * scale, width: h.w * scale, height: h.h * scale }}
+      style={{ position: 'absolute', left: h.x * scale, top: h.y * scale, width: Math.max(44,h.w * scale), height: Math.max(44,h.h * scale) }}
     >
       <Animated.View
         pointerEvents="none"

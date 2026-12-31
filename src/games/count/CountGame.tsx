@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { QuantityDots } from "../../components/QuantityDots";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
@@ -23,7 +24,7 @@ import { isMuted, say, sayThen, sfx, stopNarration } from "../../sound";
 import {
   CountRound,
   applyTap,
-  countLayout,
+  countLayout, gridFor,
   countSettings,
   critterLabel,
   applyPickAnswer,
@@ -44,6 +45,12 @@ interface Props {
  * picks the numeral. Pre-readers play entirely by ear; the numerals on the
  * answer buttons are just glyphs to match the ones they hear.
  */
+function alignCell(percent: number, cells: number) {
+  const step = 100 / cells;
+  const center = (Math.floor(percent / step) + 0.5) * step;
+  return center + (percent - center) * 0.15;
+}
+
 export function CountGame({ onHome, difficulty, lang }: Props) {
   const learning = useLearning();
   const { epoch, isValid } = useLangEpoch(lang);
@@ -194,13 +201,14 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
   };
 
   const { width, height } = useWindowDimensions();
-  const { isLandscape, stageW, stageH, critterSize } = countLayout(
+  const { isLandscape, stageW, stageH, critterSize: idealSize } = countLayout(
     width,
-    width < 480 && height < 650 ? height - 88 : height,
+    width < 480 && height < 650 ? height - 72 : height,
     round.n,
   );
   const promptText = t(lang, "shell.count.prompt");
 
+  const critterSize = Math.max(44, idealSize);
   return (
     <GameShell
       title={t(lang, "shell.count.title")}
@@ -237,8 +245,9 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
           <View pointerEvents="none" style={styles.stitching}/>
           {round.positions.map((p, i) => {
             const { left, top } = spriteLT(
-              p.x,
-              p.y,
+              // Soften jitter on compact trays to keep neighboring taps distinct.
+              idealSize < 48 ? alignCell(p.x, gridFor(round.n).cols) : p.x,
+              idealSize < 48 ? alignCell(p.y, gridFor(round.n).rows) : p.y,
               critterSize,
               stageW,
               stageH,
@@ -312,6 +321,7 @@ export function CountGame({ onHome, difficulty, lang }: Props) {
                 >
                   {difficulty === "easy" && <QuantityDots value={c} />}
                 <Text style={styles.choiceText}>{c}</Text>
+                  <PieceMark retry={wrongPick === c} />
                 </Pressable>
               ))}
             </View>

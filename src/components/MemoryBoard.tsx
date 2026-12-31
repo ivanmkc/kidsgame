@@ -140,6 +140,7 @@ export function FlipCard({
       style={{ width: size, height: size * 1.15 }}
     >
       <Animated.View
+        aria-hidden
         style={[
           styles.face,
           styles.faceDown,
@@ -150,6 +151,7 @@ export function FlipCard({
         <CardBack size={size} />
       </Animated.View>
       <Animated.View
+        aria-hidden={!up}
         style={[
           styles.face,
           styles.faceUp,

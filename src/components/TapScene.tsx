@@ -1,3 +1,5 @@
+import { sceneTargets } from "./sceneTargets";
+import { prefersReducedMotion } from "../motion";
 import React, { useRef } from "react";
 import { Animated, Image, Pressable, StyleSheet, View } from "react-native";
 import { Lang } from "../lang";
@@ -48,7 +50,7 @@ export function TapScene({
 
   const miss = () => {
     if (disabled) return;
-    Animated.sequence([
+    if (!prefersReducedMotion()) Animated.sequence([
       Animated.timing(shake, {
         toValue: 8,
         duration: 50,
@@ -73,8 +75,7 @@ export function TapScene({
     onMiss();
   };
 
-  const PAD = 8; // extra forgiveness around each hitbox, in scene px
-  const MIN_TOUCH = 44; // minimum touch target in display px (Apple HIG / WCAG)
+  const targets = sceneTargets(boxes, scale, displayWidth, displayHeight);
 
   return (
     <Animated.View nativeID="picture-frame"
@@ -130,16 +131,11 @@ export function TapScene({
         testID={`${testIDPrefix}-backdrop`}
         accessibilityLabel="scene"
       />
-      {boxes.map(({ id, box }) => {
+      {boxes.map(({ id }, index) => {
         const found = foundIds.includes(id);
-        const rawW = (box.w + 2 * PAD) * scale;
-        const rawH = (box.h + 2 * PAD) * scale;
-        const w = Math.max(MIN_TOUCH, rawW);
-        const h = Math.max(MIN_TOUCH, rawH);
-        const cx = (box.x + box.w / 2) * scale;
-        const cy = (box.y + box.h / 2) * scale;
-        const left = cx - w / 2;
-        const top = cy - h / 2;
+        const {left, right, top, bottom, rawW, rawH, cx, cy} = targets[index];
+        const w = right - left;
+        const h = bottom - top;
         return (
           <Pressable
             key={id}
@@ -149,7 +145,8 @@ export function TapScene({
               lang,
               found ? "a11y.targetFound" : "a11y.target",
             )}
-            disabled={disabled}
+            disabled={disabled || found}
+            accessibilityState={{selected: found, disabled: disabled || found}}
             onPress={() => (disabled || found ? undefined : onHit(id))}
             style={{
               position: "absolute",
@@ -162,11 +159,11 @@ export function TapScene({
             }}
           >
             {found ? (
-              <View pointerEvents="none" style={{ width: rawW, height: rawH }}>
+              <View pointerEvents="none" style={{ position:"absolute", left:cx-left-rawW/2, top:cy-top-rawH/2, width: rawW, height: rawH }}>
                 <FoundRing color={ringColors?.[id]} />
               </View>
             ) : hintId === id ? (
-              <View pointerEvents="none" style={{ width: rawW, height: rawH }}>
+              <View pointerEvents="none" style={{ position:"absolute", left:cx-left-rawW/2, top:cy-top-rawH/2, width: rawW, height: rawH }}>
                 <HintRing />
               </View>
             ) : null}
@@ -180,6 +177,7 @@ export function TapScene({
 function FoundRing({ color }: { color?: string }) {
   const pop = useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
+    if (prefersReducedMotion()) { pop.setValue(1); return; }
     Animated.spring(pop, {
       toValue: 1,
       useNativeDriver: true,
@@ -213,6 +211,7 @@ function FoundRing({ color }: { color?: string }) {
 function HintRing() {
   const pulse = useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
+    if (prefersReducedMotion()) { pulse.setValue(1); return; }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, {

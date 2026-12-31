@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable } from 'react-native';
 import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { SpotCard, SymbolButton, layoutSlots } from '../cards';
+import { SpotCard, SymbolButton, layoutSlots, dealSlots } from '../cards';
 import { symbolLabel } from '../logic';
 import { makeRng } from '../../../rng';
 
@@ -190,6 +190,30 @@ describe('layoutSlots', () => {
   it('returns empty array when count is <= 0', () => {
     const rng = makeRng(1);
     expect(layoutSlots(rng, 0)).toEqual([]);
+  });
+});
+
+
+describe('dealt touch areas', () => {
+  it('keeps symbols separate and reachable at phone, landscape and tablet sizes', () => {
+    for (const diameter of [130, 176, 206, 273, 274, 282, 400, 460]) {
+      for (const count of [3, 4, 6]) {
+        if (diameter < 176 && count === 6) continue;
+        for (let seed = 0; seed < 20; seed++) {
+          const pieces = dealSlots(layoutSlots(makeRng(seed), count), diameter);
+          for (const [i, a] of pieces.entries()) {
+            if (a.size < 44 || a.left < 0 || a.top < 0 ||
+              Math.max(a.left, a.top) + a.size > diameter - 10)
+              throw Error('undersized or clipped symbol ' + JSON.stringify(a));
+            for (const b of pieces.slice(i + 1)) {
+              const gap = Math.max(a.left - b.left - b.size, b.left - a.left - a.size,
+                a.top - b.top - b.size, b.top - a.top - a.size);
+              if (gap < 7.99) throw Error('crowded deal at ' + diameter + ': ' + gap);
+            }
+          }
+        }
+      }
+    }
   });
 });
 

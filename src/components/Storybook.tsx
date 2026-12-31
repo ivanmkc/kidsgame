@@ -14,6 +14,7 @@ import { Lang } from "../lang";
 import { t } from "../i18n";
 
 const paths = {
+  star: "M12 2l3.2 6.5L22 10l-5 5 1 7-6-3.5L6 22l1-7-5-5 6.8-1.5Z",
   all: "M4 3h6v7H3V4z M15 3h5l1 1v6h-7V4z M3 14h7v7H4l-1-1z M14 14h7v6l-1 1h-6z",
   explore:
     "M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0 M16.5 7.5l-3 6-6 3 3-6z",
@@ -41,6 +42,7 @@ const paths = {
   eye: "M2 12Q12 -3 22 12 12 27 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
 };
 const fallback = {
+  star: "★",
   all: "▦",
   explore: "◎",
   words: "ABC",

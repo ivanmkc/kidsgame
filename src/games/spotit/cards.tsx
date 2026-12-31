@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "../../motion";
+import { PieceMark } from "../../components/PieceMark";
 import React, { useEffect, useRef } from 'react';
 import { Animated, Image, Pressable, StyleSheet, View } from 'react-native';
 import { SPOTIT_ICONS } from '../../assets/images';
@@ -38,6 +40,7 @@ export function layoutSlots(rng: Rng, count = 6): Slot[] {
 export function DealIn({ from, children }: { from: number; children: React.ReactNode }) {
   const t = useRef(new Animated.Value(0)).current;
   React.useEffect(() => {
+    if (prefersReducedMotion()) { t.setValue(1); return; }
     Animated.spring(t, { toValue: 1, friction: 7, useNativeDriver: true }).start();
   }, [t]);
   return (
@@ -55,6 +58,28 @@ export function DealIn({ from, children }: { from: number; children: React.React
   );
 }
 
+// The full ring is too tight on a phone. Keep the random symbol order
+// and tilt but deal in short rows when the centre would crowd its peers.
+export function dealSlots(slots: Slot[], diameter: number) {
+  const inner = diameter - 10;
+  const compact = inner < 268;
+  const positions = slots.map(({ cx, cy, rot, size }, i) => {
+    const rows = Math.ceil(slots.length / 2);
+    const single = slots.length % 2 && i === slots.length - 1;
+    return {
+      x: compact ? inner / 2 + (single ? 0 : i % 2 ? 1 : -1) * Math.max(26, inner * 0.165) : cx * inner,
+      y: compact ? inner / 2 + (Math.floor(i/2) - (rows - 1)/2) * Math.max(52, inner * 0.315) : cy * inner,
+      rot, ideal: compact ? inner * 0.28 : size * inner,
+    };
+  });
+  return positions.map(({ x, y, ideal, rot }, i) => {
+    const nearest = Math.min(...positions.map((p, j) =>
+      i === j ? Infinity : Math.max(Math.abs(p.x-x), Math.abs(p.y-y))));
+    const side = Math.max(44, Math.floor(Math.min(ideal, nearest - 8)));
+    return {left: x - side/2, top: y - side/2, size: side, rot};
+  });
+}
+
 export function SpotCard({
   card, slots, size, onTap, wrongFlash, tint, testIDPrefix, disabled, hintSymbol, lang = 'en',
 }: {
@@ -69,12 +94,12 @@ export function SpotCard({
   hintSymbol?: number | null;
   lang?: Lang;
 }) {
+  const placements = dealSlots(slots, size);
   return (
     <View nativeID={`disc-${testIDPrefix}`} style={[styles.card, shadows.sticker, { width: size, height: size, borderRadius: size / 2, borderColor: tint }]}>
       <View pointerEvents="none" style={{position:"absolute",top:4,left:4,right:4,bottom:4,borderRadius:size/2,borderWidth:2,borderStyle:"dashed",borderColor:tint,opacity:.5}}/>
       {card.map((sym, i) => {
-        const slot = slots[i];
-        const s = slot.size * size;
+        const slot = placements[i];
         return (
           <SymbolButton
             key={sym}
@@ -82,9 +107,9 @@ export function SpotCard({
             wrong={wrongFlash === sym}
             onTap={() => onTap(sym)}
             testID={`${testIDPrefix}-symbol-${sym}`}
-            left={slot.cx * size - s / 2}
-            top={slot.cy * size - s / 2}
-            size={s}
+            left={slot.left}
+            top={slot.top}
+            size={slot.size}
             rot={slot.rot}
             disabled={disabled}
             hinted={hintSymbol === sym}
@@ -114,7 +139,7 @@ export function SymbolButton({
   const pad = Math.max(0, 44 - size) / 2;
   const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    if (!hinted) return;
+    if (!hinted || prefersReducedMotion()) return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(scale, { toValue: 1.18, duration: 380, useNativeDriver: true }),
@@ -125,7 +150,7 @@ export function SymbolButton({
     return () => { loop.stop(); scale.setValue(1); };
   }, [hinted, scale]);
   const press = () => {
-    Animated.sequence([
+    if (!prefersReducedMotion()) Animated.sequence([
       Animated.timing(scale, { toValue: 0.8, duration: 70, useNativeDriver: true }),
       Animated.spring(scale, { toValue: 1, useNativeDriver: true, friction: 4 }),
     ]).start();
@@ -144,6 +169,7 @@ export function SymbolButton({
       <Animated.View
         style={[
           styles.symbol,
+          hinted && {borderWidth: 3, borderColor: "#126364"},
           wrong && styles.wrong,
           { transform: [{ scale }, { rotate: `${rot}deg` }] },
         ]}
@@ -151,6 +177,7 @@ export function SymbolButton({
         <Image source={SPOTIT_ICONS[iconName]} style={{ position: 'absolute', top: '9%', left: '9%', width: '82%', height: '82%' }} resizeMode="contain" />
         {hinted ? <SparkleBurst trigger={`hint-${iconName}`} count={5} size={12} /> : null}
       </Animated.View>
+      <PieceMark retry={wrong} />
     </Pressable>
   );
 }

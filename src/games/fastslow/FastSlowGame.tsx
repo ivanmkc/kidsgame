@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "../../motion";
+import { PieceMark } from "../../components/PieceMark";
 import { isMuted } from "../../sound";
 import { useLearning } from "../../curriculum/learning";
 import { GALLERY } from "../../assets/images";
@@ -329,6 +331,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
 
   const pickGlow = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     if (phase === "listen") {
       pickGlow.stopAnimation();
       pickGlow.setValue(0);
@@ -357,7 +360,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
 
   const pickScale = pickGlow.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, 1.04],
+    outputRange: [1, 0.98],
   });
 
   return (
@@ -453,6 +456,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                 sparkKey > 0 ? (
                   <SparkleBurst trigger={sparkKey} count={5} size={14} />
                 ) : null}
+                <PieceMark retry={wrongPick === "fast"} solved={phase === "celebrate" && isCorrect(round, "fast")} />
               </Pressable>
             </Animated.View>
             <View style={{ alignItems: "center", gap: 12 }}>
@@ -514,6 +518,7 @@ export function FastSlowGame({ onHome, difficulty, lang, shortSession }: Props) 
                 sparkKey > 0 ? (
                   <SparkleBurst trigger={sparkKey} count={5} size={14} />
                 ) : null}
+                <PieceMark retry={wrongPick === "slow"} solved={phase === "celebrate" && isCorrect(round, "slow")} />
               </Pressable>
             </Animated.View>
           </View>

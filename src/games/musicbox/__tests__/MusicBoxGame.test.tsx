@@ -76,7 +76,7 @@ describe("MusicBoxGame rendering", () => {
     );
 
     expect(
-      screen.getByText("Tap, tap, tap anywhere to play the song!"),
+      screen.getByText("Tap anywhere to play the next note!"),
     ).toBeDefined();
 
     vi.useRealTimers();

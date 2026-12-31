@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { Prop } from "../../components/Playroom";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
@@ -351,6 +352,7 @@ export function NumbersGame({ onHome, difficulty, lang }: Props) {
               >
                 {t.label}
               </Text>
+              <PieceMark retry={wrongIdx === i} solved={correctIdx === i} />
             </Pressable>
           ))}
         </View>

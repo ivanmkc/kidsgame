@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from "../../motion";
+import { PieceMark } from "../../components/PieceMark";
 import { Mark } from "../../components/Storybook";
 import { GALLERY } from "../../assets/images";
 import { Image } from "react-native";
@@ -347,6 +349,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
   const earPulse = useRef(new Animated.Value(1)).current;
   const pickGlow = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    if (prefersReducedMotion()) return;
     if (phase === "listen") {
       pickGlow.setValue(0);
       Animated.loop(
@@ -393,7 +396,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
 
   const pickScale = pickGlow.interpolate({
     inputRange: [0, 1],
-    outputRange: [1, 1.04],
+    outputRange: [1, 0.98],
   });
 
   const visiblePitch = showContour || phase === "celebrate";
@@ -562,6 +565,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                   sparkKey > 0 ? (
                     <SparkleBurst trigger={sparkKey} count={5} size={14} />
                   ) : null}
+                  <PieceMark retry={wrongPick === "high"} solved={phase === "celebrate" && correctAnswer(round) === "high"} />
                 </Pressable>
               </Animated.View>
               <Animated.View
@@ -607,6 +611,7 @@ export function HighLowGame({ onHome, difficulty, lang, shortSession }: Props) {
                   sparkKey > 0 ? (
                     <SparkleBurst trigger={sparkKey} count={5} size={14} />
                   ) : null}
+                  <PieceMark retry={wrongPick === "low"} solved={phase === "celebrate" && correctAnswer(round) === "low"} />
                 </Pressable>
               </Animated.View>
             </View>

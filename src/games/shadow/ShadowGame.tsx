@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { useLearning } from "../../curriculum/learning";
 import React, { useRef, useState, useEffect } from "react";
 import {
@@ -214,6 +215,7 @@ export function ShadowGame({ onHome, difficulty, lang = "en" }: Props) {
                 style={{ width: "82%", height: "82%" }}
                 resizeMode="contain"
               />
+              <PieceMark retry={wrong === icon} solved={isChanging && round.answer === icon} />
             </Pressable>
           ))}
         </View>

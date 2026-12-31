@@ -1,3 +1,4 @@
+import { PieceMark } from "../../components/PieceMark";
 import { QuantityDots } from "../../components/QuantityDots";
 import { useLearning } from "../../curriculum/learning";
 import React, { useEffect, useRef, useState } from "react";
@@ -358,6 +359,7 @@ export function SumsGame({ onHome, difficulty, lang }: Props) {
               >
                 {difficulty === "easy" && <QuantityDots value={c} />}
                 <Text style={styles.choiceText}>{numeral(c)}</Text>
+                <PieceMark retry={wrongPick === c} solved={correctPick === c} />
               </Pressable>
             ))}
           </View>
