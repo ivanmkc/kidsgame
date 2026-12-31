@@ -1,0 +1,135 @@
+/* Readable at phone width and printable one chapter per A4 sheet. */
+* { box-sizing:border-box }
+:root { --navy:#143958; --ink:#203c4a; --teal:#126364; --gold:#ffde80; --cream:#fff4d9 }
+body { margin:0; color:var(--ink); background:#e6eeeb; font:600 17px/1.46 Nunito,sans-serif }
+main { max-width:900px; margin:auto }
+a { color:var(--teal); text-decoration-thickness:1px; text-underline-offset:3px }
+a:focus-visible,summary:focus-visible { outline:3px solid #ad4855; outline-offset:2px }
+strong,b { font-weight:700; color:var(--navy) }
+nav { margin:25px auto; max-width:900px; display:grid; grid-template-columns:1fr 1fr; gap:3px 12px }
+h1,h2,h3 { font-family:Baloo,sans-serif; font-weight:800; line-height:1.05; margin:0 }
+h1 { grid-column:1/-1; margin:.3em 0; font-size:1.65em }
+nav a { font-size:15px; padding:9px; text-decoration:none; border-radius:10px; display:flex; gap:10px }
+nav b { color:#945623; font-variant-numeric:tabular-nums }
+nav a:hover { background:#fff }
+section { position:relative; margin:0 auto 28px; background:#fffdf7; padding:5.3%; border-radius:22px; box-shadow:0 8px 23px #122c3b0d }
+.running,footer { display:flex; align-items:center; gap:14px; border-bottom:2px solid #d8e4de; padding-bottom:10px; text-transform:uppercase; letter-spacing:.1em; font-size:12px; color:#475e65 }
+.running span { font:800 18px/1 Baloo,sans-serif; text-transform:none; color:var(--teal); margin-right:auto; letter-spacing:0 }
+.running b { padding:4px 9px; border-radius:12px; background:var(--gold); letter-spacing:.02em }
+footer { border-top:1px solid #cfddd5; border-bottom:0; padding:14px 0 0; margin-top:24px; font-size:11px }
+footer a { margin-left:auto }
+footer span { display:none }
+h2 { font-size:clamp(32px,5vw,49px); line-height:1; color:var(--navy); margin:24px 0 10px; letter-spacing:-.025em }
+h3 { font-size:1.4em; margin:1em 0 .28em; color:var(--teal) }
+p { margin:.6em 0 }
+h2+p { margin-bottom:1em; font-size:1.06em }
+blockquote { margin:1em 0; background:var(--cream); border-left:6px solid #e9ac38; padding:12px 18px; border-radius:0 12px 12px 0 }
+blockquote p { margin:0 }
+ol,ul { padding-left:1.25em; margin:.65em 0 }
+li { margin-bottom:.45em; padding-left:.22em }
+li::marker { color:var(--teal); font-weight:bold }
+table { width:100%; font-size:.92em; line-height:1.35; margin:1.05em 0; border-spacing:0; text-align:left; border-radius:12px; overflow:hidden }
+td,th { padding:10px 12px; vertical-align:top }
+td { border-bottom:1px solid #d6e0d9 }
+tr.odd { background:#f2f5ef }
+th { background:var(--teal); color:white }
+td:first-child { color:var(--navy); font-weight:700; width:21% }
+code { white-space:nowrap; font:600 .91em monospace }
+code i { display:inline-block; vertical-align:middle; width:1.65em; height:1.65em; margin-right:.55em; border-radius:50%; border:1px solid #203c4a35 }
+.examples { display:flex; gap:14px; margin:1em 0; justify-content:center; clear:both }
+figure { margin:0; flex:1; min-width:0 }
+figure img { width:100%; display:block; border-radius:12px }
+figcaption { font-size:.8em; margin-top:.5em; color:#495f6a; line-height:1.22 }
+:is(#how-to-draw-the-toys,#sound-motion-and-video) figure { background:#f6ebcf; border-radius:15px; padding:10px }
+:is(#how-to-draw-the-toys,#sound-motion-and-video) figure img { height:120px; object-fit:contain }
+:is(#fit-the-board-to-the-child,#feedback-that-teaches) figure { max-width:185px }
+#fit-the-board-to-the-child figure { max-width:153px }
+#handmade-toy-theatre { background:linear-gradient(var(--navy) 0 294px,#fffdf7 294px) }
+#handmade-toy-theatre .running, #handmade-toy-theatre .running span { color:white; border-color:#ffffff42 }
+#handmade-toy-theatre h2 { color:var(--gold); width:78%; font-size:clamp(39px,5.3vw,56px) }
+.hero { position:absolute; width:21%; right:4%; top:94px; filter:drop-shadow(0 7px 5px #14233766) }
+.hero+p { color:white; width:76%; min-height:115px }
+.hero+p strong { color:white }
+details { padding:16px; color:var(--teal) }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px }
+@media screen and (min-width:1250px) {
+ body { display:grid; grid-template-columns:290px minmax(0,900px); gap:32px; justify-content:center; padding:24px }
+ nav { position:sticky; top:20px; align-self:start; display:block; margin:0; overflow:auto; max-height:95vh }
+ nav h1 { font-size:1.5em }
+}
+@media screen and (max-width:900px) {
+ nav { padding-inline:5% }
+ #handmade-toy-theatre { background:#fffdf7 }
+ #handmade-toy-theatre h2,#handmade-toy-theatre .running,#handmade-toy-theatre .running span,.hero+p,.hero+p strong { color:var(--navy) }
+ .hero+p { min-height:0 }
+}
+@media screen and (max-width:640px) {
+ body { font-size:16px }
+ section { border-radius:0; padding:20px 15px }
+ nav { display:block }
+ .running { font-size:10px; gap:6px }
+ .running span { font-size:16px }
+ .examples { flex-direction:column; align-items:center }
+ figure { width:100% }
+ :is(#fit-the-board-to-the-child,#feedback-that-teaches) figure { max-width:225px }
+ .hero { width:24%; top:68px }
+ .hero+p { width:100% }
+ table { display:block; overflow:visible }
+ thead,tbody,tr { display:block }
+ tr { border-bottom:1px solid #cad7d1; padding:8px }
+ thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+ td,td:first-child { display:block; border:0; padding:5px 2px; width:auto }
+ thead tr { padding:0 }
+ td:first-child { font:800 1.25em/1.15 Baloo,sans-serif }
+ td[data-heading]:not(:first-child)::before { content:attr(data-heading); display:block; color:var(--teal); font-size:.85em; font-weight:700 }
+ footer { letter-spacing:0 }
+}
+@page { size:A4; margin:0 }
+@media print {
+ * { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+ body { background:white; font-size:15.4px; line-height:1.38 }
+ section { width:210mm; height:297mm; padding:11mm 13mm 14mm; margin:0; break-after:page; border-radius:0; box-shadow:none }
+ section:last-of-type { break-after:auto }
+ nav,details,footer a { display:none }
+ h2 { font-size:40px; margin-top:20px }
+ h3 { margin-top:.85em }
+ footer { position:absolute; bottom:8mm; left:13mm; right:13mm; padding-top:9px }
+ footer span { display:block; margin-left:auto }
+ table { font-size:14.4px; margin:14px 0; line-height:1.32 }
+ td,th { padding:8px 10px }
+ #handmade-toy-theatre h2 { font-size:48px }
+ #handmade-toy-theatre .examples { margin-top:1.5em }
+ #evidence-and-limits { font-size:14.8px }
+ #fit-the-board-to-the-child figure { max-width:135px }
+ #feedback-that-teaches figure { max-width:135px }
+ #feedback-that-teaches td:first-child { width:16% }
+ :is(#feedback-that-teaches,#words-languages-and-access,#fit-the-board-to-the-child,#sound-motion-and-video) { font-size:14.7px; line-height:1.33 }
+ :is(#feedback-that-teaches,#words-languages-and-access) :is(td,th) { padding:6px 8px; line-height:1.26 }
+ #words-languages-and-access figure { max-width:275px }
+ #sound-motion-and-video figure img { height:93px }
+ #fit-the-board-to-the-child figcaption { font-size:11.5px }
+ #handmade-toy-theatre { background:linear-gradient(var(--navy) 0 274px,#fffdf7 274px) }
+}
+.specimen { margin:18px 0; padding:26px 16px 16px; border-radius:20px; background:#e0ece6 }
+.poses { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; text-align:center; font-size:14px; font-weight:700 }
+.block { display:grid; place-items:center; position:relative; margin:0 auto 15px;
+ width:80px; height:80px; border-radius:16px; background:#efb565 var(--grain) center/100% 100%;
+ color:#452b24; font:800 48px/1 Baloo,sans-serif; box-shadow:0 4px #91532b,0 9px 10px #38281138 }
+.pressed,.try button:active .block { top:2px; box-shadow:0 2px #91532b,0 4px 6px #38281138 }
+.focused,.try button:focus-visible .block { outline:3px solid #143958; outline-offset:3px; box-shadow:0 0 0 3px #fffdf7 }
+.picked::after,.try [aria-pressed=true] .block::after { content:"✓"; position:absolute; top:-5px; right:-5px; border-radius:50%; width:24px; height:24px; font:700 17px/24px sans-serif; background:#126364; color:white; border:2px solid #fffdf7 }
+.try { display:flex; align-items:center; margin-top:14px; padding-top:20px; border-top:1px solid #aac5be; gap:20px }
+.try button { border:0; padding:4px; background:transparent; cursor:pointer; outline:none }
+.try p { margin:0; font-size:.95em }
+.try .block { margin:0 }
+@media screen and (max-width:580px) { .poses {grid-template-columns:1fr 1fr} }
+@media print {
+ .try { display:none }
+ #one-control-in-four-states { font-size:15px }
+ #one-control-in-four-states td { padding:7px 10px }
+ #one-control-in-four-states td:first-child { width:15% }
+}
+@media (forced-colors:active) {
+ .focused,.try button:focus-visible .block { outline-color:Highlight }
+ .block { border:2px solid ButtonText }
+}

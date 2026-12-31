@@ -7,6 +7,10 @@ Voice availability depends on the recording library and device speech support.
 
 **Play:** https://ivanmkc.github.io/kidsgame/
 
+## Design language
+
+Start with [Handmade toy theatre](docs/playroom-design.md) for the interaction patterns, art direction, palette, typography, sound and review criteria shared across all 41 activities. The [implementation notes](docs/playroom-implementation.md) map these rules to the Expo components and explain how to capture and compare a playable round.
+
 ## Storybook pipeline (the new story style)
 
 Interactive books where choices are **hotspots inside the picture**, tapping
