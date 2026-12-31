@@ -145,8 +145,12 @@ export function TapScene({
               lang,
               found ? "a11y.targetFound" : "a11y.target",
             )}
-            disabled={disabled || found}
-            aria-pressed={found} accessibilityState={{selected: found, disabled: disabled || found}}
+            // Disabled Pressables let taps through to the backdrop on web.
+            // Keep the ring touchable but skip it during keyboard navigation.
+            disabled={disabled}
+            tabIndex={found || disabled ? -1 : 0}
+            aria-pressed={found}
+            accessibilityState={{selected: found, disabled}}
             onPress={() => (disabled || found ? undefined : onHit(id))}
             style={{
               position: "absolute",

@@ -1180,4 +1180,3 @@ describe("touch separation", () => {
     }
   });
 });
-

@@ -131,6 +131,10 @@ describe("DiffGame", () => {
     expect(leftTarget.getAttribute("aria-disabled")).toBeNull();
     expect(rightTarget.getAttribute("aria-disabled")).toBeNull();
 
+    expect(leftTarget.tabIndex).toBe(-1);
+    expect(rightTarget.tabIndex).toBe(-1);
+    expect(rightTarget.getAttribute("aria-pressed")).toBe("true");
+
     // Tapping the same difference again on either picture does not trigger good sfx or count as miss
     fireEvent.click(leftTarget);
     fireEvent.click(rightTarget);
