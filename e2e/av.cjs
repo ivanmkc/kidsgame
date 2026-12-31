@@ -240,7 +240,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
         await tap(a.find((x) => x.includes("-target-")));
       } else if (g === "count") {
         await tap("count-critter-0");
-        await tap("count-critter-1");
+        // A one-animal round moves directly to the number choices.
+        if (a.includes("count-critter-1")) await tap("count-critter-1");
+        else await tap("count-choice-1-answer");
       } else if (g === "escape") {
         await tap("escape-spot-chest");
         await tap("escape-spot-pillow");
