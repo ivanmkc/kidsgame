@@ -31,18 +31,24 @@ export function primeMusic(): void {
   if (c && c.state === 'suspended') void c.resume().catch(() => { /* fine */ });
 }
 
+type Voice = 'bell' | 'pluck' | 'glass';
+
 /** Play one synthesized music-box note. midi 60 = middle C. */
-export function playNote(midi: number, velocity = 1): void {
+export function playNote(midi: number, velocity = 1, voice: Voice = 'bell'): void {
   if (isMuted()) return;
   const c = getCtx();
   if (!c || !master) return;
   if (c.state === 'suspended') void c.resume().catch(() => { /* fine */ });
-  scheduleNote(c, master, midi, c.currentTime, velocity);
+  scheduleNote(c, master, midi, c.currentTime, velocity, voice);
 }
 
-function scheduleNote(c: AudioContext, dest: GainNode, midi: number, t0: number, velocity: number): void {
+function scheduleNote(c: AudioContext, dest: GainNode, midi: number, t0: number, velocity: number, voice: Voice = 'bell'): void {
   const freq = 440 * Math.pow(2, (midi - 69) / 12);
-  const partials: Array<[number, number, number]> = [
+  const partials: Array<[number, number, number]> = voice === 'pluck'
+    ? [[1, 0.52, 0.78], [2, 0.18, 0.35], [3, 0.09, 0.16]]
+    : voice === 'glass'
+    ? [[1, 0.4, 1.7], [2, 0.09, 1.25], [4, 0.045, 0.6]]
+    : [
     [1, 0.5, 1.4],
     [4, 0.12, 0.5],
     [5.4, 0.04, 0.25],

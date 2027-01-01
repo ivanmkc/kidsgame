@@ -1,5 +1,12 @@
 import React, { useEffect } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import {
+  Platform,
+  Image,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+} from "react-native";
 import { GameShell } from "../../components/GameShell";
 import { Lang, useLangEpoch } from "../../lang";
 import { t, UIKey } from "../../i18n";
@@ -8,6 +15,7 @@ import { MUSICBOX_IMAGES } from "../../assets/images";
 import { colors, fonts, shadows } from "../../theme";
 import { Difficulty, settingsFor } from "../../difficulty";
 import { SCENES, sceneById } from "./scenes";
+import { SkySong } from "./SkySong";
 import { JourneyScene } from "./JourneyScene";
 
 // Sago-Mini-style music box v2: a horizontally-scrolling journey where every
@@ -36,20 +44,16 @@ export function MusicBoxGame({
   const scene = sceneId ? sceneById(sceneId) : undefined;
   const settings = settingsFor(difficulty);
 
+  const free = settings.musicboxFreePlay && scene?.id !== "twinkle";
   useEffect(() => {
     if (isValid()) {
       if (scene) {
-        say(
-          t(
-            lang,
-            settings.musicboxFreePlay ? "musicbox.introFree" : "musicbox.intro",
-          ),
-        );
+        say(t(lang, free ? "musicbox.introFree" : "musicbox.intro"));
       } else {
         say(t(lang, "shell.musicbox.subPicker"));
       }
     }
-  }, [lang, scene?.id, settings.musicboxFreePlay]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [lang, scene?.id, free]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!scene) {
     return (
@@ -94,22 +98,27 @@ export function MusicBoxGame({
     );
   }
 
+  if (scene.id === "twinkle" && Platform.OS === "web") {
+    return (
+      <SkySong
+        lang={lang}
+        back={onBackToPicker}
+        rich={settings.musicboxChords}
+      />
+    );
+  }
+
   return (
     <GameShell
       title={t(lang, `song.${scene.songId}` as UIKey)}
-      subtitle={t(
-        lang,
-        settings.musicboxFreePlay
-          ? "musicbox.introFree"
-          : "musicbox.intro",
-      )}
+      subtitle={t(lang, free ? "musicbox.introFree" : "musicbox.intro")}
       onBack={onBackToPicker}
       backKind="picker"
       lang={lang}
     >
       <JourneyScene
         scene={scene}
-        freePlay={settings.musicboxFreePlay}
+        freePlay={free}
         richChords={settings.musicboxChords}
         lang={lang}
       />

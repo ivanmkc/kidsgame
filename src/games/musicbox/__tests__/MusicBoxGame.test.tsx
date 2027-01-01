@@ -12,6 +12,7 @@ import * as sound from "../../../sound";
 import * as music from "../../../music";
 import { LangContext } from "../../../components/GameShell";
 import { Lang } from "../../../lang";
+import { songById } from "../logic";
 import { MusicBoxGame } from "../MusicBoxGame";
 
 vi.mock("../../assets/images", () => {
@@ -67,7 +68,7 @@ describe("MusicBoxGame rendering", () => {
     const { unmount } = render(
       <MusicBoxGame
         onHome={onHome}
-        sceneId="twinkle"
+        sceneId="row"
         onPickScene={onPickScene}
         onBackToPicker={onBackToPicker}
         lang="en"
@@ -221,7 +222,7 @@ describe("MusicBoxGame rendering", () => {
       <MusicBoxGame
         onHome={onHome}
         difficulty="easy"
-        sceneId="twinkle"
+        sceneId="row"
         onPickScene={onPickScene}
         onBackToPicker={onBackToPicker}
         lang="en"
@@ -249,7 +250,7 @@ describe("MusicBoxGame rendering", () => {
       <MusicBoxGame
         onHome={onHome}
         difficulty="easy"
-        sceneId="twinkle"
+        sceneId="row"
         onPickScene={onPickScene}
         onBackToPicker={onBackToPicker}
         lang="ja"
@@ -282,7 +283,7 @@ describe("MusicBoxGame rendering", () => {
           <MusicBoxGame
             onHome={onHome}
             difficulty="easy"
-            sceneId="twinkle"
+            sceneId="row"
             onPickScene={onPickScene}
             onBackToPicker={onBackToPicker}
             lang={lang}
@@ -372,6 +373,31 @@ describe("MusicBoxGame rendering", () => {
     unmount();
   });
 
+  it("keeps the Twinkle melody on Easy across keyboard and pointer input and wraps without a pause", () => {
+    const play = vi.spyOn(music, "playNote");
+    const back = vi.fn();
+    render(
+      <MusicBoxGame
+        lang="en"
+        difficulty="easy"
+        sceneId="twinkle"
+        onBackToPicker={back}
+        onPickScene={vi.fn()}
+        onHome={vi.fn()}
+      />,
+    );
+    const stage = screen.getByRole("button", { name: "Stage" });
+    const notes = songById("twinkle")!.notes;
+    for (let i = 0; i < notes.length; i++)
+      fireEvent.keyDown(stage, { key: i % 2 ? "Enter" : " " });
+    fireEvent.pointerDown(stage, { pointerId: 1, clientX: 350, clientY: 300 });
+    expect(play.mock.calls.map((call) => call[0])).toEqual(
+      [...notes, notes[0]].map((n) => n.m),
+    );
+    fireEvent.keyDown(stage, { key: "Escape" });
+    expect(back).toHaveBeenCalledOnce();
+  });
+
   it("plays pentatonic free-play notes on stage tap when difficulty is easy", () => {
     vi.useFakeTimers();
     const playNoteSpy = vi.spyOn(music, "playNote");
@@ -383,7 +409,7 @@ describe("MusicBoxGame rendering", () => {
       <MusicBoxGame
         onHome={onHome}
         difficulty="easy"
-        sceneId="twinkle"
+        sceneId="row"
         onPickScene={onPickScene}
         onBackToPicker={onBackToPicker}
         lang="en"
@@ -432,8 +458,8 @@ describe("MusicBoxGame rendering", () => {
 
     // Single-finger tap on hard difficulty sounds root (72) and harmony third (76) at 0.7 velocity
     expect(playNoteSpy).toHaveBeenCalledTimes(2);
-    expect(playNoteSpy).toHaveBeenNthCalledWith(1, 72, 0.7);
-    expect(playNoteSpy).toHaveBeenNthCalledWith(2, 76, 0.7);
+    expect(playNoteSpy).toHaveBeenNthCalledWith(1, 72, 0.7, "glass");
+    expect(playNoteSpy).toHaveBeenNthCalledWith(2, 76, 0.7, "glass");
 
     vi.useRealTimers();
     unmount();
@@ -467,8 +493,8 @@ describe("MusicBoxGame rendering", () => {
 
     expect(playNoteSpy).toHaveBeenCalledTimes(2);
     // Twinkle melody: both first and second notes are C (72) played as solo notes (volume 1)
-    expect(playNoteSpy).toHaveBeenNthCalledWith(1, 72, 1);
-    expect(playNoteSpy).toHaveBeenNthCalledWith(2, 72, 1);
+    expect(playNoteSpy).toHaveBeenNthCalledWith(1, 72, 1, "glass");
+    expect(playNoteSpy).toHaveBeenNthCalledWith(2, 72, 1, "glass");
 
     vi.useRealTimers();
     unmount();
